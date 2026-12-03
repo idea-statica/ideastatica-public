@@ -622,7 +622,8 @@ namespace NorsokChecker.Services
 			// standard's with nothing to say why — and on one brace the two readings are 95
 			// percentage points apart.
 			sb.AppendLine("  <p><strong>Magnitudes in eq (6.57).</strong> The clause writes the "
-				+ "axial and out-of-plane terms unsigned; this check uses their <em>magnitudes</em>, "
+				+ "axial and out-of-plane terms without absolute-value bars, so as written they carry "
+				+ "the signs of the actions; this check uses their <em>magnitudes</em>, "
 				+ "which is why they are typeset with |&middot;| here and in every card. A bending "
 				+ "moment cannot relieve a joint, and the sign of M<sub>z</sub> is a property of the "
 				+ "frame fitted above rather than of the loading, so a signed term would make the "

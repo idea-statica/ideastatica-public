@@ -58,5 +58,16 @@ namespace UT_NorsokChecker
 				Assert.That(Html, Does.Contain("so the check keeps K with Q<sub>g</sub> and shows the note"));
 			});
 		}
+
+		[Test]
+		public void TheMagnitudesParagraphSaysTheClauseHasNoBarsAndTheToolTakesMagnitudes()
+		{
+			Assert.Multiple(() =>
+			{
+				Assert.That(Html, Does.Contain("The clause writes the axial and out-of-plane terms without absolute-value bars"));
+				Assert.That(Html, Does.Contain("this check uses their <em>magnitudes</em>"));
+				Assert.That(Html, Does.Not.Contain("terms unsigned"));
+			});
+		}
 	}
 }
