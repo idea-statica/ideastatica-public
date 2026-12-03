@@ -3,12 +3,11 @@ using NorsokChecker.Services.Norsok64;
 namespace UT_NorsokChecker
 {
 	/// <summary>
-	/// Regression tests pinning the C# NORSOK §6.4 engine (<see cref="Norsok64Engine"/>) to the
-	/// verified Python reference. Every expected number was produced by running the ground-truth
-	/// scripts (n64.py self-test + the hand verification scripts) under Python 3.13:
-	///   reference/python_prototype/norsok/n64.py
-	///   reference/verification_scripts/**/*.py
-	/// If these fail, the C# port has diverged from the reference — fix the C#, not the numbers.
+	/// Tests of the C# NORSOK §6.4 engine (<see cref="Norsok64Engine"/>). The numbers of the
+	/// self-test, K, X, T/Y and lesser-capacity tests were produced once by the python prototype
+	/// n64.py and its hand verification scripts, whose formulas the engine still uses; the python
+	/// is not run any more. The tests for the decisions (chord overstress F3, range tolerance F7),
+	/// the Q_g band and the multi-mode fixture are hand-computed from the clauses.
 	/// </summary>
 	[TestFixture]
 	public class Norsok64EngineTests
@@ -244,7 +243,7 @@ namespace UT_NorsokChecker
 		public void OutOfRange_AppliesLesserCapacity_641()
 		{
 			// γ = 60 (> 50) — §6.4.3.1: usable strength = LESSER of actual-vs-clamped capacity.
-			// Oracle from n64.check_joint vs _check_joint_once (γ clamped to 50 lowers M_Rd; the
+			// Numbers from the python n64.check_joint vs _check_joint_once (γ clamped to 50 lowers M_Rd; the
 			// N_Rd here is governed by the γ-independent 40·β^1.2 min term, so it is unchanged).
 			var inp = Joint64Input.FromKn(
 				D: 1200, T: 10, fyChord: 355, d: 300, t: 10, fyBrace: 355, thetaDeg: 45, g: 100,
@@ -262,7 +261,7 @@ namespace UT_NorsokChecker
 				// lesser capacity: clamped M_Rd ≤ actual M_Rd
 				Assert.That(check.MRdIp, Is.LessThanOrEqualTo(actual.MRdIp + 1e-6), "M_ip,Rd lesser");
 				Assert.That(check.MRdOp, Is.LessThanOrEqualTo(actual.MRdOp + 1e-6), "M_op,Rd lesser");
-				// pinned oracle numbers
+				// pinned numbers
 				Assert.That(Kn(check.NRdWeighted), Is.EqualTo(360.67).Within(NRdTol), "N_Rd");
 				Assert.That(Knm(check.MRdIp), Is.EqualTo(99.26).Within(MRdTol), "M_ip,Rd");
 				Assert.That(Knm(check.MRdOp), Is.EqualTo(37.91).Within(MRdTol), "M_op,Rd");

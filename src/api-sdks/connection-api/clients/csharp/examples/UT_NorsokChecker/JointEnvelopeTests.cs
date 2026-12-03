@@ -5,11 +5,10 @@ namespace UT_NorsokChecker
 	/// <summary>
 	/// Pins the per-brace envelope selection rule.
 	///
-	/// These have no python counterpart and no oracle entry: the python reference returns the full
-	/// per-LE matrix and lets its UI envelope it, so the C# envelope is code the 1e-6 oracle never
-	/// touched. That is exactly why a defect could live in it — the rule used to order by
-	/// utilisation AND pass/fail at once, which could drop a failing state or report a governing
-	/// utilisation far below the real worst.
+	/// The python reference has no envelope (it returns the per-LE matrix and lets its UI envelope
+	/// it), so the rule is pinned here on hand-built rows. A defect could live in it: the rule used to
+	/// order by utilisation AND pass/fail at once, which could drop a failing state or report a
+	/// governing utilisation far below the real worst.
 	/// </summary>
 	[TestFixture]
 	public class JointEnvelopeTests

@@ -5,12 +5,11 @@ namespace UT_NorsokChecker
 	/// <summary>
 	/// A gap computed without one of the diameters it depends on is not evidence of an overlap.
 	///
-	/// Measured 2026-08-27: against service 26.1 the IOM export returns no model at all for CON1 of
-	/// test_cs, so no D/T can be read. A missing D defaulted to 0, which shortens each foot to
-	/// nothing and moves the landing point, and the toe-to-toe subtraction then came out negative —
-	/// the app reported "feet overlap, out of 6.4 gap rules" for five braces whose real gaps are
-	/// +1.5 to +47 mm. The joint still cannot be checked (the missing diameter is the true reason,
-	/// and the section gates say so), but it is no longer accused of a geometry it does not have.
+	/// A missing D taken as 0 shortens each foot to nothing and moves the landing point, and the
+	/// toe-to-toe subtraction then comes out negative — "feet overlap, out of 6.4 gap rules" for
+	/// braces that are physically clear. The joint still cannot be checked (the missing diameter is
+	/// the true reason, and the section gates say so), but it is not accused of a geometry it does
+	/// not have.
 	/// </summary>
 	[TestFixture]
 	public class UnknownGapTests
@@ -23,10 +22,8 @@ namespace UT_NorsokChecker
 		/// <summary>
 		/// Runs the REAL gate — JointTopologyBuilder.FinalizeVerdict — not a copy of its filter.
 		///
-		/// The first version of these tests re-implemented the `Adjacent &amp;&amp; Known &amp;&amp; GapM &lt; 0`
-		/// condition here, and an oracle run proved that worthless: reverting the fix in the
-		/// production code left all of them green, because they were testing the copy. A test that
-		/// restates the code it guards cannot fail when that code changes.
+		/// A test that re-implements the `Adjacent &amp;&amp; Known &amp;&amp; GapM &lt; 0` condition tests the copy:
+		/// it cannot fail when the production code changes.
 		/// </summary>
 		private static List<string> Errors(params BraceGap[] gaps)
 		{

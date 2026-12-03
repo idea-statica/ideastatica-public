@@ -56,7 +56,7 @@ namespace UT_NorsokChecker
 		/// Recovers the axes from what BraceForceInPlane RETURNS, by resolving three unit loads. A
 		/// first version computed `ip` itself and then asserted on its own arithmetic — it passed
 		/// against the reverted resolver, which is the restatement trap: a test that redoes the
-		/// production formula tests nothing but itself. (Caught by the oracle.)
+		/// production formula tests nothing but itself.
 		///
 		/// The recovery works because the resolver's outputs ARE the projections onto the frame: a
 		/// unit force along a global axis gives that axis's components as (V_z, V_y, N_Sd) — so three
