@@ -31,14 +31,16 @@ namespace UT_NorsokChecker
 	[TestFixture]
 	public class PrintedSubstitutionTests
 	{
-		private static JointCheckRow Row()
+		private static JointCheckRow Row() => Row(0.102, 0.047, 0.19, 0.38, 0.43, -88.8e3);
+
+		private static JointCheckRow Row(double d, double g, double frK, double frY, double frX, double nSd)
 		{
 			var inp = Joint64Input.FromSI(
 				D: 0.141, T: 0.0065, fyChord: 355e6,
-				d: 0.102, t: 0.0065, fyBrace: 355e6,
-				thetaDeg: 45.0, g: 0.047,
-				frK: 0.19, frY: 0.38, frX: 0.43,
-				nSd: -88.8e3, mipSd: -1.2e3, mopSd: 2.4e3,
+				d: d, t: 0.0065, fyBrace: 355e6,
+				thetaDeg: 45.0, g: g,
+				frK: frK, frY: frY, frX: frX,
+				nSd: nSd, mipSd: -1.2e3, mopSd: 2.4e3,
 				sigmaASd: 9.27e6, sigmaMySd: 25.48e6, sigmaMzSd: 0.0,
 				gammaM: 1.15);
 			var res = Norsok64Engine.CheckJoint(inp);
@@ -47,8 +49,8 @@ namespace UT_NorsokChecker
 				Name = "M3", Skipped = false, Engine = res, Inputs = inp,
 				Classification = new KyxClass
 				{
-					Name = "M3", FrK = 0.19, FrY = 0.38, FrX = 0.43,
-					NSd = -88.8e3, MipSd = -1.2e3, MopSd = 2.4e3,
+					Name = "M3", FrK = frK, FrY = frY, FrX = frX,
+					NSd = nSd, MipSd = -1.2e3, MopSd = 2.4e3,
 				},
 				// CONSISTENT ON PURPOSE: σ_a = N/A and σ_my = M·(side·R)/I must hold for these
 				// numbers, or this test measures the fixture rather than the report. N = 25.5 kN
@@ -73,8 +75,10 @@ namespace UT_NorsokChecker
 			};
 		}
 
-		private static string Page(DisplaySettings s) =>
-			NorsokHtmlReportGenerator.GenerateDerivationPage(Row(), "M3",
+		private static string Page(DisplaySettings s) => Page(Row(), s);
+
+		private static string Page(JointCheckRow row, DisplaySettings s) =>
+			NorsokHtmlReportGenerator.GenerateDerivationPage(row, "M3",
 				"CON1", "LE12", "47.5909", "PASS", s);
 
 		private static readonly DisplaySettings Metric = new();
@@ -268,6 +272,108 @@ namespace UT_NorsokChecker
 						+ $"but the line states {b:G6} ({rel * 100:F1} % apart)");
 			}
 			return (checkedCount, bad);
+		}
+
+		/// <summary>
+		/// ONE UNIT IN THE LAST PRINTED DIGIT, for every line that has a substitution: recomputing
+		/// the printed expression from the printed numbers must give the printed result to the
+		/// precision it is printed at. The audit above allows 1 % and so let a printed β = 0.597
+		/// stand beside a Q_u that only 0.59737 reproduces.
+		/// </summary>
+		private static List<string> StrictAudit(JointCheckRow row, DisplaySettings s)
+		{
+			var bad = new List<string>();
+			foreach (var step in Steps(Page(row, s)))
+			{
+				if (step.Substituted == null) continue;
+				string? lhs = Arithmetic(step.Substituted);
+				string? rhs = Arithmetic(step.Result);
+				if (lhs == null || rhs == null) continue;
+				double? a = Eval(lhs), b = Eval(rhs);
+				if (a == null || b == null) continue;
+
+				int shown = DecimalsShown(step.Result);
+				var exp = Regex.Match(step.Result, @"10\^\{(-?\d+)\}");
+				double unit = Math.Pow(10, -shown) * (exp.Success ? Math.Pow(10, int.Parse(exp.Groups[1].Value)) : 1.0);
+				if (Math.Abs(a.Value - b.Value) > unit)
+					bad.Add($"{Strip(step.Label)}: printed [{step.Substituted}] = {a:G7}, "
+						+ $"but the line states {b:G7} (one printed digit = {unit:G3})");
+			}
+			return bad;
+		}
+
+		public static IEnumerable<TestCaseData> StrictRows()
+		{
+			yield return new TestCaseData(Row(), "mixed K/Y/X, beta > 0.6, compression");
+			yield return new TestCaseData(Row(0.102, 0.047, 0.0, 0.5, 0.5, 88.8e3), "Y/X tension");
+			yield return new TestCaseData(Row(0.07, 0.047, 0.0, 1.0, 0.0, -88.8e3), "Y compression, beta < 0.6");
+			yield return new TestCaseData(Row(0.07, 0.047, 0.0, 0.0, 1.0, -88.8e3), "X compression, beta < 0.6");
+			yield return new TestCaseData(Row(0.102, 0.0, 0.6, 0.2, 0.2, -88.8e3), "K at a gap inside the interpolation band");
+			yield return new TestCaseData(Row(0.102, -0.02, 0.6, 0.2, 0.2, -88.8e3), "K with an overlap");
+		}
+
+		[TestCaseSource(nameof(StrictRows))]
+		public void EveryPrintedSubstitutionClosesAtItsPrintedPrecision_Metric(JointCheckRow row, string what)
+		{
+			var bad = StrictAudit(row, Metric);
+			Assert.That(bad, Is.Empty, $"{what}: {bad.Count} lines do not close:\n  " + string.Join("\n  ", bad));
+		}
+
+		[TestCaseSource(nameof(StrictRows))]
+		public void EveryPrintedSubstitutionClosesAtItsPrintedPrecision_Imperial(JointCheckRow row, string what)
+		{
+			var bad = StrictAudit(row, Imperial);
+			Assert.That(bad, Is.Empty, $"{what}: {bad.Count} lines do not close:\n  " + string.Join("\n  ", bad));
+		}
+
+		/// <summary>
+		/// The three printed addends of eq (6.57) add up to the printed total at the total's own
+		/// precision. Swept over many loads, because a mismatch of one last digit (61.1 + 1.5 + 9.1
+		/// printed against 71.8) shows only on some rows.
+		/// </summary>
+		[Test]
+		public void TheUtilisationAddendsSumToThePrintedTotal()
+		{
+			var bad = new List<string>();
+			int rows = 0;
+			for (int i = 0; i < 80; i++)
+			{
+				double nSd = -(5e3 + i * 1.37e3 + (i % 7) * 211.0);
+				var row = Row(0.102, 0.047, 0.19 + (i % 3) * 0.1, 0.38 - (i % 3) * 0.05, 0.43 - (i % 3) * 0.05, nSd);
+				var m = Regex.Match(Page(row, Metric),
+					@"=\\;(-?[\d.]+)\\% \+ (-?[\d.]+)\\% \+ (-?[\d.]+)\\%.*?<div class='deriv-step-res'>\$\$=\\;(-?[\d.]+)\\%",
+					RegexOptions.Singleline);
+				if (!m.Success) continue;
+				rows++;
+				double Num(int g) => double.Parse(m.Groups[g].Value, CultureInfo.InvariantCulture);
+				int decimals = m.Groups[4].Value.Length - m.Groups[4].Value.IndexOf('.') - 1;
+				double sum = Num(1) + Num(2) + Num(3);
+				if (Math.Abs(sum - Num(4)) > 0.5 * Math.Pow(10, -decimals) + 1.5 * Math.Pow(10, -decimals - 2))
+					bad.Add($"{m.Groups[1].Value} + {m.Groups[2].Value} + {m.Groups[3].Value} printed as {m.Groups[4].Value}");
+			}
+			Assert.That(rows, Is.GreaterThan(40), "the sweep reached too few utilisation lines");
+			Assert.That(bad, Is.Empty, string.Join("\n", bad));
+		}
+
+		/// <summary>
+		/// N_Rd is substituted in full, like M_Rd: f_y T^2 over gamma_M sin(theta), then the factors.
+		/// A bare prefactor in kN could not be traced back to the inputs without doing the sum.
+		/// </summary>
+		[Test]
+		public void TheAxialResistanceIsSubstitutedInFullNotAsABarePrefactor()
+		{
+			string page = Page(Metric);
+			var nrd = Steps(page).Where(st => Strip(st.Label).StartsWith("NRd") && st.Substituted != null).ToList();
+
+			Assert.That(nrd, Is.Not.Empty);
+			Assert.Multiple(() =>
+			{
+				foreach (var st in nrd)
+				{
+					Assert.That(st.Substituted, Does.StartWith(@"\dfrac{355.000\cdot 6.500^2}{1.150\cdot "), Strip(st.Label));
+					Assert.That(st.Substituted, Does.Not.Contain(@"\mathrm{kN}\cdot"), Strip(st.Label));
+				}
+			});
 		}
 
 		/// <summary>How many decimals the printed result actually shows — its own precision.</summary>

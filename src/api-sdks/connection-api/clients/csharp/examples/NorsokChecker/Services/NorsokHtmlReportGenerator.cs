@@ -1557,6 +1557,10 @@ namespace NorsokChecker.Services
 			string momFactor = Math.Abs(momPerStressVol - 1.0) < 1e-12
 				? "" : $@"\cdot {Sci(momPerStressVol)}";
 
+			double forcePerStressArea = cF(1.0) / (cS(1.0) * Math.Pow(cL(1.0), 2));
+			string axFactor = Math.Abs(forcePerStressArea - 1.0) < 1e-12
+				? "" : $@"\cdot {Sci(forcePerStressArea)}";
+
 			// The chord-stress trail needs the same treatment, and did not get it when the moment
 			// resistances did — three audits caught it. σ = N/A prints "-103.6 kN / 2.75×10³ mm²
 			// = -37.7 MPa", which evaluates to -0.0377; σ = M·R/I was out by 10⁶.
@@ -1633,6 +1637,16 @@ namespace NorsokChecker.Services
 			{
 				string s = Sig(v);
 				return v < 0 ? $"({s.Replace("-", "−")})" : s;
+			}
+
+			static string Sx(double v)
+			{
+				string s = Sig(v, 7);
+				int dot = s.IndexOf('.');
+				if (dot < 0) return s;
+				int end = s.Length;
+				while (end - dot - 1 > 3 && s[end - 1] == '0') end--;
+				return s.Substring(0, end);
 			}
 
 			// Converted ONCE, here, in the chosen units — every site below reads these rather than
@@ -1983,16 +1997,17 @@ namespace NorsokChecker.Services
 			// the out-of-plane term is the LARGEST of eq (6.57)'s three. Table 6-3 gives one
 			// expression each, shared by K, Y and X, so they belong here beside A² rather than
 			// inside a per-class block.
+			string bX = Sx(r.Beta), gX = Sx(r.Gamma);
 			Step(sb, $"Q<sub>u,ipb</sub> &mdash; Table 6-3, in-plane bending "
 				+ $"(all classes), &beta; = {N(r.Beta, disp.RatioDecimals)}, &gamma; = {N(r.Gamma, disp.RatioDecimals)}",
 				@"Q_{u,ipb} = (5+0.7\gamma)\,\beta^{1.2}",
-				$@"(5+0.7\cdot {N(r.Gamma, disp.RatioDecimals)})\cdot {N(r.Beta, disp.RatioDecimals)}^{{1.2}}",
+				$@"(5+0.7\cdot {gX})\cdot {bX}^{{1.2}}",
 				N(r.QuIpb, disp.RatioDecimals));
 
 			Step(sb, $"Q<sub>u,opb</sub> &mdash; Table 6-3, out-of-plane bending "
 				+ $"(all classes), &beta; = {N(r.Beta, disp.RatioDecimals)}, &gamma; = {N(r.Gamma, disp.RatioDecimals)}",
 				@"Q_{u,opb} = 2.5+(4.5+0.2\gamma)\,\beta^{2.6}",
-				$@"2.5+(4.5+0.2\cdot {N(r.Gamma, disp.RatioDecimals)})\cdot {N(r.Beta, disp.RatioDecimals)}^{{2.6}}",
+				$@"2.5+(4.5+0.2\cdot {gX})\cdot {bX}^{{2.6}}",
 				N(r.QuOpb, disp.RatioDecimals));
 
 			Step(sb, "In-plane bending resistance M<sub>y,Rd</sub> &mdash; eq (6.53) "
@@ -2004,9 +2019,9 @@ namespace NorsokChecker.Services
 				// SIGNIFICANT FIGURES, not display decimals: these are factors inside a product, and
 				// a factor rounded for display makes the printed line unreconcilable. In inches
 				// T = 0.2559 printed as `0.3` put this line 27 % out.
-				$@"\dfrac{{{Sig(fy)}\cdot {Sig(tChordMm)}^2"
-					+ $@"\cdot {Sig(dMm)}}}{{{N(inp.GammaM, disp.RatioDecimals)}\cdot {N(sinMom, 3)}}}"
-					+ $@"\cdot {N(r.QuIpb, disp.RatioDecimals)}\cdot {N(r.QfMoment, disp.RatioDecimals)}{momFactor}",
+				$@"\dfrac{{{Sx(fy)}\cdot {Sx(tChordMm)}^2"
+					+ $@"\cdot {Sx(dMm)}}}{{{N(inp.GammaM, disp.RatioDecimals)}\cdot {Sx(sinMom)}}}"
+					+ $@"\cdot {Sx(r.QuIpb)}\cdot {N(r.QfMoment, 6)}{momFactor}",
 				$@"{Fk(cM(r.MRdIp), disp.MomentDecimals, disp.MomentFormat)}\,{kM}");
 
 			Step(sb, $"Out-of-plane bending resistance M<sub>z,Rd</sub> &mdash; eq (6.53){momNote}",
@@ -2014,9 +2029,9 @@ namespace NorsokChecker.Services
 				// SIGNIFICANT FIGURES, not display decimals: these are factors inside a product, and
 				// a factor rounded for display makes the printed line unreconcilable. In inches
 				// T = 0.2559 printed as `0.3` put this line 37 % out.
-				$@"\dfrac{{{Sig(fy)}\cdot {Sig(tChordMm)}^2"
-					+ $@"\cdot {Sig(dMm)}}}{{{N(inp.GammaM, disp.RatioDecimals)}\cdot {N(sinMom, 3)}}}"
-					+ $@"\cdot {N(r.QuOpb, disp.RatioDecimals)}\cdot {N(r.QfMoment, disp.RatioDecimals)}{momFactor}",
+				$@"\dfrac{{{Sx(fy)}\cdot {Sx(tChordMm)}^2"
+					+ $@"\cdot {Sx(dMm)}}}{{{N(inp.GammaM, disp.RatioDecimals)}\cdot {Sx(sinMom)}}}"
+					+ $@"\cdot {Sx(r.QuOpb)}\cdot {N(r.QfMoment, 6)}{momFactor}",
 				$@"{Fk(cM(r.MRdOp), disp.MomentDecimals, disp.MomentFormat)}\,{kM}");
 
 			// ── one block per ACTIVE mode. An inactive class is computed but plays no part in
@@ -2040,7 +2055,7 @@ namespace NorsokChecker.Services
 			double sinAx = limitingGoverns && !double.IsNaN(r.ThetaLimitingDeg)
 				? Math.Sin(r.ThetaLimitingDeg * Math.PI / 180.0)
 				: r.SinTheta;
-			double baseAx = inp.FyChord * inp.T * inp.T / (inp.GammaM * sinAx);
+			string NrdBase = $@"\dfrac{{{Sx(fy)}\cdot {Sx(tChordMm)}^2}}{{{N(inp.GammaM, disp.RatioDecimals)}\cdot {Sx(sinAx)}}}";
 			string axNote = limitingGoverns
 				? $" &mdash; imposed &theta; = {N(r.ThetaLimitingDeg, disp.AngleDecimals)}&deg; (&sect;6.4.3.1 "
 					+ "limiting pass, which governs here)"
@@ -2165,15 +2180,15 @@ namespace NorsokChecker.Services
 					Step(sb, $"Q<sub>u,axial</sub> &mdash; {lbl}, Table 6-3, class K, "
 						+ $"&beta; = {N(r.Beta, disp.RatioDecimals)}, &gamma; = {N(r.Gamma, disp.RatioDecimals)}",
 						@"Q_u = \min\{(16+1.2\gamma)\beta^{1.2}Q_g,\ 40\beta^{1.2}Q_g\}",
-						$@"\min\{{(16+1.2\cdot {N(r.Gamma, disp.RatioDecimals)})\cdot {N(r.Beta, disp.RatioDecimals)}^{{1.2}}\cdot {N(kt.Qg, disp.RatioDecimals)},\ 40\cdot {N(r.Beta, disp.RatioDecimals)}^{{1.2}}\cdot {N(kt.Qg, disp.RatioDecimals)}\}}",
+						$@"\min\{{(16+1.2\cdot {gX})\cdot {bX}^{{1.2}}\cdot {Sx(kt.Qg)},\ 40\cdot {bX}^{{1.2}}\cdot {Sx(kt.Qg)}\}}",
 						N(kt.QuAxial, disp.RatioDecimals));
 					// All THREE factors the formula above names. The Q_f,K was applied and omitted
 					// here, so the printed product did not give the printed result.
 					Step(sb, $"N<sub>Rd</sub> &mdash; {lbl}, eq (6.52){axNote}",
 						@"N_{Rd,i} = \dfrac{f_{y,chord}\,T^2}{\gamma_M \sin\theta}\,Q_{u,i}\,Q_{f,K}",
 						kQf == null
-							? $@"{Sig(cF(baseAx))}\,{kF}\cdot {Sig(kt.QuAxial)}"
-							: $@"{Sig(cF(baseAx))}\,{kF}\cdot {Sig(kt.QuAxial)}\cdot {Sig(kQf.QfAxial)}",
+							? $@"{NrdBase}\cdot {Sx(kt.QuAxial)}{axFactor}"
+							: $@"{NrdBase}\cdot {Sx(kt.QuAxial)}\cdot {N(kQf.QfAxial, 6)}{axFactor}",
 						$@"{Fk(cF(kt.NRd), disp.ForceDecimals, disp.ForceFormat)}\,{kF}");
 				}
 			}
@@ -2210,7 +2225,7 @@ namespace NorsokChecker.Services
 							? @"Q_\beta = \dfrac{0.3}{\beta(1-0.833\beta)}"
 							: @"Q_\beta = 1.0",
 						r.Beta > 0.6
-							? $@"\dfrac{{0.3}}{{{N(r.Beta, disp.RatioDecimals)}\cdot(1-0.833\cdot {N(r.Beta, disp.RatioDecimals)})}}"
+							? $@"\dfrac{{0.3}}{{{bX}\cdot(1-0.833\cdot {bX})}}"
 							: null,
 						N(r.QBeta, 3));
 
@@ -2225,16 +2240,16 @@ namespace NorsokChecker.Services
 						: @"Q_u = (2.8+(12+0.1\gamma)\beta)\,Q_\beta");
 				string b3 = N(r.Beta, disp.RatioDecimals), g2 = N(r.Gamma, disp.RatioDecimals);
 				string quSubst = cls == Norsok64.Joint64Class.Y
-					? (r.LoadAxial == "tension" ? $@"30\cdot {b3}"
-						: $@"\min\{{2.8+(20+0.8\cdot {g2})\cdot {b3}^{{1.6}},\ 2.8+36\cdot {b3}^{{1.6}}\}}")
-					: (r.LoadAxial == "tension" ? $@"6.4\cdot {g2}^{{0.6\cdot {b3}^2}}"
-						: $@"(2.8+(12+0.1\cdot {g2})\cdot {b3})\cdot {N(r.QBeta, 3)}");
+					? (r.LoadAxial == "tension" ? $@"30\cdot {bX}"
+						: $@"\min\{{2.8+(20+0.8\cdot {gX})\cdot {bX}^{{1.6}},\ 2.8+36\cdot {bX}^{{1.6}}\}}")
+					: (r.LoadAxial == "tension" ? $@"6.4\cdot {gX}^{{0.6\cdot {bX}^2}}"
+						: $@"(2.8+(12+0.1\cdot {gX})\cdot {bX})\cdot {Sx(r.QBeta)}");
 				Step(sb, $"Q<sub>u,axial</sub> &mdash; Table 6-3, class {cls} (brace in {tension}), "
 					+ $"&beta; = {b3}, &gamma; = {g2}",
 					quFormula, quSubst, N(c.QuAxial, 3));
 				Step(sb, $"N<sub>Rd</sub> &mdash; eq (6.52){axNote}",
 					@"N_{Rd} = \dfrac{f_{y,chord}\,T^2}{\gamma_M \sin\theta}\,Q_u\,Q_f",
-					$@"{Sig(cF(baseAx))}\,{kF}\cdot {Sig(c.QuAxial)}\cdot {Sig(c.QfAxial)}",
+					$@"{NrdBase}\cdot {Sx(c.QuAxial)}\cdot {N(c.QfAxial, 6)}{axFactor}",
 					$@"{Fk(cF(c.NRd), disp.ForceDecimals, disp.ForceFormat)}\,{kF}");
 			}
 
@@ -2322,9 +2337,9 @@ namespace NorsokChecker.Services
 			Step(sb, "Sum of the three interaction terms &mdash; axial, in-plane, out-of-plane",
 				@"u = \dfrac{N_{Sd}}{N_{Rd}} + \left(\dfrac{M_{y,Sd}}{M_{y,Rd}}\right)^2 + \left|\dfrac{M_{z,Sd}}{M_{z,Rd}}\right|",
 				dom == null ? null
-					: $@"{N(axialTerm * 100, disp.PercentDecimals)}\% + "
-					+ $@"{N(dom.UtilIpTerm * 100, disp.PercentDecimals)}\% + "
-					+ $@"{N(dom.UtilOpTerm * 100, disp.PercentDecimals)}\%",
+					: $@"{N(axialTerm * 100, disp.PercentDecimals + 2)}\% + "
+					+ $@"{N(dom.UtilIpTerm * 100, disp.PercentDecimals + 2)}\% + "
+					+ $@"{N(dom.UtilOpTerm * 100, disp.PercentDecimals + 2)}\%",
 				(double.IsInfinity(row.Util) ? @"> 999" : N(row.Util * 100, disp.PercentDecimals))
 					+ @"\%\ \ " + $@"\text{{{(row.Passed ? "PASS" : "FAIL")}}}");
 
