@@ -81,7 +81,9 @@ namespace NorsokChecker.Services.Norsok64
 			var cl = row.Classification!;
 			string Pc(double v) => Models.QuantityFormat.Percent(v, Inv, disp.PercentDecimals);
 			string title = $"{SubjectOf(row)} (K {Pc(cl.FrK)} / Y {Pc(cl.FrY)} / X {Pc(cl.FrX)})";
-			if (r.ChordOverstressed) title += " — CHORD OVERSTRESSED";
+			if (r.ChordOverstressed)
+				title += " — " + (row.Inputs == null ? "chord overstressed"
+					: Norsok64Engine.ChordOverstressedReason(row.Inputs, r) ?? "chord overstressed");
 			else if (!r.WithinRange) title += " — outside validity range (6.4.3.1)";
 			return title;
 		}

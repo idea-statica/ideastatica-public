@@ -1348,8 +1348,11 @@ namespace NorsokChecker.Services
 				sb.AppendLine($"      <span>Utilisation: <strong>{Pct(fr.Utilization)}</strong> "
 					// InvariantCulture like the rest — this was the last comma decimal in the
 					// document, and the whole-document sweep is what found it.
-					+ $"(= {fr.Utilization.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}"
-					+ " &le; 1.0)</span>");
+					+ (fr.Utilization > UtilCap
+						? "(&gt; 1.0, chord overstressed)"
+						: $"(= {fr.Utilization.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}"
+							+ (fr.Passed ? " &le; 1.0)" : " &gt; 1.0)"))
+					+ "</span>");
 			}
 			sb.AppendLine($"      <span class='result-verdict'>{statusIcon} {statusText}</span>");
 			sb.AppendLine("    </div>");
@@ -2252,14 +2255,19 @@ namespace NorsokChecker.Services
 					: $@"{N(axialTerm * 100, disp.PercentDecimals)}\% + "
 					+ $@"{N(dom.UtilIpTerm * 100, disp.PercentDecimals)}\% + "
 					+ $@"{N(dom.UtilOpTerm * 100, disp.PercentDecimals)}\%",
-				$@"{N(row.Util * 100, disp.PercentDecimals)}\%\ \ "
-					+ $@"\text{{{(row.Passed ? "PASS" : "FAIL")}}}");
+				(double.IsInfinity(row.Util) ? @"> 999" : N(row.Util * 100, disp.PercentDecimals))
+					+ @"\%\ \ " + $@"\text{{{(row.Passed ? "PASS" : "FAIL")}}}");
 
 			if (r.ChordOverstressed)
-				sb.AppendLine("      <p class='deriv-warn'>&#9940; CHORD OVERSTRESSED: Q<sub>f</sub> "
-					+ "(eq 6.54, no floor in the norm) drove an active resistance to &le; 0 &mdash; the "
-					+ "check is forced to FAIL regardless of the utilisation sum (app-level safety "
-					+ "rule).</p>");
+			{
+				string why = Norsok64.Norsok64Engine.ChordOverstressedReason(inp, r) ?? "chord overstressed";
+				sb.AppendLine("      <p class='deriv-warn'>&#9940; "
+					+ Esc(why).Replace("&lt;=", "&le;").Replace("Q_f", "Q<sub>f</sub>")
+					+ ". Q<sub>f</sub> (eq 6.54, no floor in the norm) drove an active resistance to "
+					+ "&le; 0, so the check is FAIL with utilisation &gt; 999 % whatever the sum above "
+					+ "says &mdash; also when this brace carries no force in that direction: the "
+					+ "chord state causes it (app-level safety rule).</p>");
+			}
 
 			sb.AppendLine("    </div>");
 		}
@@ -2779,8 +2787,16 @@ namespace NorsokChecker.Services
 		/// method.
 		/// </summary>
 		private static string Pct(double ratio, int decimals) =>
-			Models.QuantityFormat.Percent(ratio,
-				System.Globalization.CultureInfo.InvariantCulture, Math.Clamp(decimals, 0, 9));
+			ratio > UtilCap
+				? "&gt; 999 %"
+				: Models.QuantityFormat.Percent(ratio,
+					System.Globalization.CultureInfo.InvariantCulture, Math.Clamp(decimals, 0, 9));
+
+		/// <summary>
+		/// A utilisation above this prints as "&gt; 999 %". A chord-overstressed row has +infinity, which
+		/// the adapter carries as 999 so that sorting and the summary still work.
+		/// </summary>
+		private const double UtilCap = 9.99;
 
 		private static string Pct(double ratio) => Pct(ratio, _pctDecimals);
 

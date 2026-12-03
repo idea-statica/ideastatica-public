@@ -633,6 +633,11 @@ namespace NorsokChecker
 				if (!row.WithinRange) flags += "⚠";
 				if (row.ChordOverstressed) flags += "⛔";
 				view.Flags = flags;
+				if (row.ChordOverstressed && row.Inputs != null && e != null)
+					view.Note = string.Join(" · ", new[]
+					{
+						Norsok64Engine.ChordOverstressedReason(row.Inputs, e), view.Note,
+					}.Where(x => !string.IsNullOrEmpty(x)));
 
 				rows.Add(view);
 
