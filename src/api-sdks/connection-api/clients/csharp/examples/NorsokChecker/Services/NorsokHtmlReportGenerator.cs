@@ -1854,8 +1854,9 @@ namespace NorsokChecker.Services
 					+ "is therefore <b>sign-converted</b> (all six components) to the internal force "
 					+ "through the node, so both sides are in the same sense. &sect;6.4.3.4 says the "
 					+ "average of the chord loads and bending moments on either side of the brace "
-					+ "intersection should be used in eq (6.54)/(6.55): the mean is (End &minus; Begin)/2 "
-					+ "of the stored loadings &mdash; the two sides below added and divided by 2. The "
+					+ "intersection should be used in eq (6.54)/(6.55): the mean is (End &minus; Begin<sub>stored</sub>)/2 "
+					+ "of the loadings as stored, which is (End + Begin<sub>conv.</sub>)/2 &mdash; the two "
+					+ "sides below, as printed, added and divided by 2. The "
 					+ "divisor is always 2; an end with no loading counts as zero. Both sides are "
 					+ "listed, the mean is what enters &sigma;. Resolved into this brace's plane, on the "
 					+ $"chord face <b>{(st.Side >= 0 ? "+ey" : "&minus;ey")}</b>.</p>");
@@ -1883,7 +1884,7 @@ namespace NorsokChecker.Services
 						+ $"<td>{F(0, disp.ForceDecimals, disp.ForceFormat)} {uF}</td>"
 						+ $"<td>{F(0, disp.MomentDecimals, disp.MomentFormat)} {uM}</td>"
 						+ $"<td>{F(0, disp.MomentDecimals, disp.MomentFormat)} {uM}</td></tr>");
-				sb.AppendLine($"        <tr><td><b>mean = (End &minus; Begin)/2</b></td>"
+				sb.AppendLine($"        <tr><td><b>mean = (End + Begin<sub>conv.</sub>)/2</b></td>"
 					+ $"<td><b>{F(cF(st.NChord), disp.ForceDecimals, disp.ForceFormat)} {uF}</b></td>"
 					+ $"<td><b>{F(cM(st.MipChord), disp.MomentDecimals, disp.MomentFormat)} {uM}</b></td>"
 					+ $"<td><b>{F(cM(st.MopChord), disp.MomentDecimals, disp.MomentFormat)} {uM}</b></td></tr>");

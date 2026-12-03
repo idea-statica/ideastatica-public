@@ -39,18 +39,39 @@ namespace UT_NorsokChecker
 		private static readonly ChordSideLoad End = new("End", 30.0e3, 2.5e3, 0.0);
 
 		[Test]
-		public void BeginIsLabelledAsSignConvertedAndTheMeanAsEndMinusBeginOverTwo()
+		public void BeginIsLabelledAsSignConvertedAndTheMeanAsEndPlusConvertedBeginOverTwo()
 		{
 			string html = Page(Begin, End);
 
 			Assert.Multiple(() =>
 			{
 				Assert.That(html, Does.Contain("Begin &mdash; sign-converted to the internal force"));
-				Assert.That(html, Does.Contain("<b>mean = (End &minus; Begin)/2</b>"));
+				Assert.That(html, Does.Contain("<b>mean = (End + Begin<sub>conv.</sub>)/2</b>"));
+				Assert.That(html, Does.Contain("(End &minus; Begin<sub>stored</sub>)/2"));
 				Assert.That(html, Does.Contain("The divisor is always 2; an end with no loading counts as zero"));
 				Assert.That(html, Does.Contain("<b>sign-converted</b>"));
 				Assert.That(html, Does.Not.Contain("<b>average</b>"));
 			});
+		}
+
+		[Test]
+		public void TheMeanRowFollowsFromTheEndAndConvertedBeginRowsAsPrinted()
+		{
+			string html = Page(Begin, End);
+			double Printed(string label)
+			{
+				var m = System.Text.RegularExpressions.Regex.Match(html,
+					"<tr><td>(?:<b>)?" + System.Text.RegularExpressions.Regex.Escape(label)
+					+ @"(?:</b>)?</td><td>(?:<b>)?(-?[\d.]+) kN");
+				Assert.That(m.Success, Is.True, "no N row labelled " + label);
+				return double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+			}
+
+			double begin = Printed("Begin &mdash; sign-converted to the internal force");
+			double end = Printed("End");
+			double mean = Printed("mean = (End + Begin<sub>conv.</sub>)/2");
+
+			Assert.That((end + begin) / 2.0, Is.EqualTo(mean).Within(0.051));
 		}
 
 		[Test]
