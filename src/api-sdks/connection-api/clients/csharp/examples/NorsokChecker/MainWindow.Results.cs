@@ -137,7 +137,7 @@ namespace NorsokChecker
 						Utilization = noResult ? "—"
 							: Models.QuantityFormat.Percent(fr.Utilization,
 								Models.QuantityFormat.Gui, _display.PercentDecimals),
-						Result = fr.Verdict
+						Result = fr.IsNote ? "ASSUMPTION" : fr.Verdict
 					};
 					all.Add(row);
 				}

@@ -461,6 +461,7 @@ namespace NorsokChecker
 			var v = topo.Verdict;
 			bool error = v.Status == "ERROR";
 			var lines = new List<string>();
+			Pnl64Verdict.Padding = new Thickness(14, 10, 14, 10);
 
 			if (error)
 			{
@@ -506,10 +507,13 @@ namespace NorsokChecker
 			}
 			else if (v.Notes.Count > 0)
 			{
-				Lbl64VerdictTitle.Text = $"ⓘ Checked, with {v.Notes.Count} note(s)";
+				// No verdict colour and no box: grey means N/A in this app, and a joint with only
+				// notes was checked, so it gets a short plain list, close to a clean joint's nothing.
+				Lbl64VerdictTitle.Text = $"ⓘ {v.Notes.Count} note(s)";
 				Lbl64VerdictBody.Text = "";
-				Pnl64Verdict.Background = (System.Windows.Media.Brush)FindResource("VerdictNaBg");
-				Lbl64VerdictTitle.Foreground = (System.Windows.Media.Brush)FindResource("VerdictNaFg");
+				Pnl64Verdict.Background = System.Windows.Media.Brushes.Transparent;
+				Pnl64Verdict.Padding = new Thickness(4, 2, 4, 2);
+				Lbl64VerdictTitle.Foreground = (System.Windows.Media.Brush)FindResource("NoteTitleFg");
 			}
 
 			// A note is not a warning: it stays out of both titles and gets its own quieter list.

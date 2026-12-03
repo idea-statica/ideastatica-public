@@ -432,18 +432,27 @@ namespace NorsokChecker.Services
 						// could be resolved) and created another — every assessed joint showed its
 						// workings while a rejected one gave only a verdict, though its conditions quote
 						// measured numbers. So the block stays and drops the forces instead.
+						Norsok64.JointTopology? notesTopo = null;
 						if (key == "6.4"
 							&& topologies != null && topologies.TryGetValue(connectionName, out var topo))
 						{
 							RenderJointPlane(cb, topo, groupFormulas, disp);
-							RenderTopologyNotes(cb, topo, disp);
+							notesTopo = topo;
 						}
 
 						if (rejections.Count > 1)
 							RenderRejectionCard(cb, rejections, key, expandAll, disp);
 
-						foreach (var fr in rest)
-							RenderFormulaCard(cb, fr, expandAll, disp);
+						// The notes come after the assumption cards: by severity, a warning before a remark.
+						int lastAssumption = rest.FindLastIndex(f => f.IsNote);
+						if (notesTopo != null && lastAssumption < 0)
+							RenderTopologyNotes(cb, notesTopo, disp);
+						for (int i = 0; i < rest.Count; i++)
+						{
+							RenderFormulaCard(cb, rest[i], expandAll, disp);
+							if (notesTopo != null && i == lastAssumption)
+								RenderTopologyNotes(cb, notesTopo, disp);
+						}
 						cb.AppendLine($"</div>");
 					}
 
@@ -962,7 +971,7 @@ namespace NorsokChecker.Services
 				+ $"{consAssessed} / {verdicts.Count}</span>"
 				+ "<span class='stat-label'>Connections assessed</span></div>");
 			if (notes > 0)
-				sb.AppendLine($"    <div class='stat'><span class='stat-value'>{notes}</span><span class='stat-label'>Notes</span></div>");
+				sb.AppendLine($"    <div class='stat'><span class='stat-value'>{notes}</span><span class='stat-label'>Assumptions</span></div>");
 
 			if (governing != null)
 			{
@@ -1093,14 +1102,33 @@ namespace NorsokChecker.Services
 			if (topo.Verdict.Notes.Count == 0) return;
 
 			sb.AppendLine("<div class='topo-notes'>");
-			sb.AppendLine("  <p class='deriv-h'>Notes <span class='deriv-hint'>(informational &mdash; "
+			sb.AppendLine("  <p class='deriv-h'>&#x24D8; Notes <span class='deriv-hint'>(informational &mdash; "
 				+ "no assumption is made and no verdict changes)</span></p>");
 			sb.AppendLine("  <ul class='topo-notes-list'>");
 			foreach (var note in topo.Verdict.Notes)
-				sb.AppendLine($"    <li><span class='note-ref'>&sect;{Esc(note.Clause)}</span> "
-					+ $"{Esc(note.Render(disp))}</li>");
+				sb.AppendLine($"    <li>{NoteHtml(note, disp)}</li>");
 			sb.AppendLine("  </ul>");
 			sb.AppendLine("</div>");
+		}
+
+		/// <summary>
+		/// One note as HTML: the clause is stated once (the sentence already quotes it, otherwise it
+		/// leads), and Q_g is typeset as a subscript outside the member names, which carry underscores.
+		/// </summary>
+		private static string NoteHtml(Norsok64.GateMessage note, Models.DisplaySettings disp)
+		{
+			string text = note.Render(disp);
+			string head = "";
+			string subjects = $"{note.Member}-{note.Partner}: ";
+			if (note.Member.Length > 0 && text.StartsWith(subjects, StringComparison.Ordinal))
+			{
+				head = Esc(subjects);
+				text = text[subjects.Length..];
+			}
+			string clause = "§" + note.Clause;
+			string lead = text.Contains(clause, StringComparison.Ordinal)
+				? "" : $"<span class='note-ref'>&sect;{Esc(note.Clause)}</span> ";
+			return lead + head + Esc(text).Replace("Q_g", "Q<sub>g</sub>", StringComparison.Ordinal);
 		}
 
 		private static void RenderRejectionCard(StringBuilder sb,
@@ -1151,9 +1179,8 @@ namespace NorsokChecker.Services
 			// four states: a note qualifies a check that ran, an unassessed row means nothing ran,
 			// and neither is a tick or a cross
 			string statusClass = fr.IsNote || fr.NotAssessed ? "warn" : fr.Passed ? "pass" : "fail";
-			string statusIcon = fr.IsNote ? "&#x24D8;"
-				: fr.NotAssessed ? "&#x26A0;" : fr.Passed ? "&#x2714;" : "&#x2718;";
-			string statusText = fr.Verdict;
+			string statusIcon = fr.IsNote || fr.NotAssessed ? "&#x26A0;" : fr.Passed ? "&#x2714;" : "&#x2718;";
+			string statusText = fr.IsNote ? "ASSUMPTION" : fr.Verdict;
 
 			sb.AppendLine($"<details class='check-card {statusClass}'{(expandAll ? " open" : "")}>");
 
@@ -1310,7 +1337,7 @@ namespace NorsokChecker.Services
 				string condition = fr.CheckExpressionFor(display);
 				string reason = !string.IsNullOrWhiteSpace(condition)
 					? condition
-					: fr.IsNote ? "note" : "not assessed";
+					: fr.IsNote ? "assumption" : "not assessed";
 				sb.AppendLine($"      <span>{Esc(reason)}</span>");
 			}
 			else
@@ -2612,7 +2639,7 @@ namespace NorsokChecker.Services
 			var parts = new List<string>();
 			if (checks > 0) parts.Add($"{checks} check{(checks == 1 ? "" : "s")}");
 			if (unmet > 0) parts.Add($"{unmet} condition{(unmet == 1 ? "" : "s")} not met");
-			if (notes > 0) parts.Add($"{notes} note{(notes == 1 ? "" : "s")}");
+			if (notes > 0) parts.Add($"{notes} assumption{(notes == 1 ? "" : "s")}");
 			return parts.Count > 0 ? string.Join(" &middot; ", parts) : rows.Count.ToString();
 		}
 

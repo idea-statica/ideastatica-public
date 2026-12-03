@@ -118,6 +118,9 @@
         <SolidColorBrush x:Key="VerdictPartialFg"  Color="#8D6E00"/>
         <SolidColorBrush x:Key="VerdictNaBg"       Color="#EEEEEE"/>
         <SolidColorBrush x:Key="VerdictNaFg"       Color="#546E7A"/>
+        <!-- A note is not a verdict: its own quiet text colours, never the N/A grey. -->
+        <SolidColorBrush x:Key="NoteTitleFg"       Color="#455A64"/>
+        <SolidColorBrush x:Key="NoteFg"            Color="#607D8B"/>
 
         <!-- Button styles -->
         <Style x:Key="IdeaPrimaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
@@ -691,13 +694,13 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <!-- Notes: informational, quieter than the conditions above - no weight,
-                                 smaller, the NA grey - and never counted in the title. -->
+                            <!-- Notes: informational, quieter than the conditions above - smaller,
+                                 muted - and never counted in the title. -->
                             <ItemsControl x:Name="Lst64Notes" Margin="0,6,0,0" Visibility="Collapsed">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1"
-                                                   FontSize="11.5" Foreground="{StaticResource VerdictNaFg}"/>
+                                                   FontSize="11.5" Foreground="{StaticResource NoteFg}"/>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
