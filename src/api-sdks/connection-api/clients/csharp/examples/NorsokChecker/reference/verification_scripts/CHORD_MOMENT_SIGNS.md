@@ -87,7 +87,7 @@ Check, `quick_test.ideaCon` LE2: chord End `My = −100 kN·m`, Begin `My = +100
 
 **2. σ_mz is not reversed and need not be** — it enters the check only squared.
 
-Equations 6.54 and 6.55 (implemented in `Qf` in `norsok/n64.py`):
+Equations 6.54 and 6.55 (implemented in `Qf` in `Services/Norsok64/Norsok64Engine.cs`):
 
 ```
 A²  = (σ_a/f_y)² + (σ_my² + σ_mz²) / (1.62·f_y²)

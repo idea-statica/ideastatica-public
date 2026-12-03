@@ -1,5 +1,11 @@
 # Packaging the NORSOK Joint Calculator
 
+> **Superseded, 2026-12-03. Do not distribute.** The prototype exe is a frozen 26.0 stopgap from
+> August 2026. The C# app has since corrected readings the python still carries: the chord load
+> mean (decision F1), the sign of σ_my (F2), the common-plane gate (F4) and the X classification
+> (F5), so the two give different results on the same joint. It targets IDEA StatiCa 26.0; the app
+> needs 26.1.0.5973 or a later 26.1.x. See `../README.md` and `../../PYTHON_STOPGAP.md`.
+
 Builds the python prototype in `../python_prototype` into a single `.exe`, so it can be handed to
 someone who has IDEA StatiCa but no Python. Nothing here is part of the app — the prototype stays
 a plain runnable python app, and everything to do with packaging lives in this folder.

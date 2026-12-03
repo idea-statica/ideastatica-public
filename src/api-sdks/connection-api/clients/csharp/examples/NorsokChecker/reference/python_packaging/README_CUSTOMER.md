@@ -1,5 +1,9 @@
 # NORSOK Joint Calculator
 
+> **Superseded.** This tool is a frozen stopgap built for IDEA StatiCa 26.0. Its results differ
+> from the current NorsokChecker app in the chord load mean, the sign of σ_my, the common-plane
+> check and the classification of X joints. Use the NorsokChecker app instead.
+
 Checks steel tubular joints against **NORSOK N-004 Rev. 3, chapter 6.4** (simple tubular joints),
 reading the joint geometry and load effects from an IDEA StatiCa Connection project.
 
