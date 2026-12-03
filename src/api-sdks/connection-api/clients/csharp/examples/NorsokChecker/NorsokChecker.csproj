@@ -47,7 +47,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
     <!-- Published SDK from nuget.org instead of the in-repo client project, so this example
          builds standalone against a released API version. -->
-    <PackageReference Include="IdeaStatiCa.ConnectionApi" Version="26.0.4.1707" />
+    <PackageReference Include="IdeaStatiCa.ConnectionApi" Version="26.1.0.5973" />
   </ItemGroup>
 
   <!-- Product telemetry (Sentry / Seq / Google Analytics user events). IdeaStatiCa.Diagnostics is
