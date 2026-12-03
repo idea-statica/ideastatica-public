@@ -9,8 +9,13 @@ namespace NorsokChecker.Services.Norsok64
 	/// min(Σ tension |q|, Σ compression |q|). Each tension brace i and compression brace j exchange
 	/// f_ij = K_bal·(|q_i|/Σ tension)·(|q_j|/Σ compression) — one number, used at both ends, so every
 	/// brace force is used once. Brace i takes the K share f_ij/|q_i| with the gap of that pair (→ its
-	/// own Q_g downstream); gaps do not enter the allocation. The rest of |q| is X, then Y (beam shear
-	/// in the chord, so Σ(Y·q) = Σq).
+	/// own Q_g downstream); gaps do not enter the allocation.
+	/// X (decision F5): what a brace has left after its own K goes through the chord to a brace on the
+	/// OPPOSITE side whose force acts against it (opposite q: tension with tension, compression with
+	/// compression), allocated the same proportional way from the leftovers, in one pool per sign of q:
+	/// X_bal = min(Σ leftover on one side, Σ leftover of the opposite sign on the other),
+	/// x_ij = X_bal·(lo_i/Σlo_side1)·(lo_j/Σlo_side2). Forces acting the same way on the chord are beam
+	/// shear. Y = the rest, so Σ(Y·q) = Σq.
 	/// Optional gate: leftover ≤ gate·|q| → treat as 100 % K (NORSOK "within 10 %" wording — "should",
 	/// not "shall"; default 0 = honest continuous breakdown).
 	/// </summary>
@@ -67,6 +72,34 @@ namespace NorsokChecker.Services.Norsok64
 			foreach (var list in kComponents.Values)
 				list.Sort((x, y) => (x.GapM ?? double.PositiveInfinity).CompareTo(y.GapM ?? double.PositiveInfinity));
 
+			var balancedKOf = new Dictionary<string, double>();
+			var leftoverOf = new Dictionary<string, double>();
+			var gated = new HashSet<string>();
+			foreach (var b in bracesGeom)
+			{
+				double absQ = Math.Abs(info[b.Name].Q);
+				double balancedK = kComponents[b.Name].Sum(k => k.Q);
+				double leftover = absQ < Eps ? 0.0 : Math.Max(absQ - balancedK, 0.0);
+				balancedKOf[b.Name] = balancedK;
+				leftoverOf[b.Name] = leftover;
+				if (absQ >= Eps && leftover <= gate * absQ + Eps && balancedK > Eps)
+					gated.Add(b.Name);
+			}
+
+			// --- X: leftovers of opposite sides whose forces act against each other, one pool per sign ---
+			var xOf = bracesGeom.ToDictionary(b => b.Name, _ => 0.0);
+			foreach (int sign in new[] { 1, -1 })
+			{
+				var side1 = bracesGeom.Where(b => b.Side >= 0 && XCandidate(b.Name, sign)).ToList();
+				var side2 = bracesGeom.Where(b => b.Side < 0 && XCandidate(b.Name, -sign)).ToList();
+				double sum1 = side1.Sum(b => leftoverOf[b.Name]);
+				double sum2 = side2.Sum(b => leftoverOf[b.Name]);
+				if (sum1 <= Eps || sum2 <= Eps) continue;
+				double xBal = Math.Min(sum1, sum2);
+				foreach (var b in side1) xOf[b.Name] = xBal * (leftoverOf[b.Name] / sum1);
+				foreach (var b in side2) xOf[b.Name] = xBal * (leftoverOf[b.Name] / sum2);
+			}
+
 			var result = new List<KyxClass>();
 			foreach (var b in bracesGeom)
 			{
@@ -84,11 +117,11 @@ namespace NorsokChecker.Services.Norsok64
 				}
 
 				var comps = kComponents[b.Name];
-				double balancedK = comps.Sum(k => k.Q);
-				double leftover = Math.Max(absQ - balancedK, 0.0);
+				double balancedK = balancedKOf[b.Name];
+				double leftover = leftoverOf[b.Name];
 
 				// --- gate shortcut → treat as pure K ---
-				if (leftover <= gate * absQ + Eps && balancedK > Eps)
+				if (gated.Contains(b.Name))
 				{
 					double scale = absQ / balancedK;
 					foreach (var kc in comps) kc.Frac *= scale;   // rescale so frK sums to 1
@@ -105,12 +138,8 @@ namespace NorsokChecker.Services.Norsok64
 					continue;
 				}
 
-				// --- X = leftover balanced by OPPOSITE-side braces (through the chord) ---
-				double oppCapacity = bracesGeom
-					.Where(o => o.Name != b.Name && info[o.Name].Side != me.Side)
-					.Sum(o => Math.Abs(info[o.Name].Q));
-				double x = Math.Min(leftover, oppCapacity);
-				double y = leftover - x;                            // leftover → beam shear
+				double x = xOf[b.Name];
+				double y = Math.Max(leftover - x, 0.0);                            // leftover → beam shear
 
 				var notes = new List<string>();
 				if (balancedK / absQ > Eps && comps.Count == 0)
@@ -124,6 +153,9 @@ namespace NorsokChecker.Services.Norsok64
 				});
 			}
 			return result;
+
+			bool XCandidate(string name, int qSign)
+				=> !gated.Contains(name) && leftoverOf[name] > Eps && Math.Sign(info[name].Q) == qSign;
 		}
 	}
 }

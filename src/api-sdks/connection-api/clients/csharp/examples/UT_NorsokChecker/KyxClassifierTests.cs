@@ -174,5 +174,70 @@ namespace UT_NorsokChecker
 			Assert.That(sumY, Is.EqualTo(2312.0).Within(1e-6));
 			AssertEquilibriumAndBounds(r.Values);
 		}
+
+		// fig-x-sense.html: A top, tension 1000 at 45 deg (q = +707.1068); B top, compression 500 at 45 deg
+		// (q = -353.5534); C on the other side at 90 deg, |q| = 300. A and B balance 353.5534 as K, so A has
+		// 353.5534 left over (q > 0, up). q = N * sin(theta) * side: C in compression on side -1 has q = +300,
+		// C in tension has q = -300.
+		private static KyxClassifier.BraceGeom[] SenseJoint(double cNSd, params KyxClassifier.BraceGeom[] more)
+			=> new[]
+			{
+				B("A", 1000, 1, 45), B("B", -500, 1, 45), B("C", cNSd, -1, 90),
+			}.Concat(more).ToArray();
+
+		private static readonly BraceGap[] SenseGaps = { Gap("A", "B", 0.05) };
+
+		[Test]
+		public void OppositeSideBraceActingTheSameWayOnTheChordIsBeamShear()
+		{
+			// C compression below pushes the chord up like A pulls it up: beam shear, never X.
+			var r = Run(SenseJoint(-300), SenseGaps);
+
+			Assert.That(r["A"].FrK, Is.EqualTo(0.5).Within(Tol));
+			Assert.That(r["A"].FrX, Is.EqualTo(0.0).Within(Tol));
+			Assert.That(r["A"].FrY, Is.EqualTo(0.5).Within(Tol));
+			Assert.That(r["C"].FrX, Is.EqualTo(0.0).Within(Tol));
+			Assert.That(r["C"].FrY, Is.EqualTo(1.0).Within(Tol));
+			AssertEquilibriumAndBounds(r.Values);
+		}
+
+		[Test]
+		public void OppositeSideBraceActingAgainstTheChordForceIsX()
+		{
+			// C tension below pulls the chord down against A's upward pull: X = min(353.5534, 300) = 300.
+			// A: K 0.5, X 300/707.1068 = 0.42426, Y 0.5 - 0.42426 = 0.07574.  C: 100 % X.
+			var r = Run(SenseJoint(300), SenseGaps);
+
+			double qA = 1000 * Math.Sin(Math.PI / 4);
+			Assert.That(r["A"].FrK, Is.EqualTo(0.5).Within(Tol));
+			Assert.That(r["A"].FrX, Is.EqualTo(300.0 / qA).Within(Tol));
+			Assert.That(r["A"].FrX, Is.EqualTo(0.4243).Within(5e-5));
+			Assert.That(r["A"].FrY, Is.EqualTo(0.0757).Within(5e-5));
+			Assert.That(r["C"].FrX, Is.EqualTo(1.0).Within(Tol));
+			Assert.That(r["C"].FrY, Is.EqualTo(0.0).Within(Tol));
+			AssertEquilibriumAndBounds(r.Values);
+		}
+
+		[Test]
+		public void XIsPairedFromTheLeftoversOfTheOppositeSideAfterItsOwnK()
+		{
+			// f5-x-classification.html example 2: the same joint plus D below, tension 600 at 90 deg (q = -600).
+			// Below: C (q = +300, compression) and D (q = -600) balance 300 as K; D keeps 300 (q < 0).
+			// A's 353.5534 (q > 0) meets D's 300 (q < 0): X = 300.  A: K 0.5, X 0.42426, Y 0.07574.
+			// D: K 0.5, X 0.5.  C: 100 % K.
+			var r = Run(SenseJoint(-300, B("D", 600, -1, 90)),
+				Gap("A", "B", 0.05), Gap("C", "D", 0.05, -1));
+
+			double qA = 1000 * Math.Sin(Math.PI / 4);
+			Assert.That(r["C"].FrK, Is.EqualTo(1.0).Within(Tol));
+			Assert.That(r["D"].FrK, Is.EqualTo(0.5).Within(Tol));
+			Assert.That(r["D"].FrX, Is.EqualTo(0.5).Within(Tol));
+			Assert.That(r["D"].FrY, Is.EqualTo(0.0).Within(Tol));
+			Assert.That(r["A"].FrK, Is.EqualTo(0.5).Within(Tol));
+			Assert.That(r["A"].FrX, Is.EqualTo(300.0 / qA).Within(Tol));
+			Assert.That(r["A"].FrY, Is.EqualTo(0.5 - 300.0 / qA).Within(Tol));
+			Assert.That(r["B"].FrY, Is.EqualTo(0.0).Within(Tol));
+			AssertEquilibriumAndBounds(r.Values);
+		}
 	}
 }
