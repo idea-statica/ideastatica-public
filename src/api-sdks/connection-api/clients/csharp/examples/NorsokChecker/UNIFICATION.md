@@ -1,5 +1,7 @@
 # NORSOK Checker — Python → C# unification (porting and verification context)
 
+> **Superseded in part, 2026-12-03.** This records the July 2026 port and the oracle it was verified against. The oracle layers described under *How it is verified* were removed after the port: `UT_NorsokChecker` now pins §6.4 with hand-computed expected values and with recorded v5 API responses replayed through the real client (`UT_NorsokChecker/Recorded`, `TestData/recorded`); `TestData/live_oracle.json`, `topology_fixtures.json`, the `gen_*_oracle.py` generators and `LiveValidationTests` no longer exist. The C# now differs from the python on purpose (chord load mean `(End − Begin)/2`, σ_my sign, K/X/Y allocation, brace-plane angle; see `reference/README.md`), and reads D/T from the cross-section geometry, not from names or the IOM export. *Where things live now* and *Open items* below were updated; the rest is history.
+
 *July 2026, branch `feature/norsok-64-csharp-port` (based on `feature/norsok-checker` @ `da19427f`).*
 
 ## Why
@@ -87,30 +89,22 @@ and there was no §6.4.3.1 lesser-of-clamped-capacity rule and no per-gap K weig
 
 ## Where things live now
 
-- **Product**: this C# WPF app. §6.4 runs on **auto topology** by default
-  (chord/braces, θ, gaps and K/Y/X derived from geometry + force balance); the manual
-  joint-type/gap/θ inputs are a greyed fallback used only when the topology gate
-  rejects the joint.
+- **Product**: this C# WPF app. §6.4 runs on the **topology read from the model** (chord/braces, θ, gaps and
+  K/Y/X derived from geometry + force balance); a joint the topology gate rejects is Not assessed.
 - **Reference (do not extend)**: `reference/python_prototype/` and
   `reference/verification_scripts/` (the hand verification scripts + benchmark `.ideaCon`).
   Order of truth when a formula is in doubt: N-004 Rev.3 PDF → verification scripts →
-  `n64.py` → the C# port (must match all three).
-- **Tests**: `UT_NorsokChecker` — 452 discovered; **433 run offline** in the plain suite (~10 s),
-  the remaining 19 are `[Explicit]` and are selected by category:
+  `n64.py` (the resistance formulas only) → the C# engine. The python's force reading, chord mean and K/X/Y
+  classification are superseded; see `reference/README.md`.
+- **Tests**: `UT_NorsokChecker` — 319 tests, all offline (no service, no window, no PDF), none `[Explicit]`:
 
-  | what | command | needs |
-  |---|---|---|
-  | the suite | `dotnet test UT_NorsokChecker.csproj --no-build -c Debug` | nothing — no service, no window, no PDF |
-  | the measurement rigs | `dotnet test … --filter TestCategory=Probe` | a live 26.0 service, `test_cs.ideaCon`, a desktop |
-  | the live pins | `dotnet test … --filter TestCategory=Live` | a live service + the benchmark `.ideaCon` files |
+  `dotnet test UT_NorsokChecker.csproj --no-build -c Debug`
 
-  A probe writes its PDF to `%TEMP%` unless `NORSOK_PROBE_PDF` names a path. It must never
-  default into a folder that holds deliverables — it used to, and an ordinary test run then
-  replaced the reviewer's copy. **`Category` selects; only `Explicit` deselects** — a probe needs
-  both, and one of them carried a comment claiming a category alone was enough.
-
-  Run `TestCategory=Live` before any change to `JointTopologyBuilder`, `JointForceResolver` or
-  `KyxClassifier`: those are the only end-to-end pins against the reference on real files.
+  Three layers: (1) the engine and report text against values computed by hand from the standard and the
+  hand verification scripts; (2) the topology, force resolution and classification on synthetic joints whose
+  expected values are derived in the test; (3) facts about the four benchmark models, read from recorded v5
+  responses replayed through the real 26.1 client (`Recorded/RecordedModelFactsTests.cs`). To refresh the
+  recording against a live service run `Recorded/record_api.py` (not part of the suite).
 
 ## Open items
 
@@ -119,9 +113,9 @@ and there was no §6.4.3.1 lesser-of-clamped-capacity rule and no per-gap K weig
   during the hand verification is numerically immaterial (σ_mz enters Qf only squared in A²,
   and Eq 6.57 uses |M_op|) and is closed in
   `reference/verification_scripts/CHORD_MOMENT_SIGNS.md`.
-- **Section-name parsing**: the comma-name CHS issue is fixed as described above; the parser
-  should be checked against any other section-naming convention that turns up (see
-  `PYTHON_STOPGAP.md` — the dimensions are now read from the model, not the name).
+- **Section-name parsing**: closed. Nothing parses a section name any more; D/T come from the cross-section
+  geometry (`TubeFromGeometry`) and f_y from the section's steel material.
 - Chord-overstressed forced-FAIL is an **app-level safety rule**, not a norm clause
-  (Qf has no floor in N-004) — flagged in the report; future idea: fall back to a §6.3
+  (Qf has no floor in N-004). It is a utilisation of +∞, printed "> 999 %", with the reason and the Q_f
+  value in the card, the derivation and the results row; future idea: fall back to a §6.3
   member check of the chord wall in that case.

@@ -1,5 +1,7 @@
 # Chapter 6.3 — which checks need no member length, and which do
 
+> **Superseded in part, 2026-12-03.** The survey of which §6.3 checks need no length stands. The state of the code has moved on: the §6.3 formulas live in `Services/Formulas63_Mothballed/` (not `Services/Formulas/`), `NorsokCheckRunner.cs` no longer has the §6.3 comment or `EvaluateTubularMemberFormulas` and runs §6.4 only, and the CBFEM chapter is mothballed too (`Services/Cbfem_Mothballed/`). The `NorsokCheckRunner.cs:…` line references below are to the August revision.
+
 *2026-08-27. Companion to `CHAPTER_63_FINDINGS.md`, which disconnected §6.3. That document's
 reasoning is about Eq 6.27 specifically; this one asks which checks it applies to.*
 

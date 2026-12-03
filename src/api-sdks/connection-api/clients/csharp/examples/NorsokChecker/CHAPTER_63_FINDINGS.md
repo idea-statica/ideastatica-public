@@ -1,5 +1,7 @@
 # Chapter 6.3 (tubular members) — why it is being disconnected
 
+> **Superseded in part, 2026-12-03.** The reasoning about §6.3 below stands. What it says about the §6.4 tests is history: `UT_NorsokChecker` now pins §6.4 with hand-computed expected values and with recorded v5 API responses replayed through the real client (`UT_NorsokChecker/Recorded`, `TestData/recorded`); `TestData/live_oracle.json`, `topology_fixtures.json`, the `gen_*_oracle.py` generators and `LiveValidationTests` no longer exist. The "26 offline tests … 26/26 before, 26/26 after" near the end, and the sentence saying `live_oracle.json` pins §6.4, describe a suite that was replaced. `Services/Formulas/` is now `Services/Formulas63_Mothballed/`.
+
 *August 2026. Read this before re-enabling §6.3 or touching `Services/Formulas/*`.*
 
 §6.3 is being taken out of the app's UI and check pipeline. The code stays — nothing is deleted —
