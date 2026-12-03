@@ -225,7 +225,7 @@ namespace NorsokChecker.Services
 					+ "&mdash; every active state was checked on every brace of every assessed "
 					+ "connection"
 					+ (lec.Active < lec.Total
-						? $"; the remaining {lec.Total - lec.Active} are switched off in the model "
+						? $"; the remaining {lec.Total - lec.Active} {(lec.Total - lec.Active == 1 ? "is" : "are")} switched off in the model "
 							+ "and were not evaluated, which is a limitation of this run"
 						: ""));
 			}
@@ -1227,8 +1227,9 @@ namespace NorsokChecker.Services
 			// An em dash, not "0.0 %": on a note or an unassessed row the utilisation is not a small
 			// number, it is no number at all (NorsokFormulaResult says so), and "0.0 %" reads as an
 			// excellent result. The results grid already does this; the report did not.
-			string utilBadge = fr.IsNote || fr.NotAssessed ? "&mdash;" : Pct(fr.Utilization);
-			sb.AppendLine($"    <span class='util-badge {statusClass}'>{utilBadge}</span>");
+			string utilBadge = fr.NotAssessed ? "&mdash;" : Pct(fr.Utilization);
+			if (!fr.IsNote)
+				sb.AppendLine($"    <span class='util-badge {statusClass}'>{utilBadge}</span>");
 			sb.AppendLine("  </summary>");
 
 			sb.AppendLine("  <div class='card-body'>");
@@ -1524,9 +1525,12 @@ namespace NorsokChecker.Services
 				return Models.QuantityFormat.ToForce(nm, disp.Force) * perMetre;
 			}
 
-			static string N(double v, int d = 3) =>
-				double.IsNaN(v) || double.IsInfinity(v) ? "—" : v.ToString("F" + d,
-					System.Globalization.CultureInfo.InvariantCulture);
+			static string N(double v, int d = 3)
+			{
+				if (double.IsNaN(v) || double.IsInfinity(v)) return "—";
+				string t = v.ToString("F" + d, System.Globalization.CultureInfo.InvariantCulture);
+				return t.StartsWith('-') && !t.Any(c => c >= '1' && c <= '9') ? t.Substring(1) : t;
+			}
 
 			// A VALUE, in the reader's format as well as their unit — Decimal, Scientific or
 			// Automatic. The dialog offers that column and, until now, nothing on this page read
@@ -1637,7 +1641,7 @@ namespace NorsokChecker.Services
 			static string SigP(double v)
 			{
 				string s = Sig(v);
-				return v < 0 ? $"({s.Replace("-", "−")})" : s;
+				return s.StartsWith('-') ? $"({s.Replace("-", "−")})" : s;
 			}
 
 			static string Sx(double v)
@@ -2580,11 +2584,14 @@ namespace NorsokChecker.Services
 
 				int notCoplanar = topo.BracesMeta.Count(b => Math.Abs(b.CoplanarDevDeg) > 0.05);
 				if (topo.BracesMeta.Count > 0)
-					sb.AppendLine($"  <p class='deriv-note'>In this joint "
-						+ $"<b>{topo.BracesMeta.Count - notCoplanar} of {topo.BracesMeta.Count}</b> "
-						+ "braces have a plane within 0.1&deg; of every other brace plane (angle between "
-						+ "brace planes about the chord axis; the gate is 15&deg;, above which the joint is "
-						+ "not assessed, and the tool warns above 5&deg;). The right half is the "
+					sb.AppendLine($"  <p class='deriv-note'>"
+						+ (topo.BracesMeta.Count == 1
+							? "This joint has one brace, so there is no angle between brace planes. "
+							: $"In this joint <b>{topo.BracesMeta.Count - notCoplanar} of {topo.BracesMeta.Count}</b> "
+								+ "braces have a plane within 0.1&deg; of every other brace plane (angle between "
+								+ "brace planes about the chord axis; the gate is 15&deg;, above which the joint is "
+								+ "not assessed, and the tool warns above 5&deg;). ")
+						+ "The right half is the "
 						+ "left half rotated about each brace's own axis into its chord&ndash;brace plane, "
 						+ "with the sign convention above applied; where a member's local axes already lie "
 						+ "in that plane the rotation is a relabelling and the numbers match up to "
