@@ -20,11 +20,14 @@ failed it at least once.
    plane; printing only the result made the whole document unverifiable against the IDEA StatiCa
    model. Both frames appear, side by side, at the state that governs each brace.
 5. **Say what a printed quantity is FOR.** A number in a column of resistance inputs will be read as
-   a resistance input. `off-plane` is a coplanarity check, not a projection parameter, and the
-   document has to say so where it prints it.
-6. **Tool thresholds are declared as ours.** The 2° coplanarity tolerance, >5 mm out-of-plane
-   eccentricity and >15° off-plane are settings, not §6.4 requirements, and they print beside real
-   clause references.
+   a resistance input. The angle between brace planes is a check on the joint (§6.4.2), not a
+   projection parameter, and the document has to say so where it prints it (the column group is headed
+   "checks (not inputs to the resistance)").
+6. **Tool thresholds are declared as ours.** The 2° plane-fit tolerance, the >5 mm out-of-plane
+   eccentricity and the 5° warning on the angle between brace planes are settings, not §6.4
+   requirements, and they print beside real clause references. The ±15° at which brace planes stop
+   counting as one plane is §6.4.2's own number and is printed as the clause's: above it the joint is
+   Not assessed.
 7. **The document does not overclaim.** Not "Compliance Report" for a report in which connections
    routinely go unassessed; not "COMPLIANT" when a check ran on extrapolated formulas; not
    "excluded by §6.4" for actions the clause simply does not cover.
@@ -56,6 +59,23 @@ failed it at least once.
 14. **The document does not contradict itself.** A column header names what the column holds; a
     chapter that says shear and torsion "are listed with each brace's forces" lists them; a
     caveat in the overview reaches the counters that summarise it.
+15. **An assumption and a note are different things, and the document says which is which.** An
+    assumption (⚠) is a caveat on the result and is counted in the "Assumptions" tile and shown on
+    its card. A note (ⓘ) is information that changes no status and no count: it is listed under its
+    own "Notes" heading after the assumption cards, with the clause named once. Today the only note
+    is a K gap under 50 mm or over D (§6.4.1). In the app a joint with notes only gets a quiet list,
+    never a coloured verdict box.
+16. **Say what was averaged.** The chord derivation prints both chord loadings, says that Begin is
+    sign-converted to the internal force, gives the mean as (End − Begin)/2 with the divisor 2 as a
+    substitution, and says that an end with no loading counts as zero. σ_my is printed with the sign
+    the code uses (positive for compression, as §6.4 defines it).
+17. **A failing row says why.** A chord that is overstressed (Q_f ≤ 0) carries the reason and the
+    Q_f value in the card title, the derivation and the app's row; its utilisation is +∞ and prints
+    "> 999 %", never a number the check did not compute.
+18. **A classification share is traceable to the forces.** The K derivation lists every partner with
+    its pair force f_ij, its gap g_ij and the fraction, and chapter 3 states the allocation: per
+    chord side each brace force is used once, f_ij = K_bal·(|q_i|/ΣT)·(|q_j|/ΣC), the leftover goes
+    to X across the chord against forces that act against each other, the rest is Y.
 
 ## Compromises
 
@@ -83,12 +103,24 @@ failed it at least once.
   3 %. Kept because the clause names one set of imposed limits, not a family — but the report must
   not imply the two printed passes are an envelope, because they are not.
   Pass b) is printed as its three resistances only, without a derivation: the card derives the
-  governing pass, and chapter 3 states once which quantities the imposed limit replaces (Q_u, Q_g,
-  Q_β, sin θ) and which stay measured (D, T, d, t) — our reading of "imposed limiting parameters".
-- **The §6.4.2 "within 10 %" allowance is not applied.** `KyxClassifier.DefaultGate` is 0, so a
-  brace balanced to 92 % by same-side braces is 92 % K, not 100 %. Chapter 3 says so. On the safe
-  side wherever Q_g > 1; revisit only with a case where the printed shares mislead a reader who
-  applies the allowance by hand.
+  governing pass, and chapter 3 states once which quantities the imposed limit replaces (β, γ, θ —
+  so Q_u, Q_g, Q_β and sin θ follow — and g/D for K) and which stay measured (D, T, d, t) — our
+  reading of "imposed limiting parameters". Each resistance is the lesser of the two passes.
+- **K, X and Y are exact shares; the ±10 % simplification is not applied.** `KyxClassifier.DefaultGate`
+  is 0, so a brace balanced to 92 % by same-side braces is 92 % K, not 100 %, and chapter 3 says so.
+  The difference to the simplification is small and goes either way, so the report does not call the
+  exact shares conservative. Revisit only with a case where the printed shares mislead a reader who
+  applies the simplification by hand.
+- **The K/X/Y allocation is our convention.** The norm gives no rule for how a brace force is split
+  between K, X and Y; the proportional allocation of requirement 18 uses each force once and makes the
+  Y shares add up to the chord's beam shear. A nearest-gap-first rule was the earlier reading and was
+  dropped, because the split is a classification convention that mechanics does not decide.
+- **The mixed K/Y/X resistance is the arithmetic average of N_Rd** weighted by the shares (§6.4.3.2),
+  with K split per gap. A harmonic average (each share against its own resistance) is more
+  conservative, by up to 12.5 % for a 50/50 mixture where N_Rd,K = 2·N_Rd,Y. Kept because the clause
+  averages N_Rd itself; chapter 3 states which was used.
+- **A K gap over D stays K.** Comm. 6.4.2 says the K resistance "could revert" to a Y joint's and
+  gives no threshold, so it is a note, not a rule: the check keeps K with Q_g and shows the note.
 - **Node equilibrium is not printed.** The chord's Begin/End loads need not balance the braces in
   the model as loaded, and a residual on the page would read as a finding about the report rather
   than about the model. The §6.4 tab shows it; the engineer knows what they loaded.
@@ -114,6 +146,9 @@ failed it at least once.
 | A brace's own sub-plane frame is the right one for §6.4 (verified against the python reference) | the reference implementation changes, or the norm is read differently — then the identical CON12/CON13 force tables become a defect rather than a consequence |
 | A page margin box can show only the `page`/`pages` counters, and a reset in `@page` re-applies per page — so no offset numbering (measured on WebView2 1.0.2903.40 = Chromium 131) | the pinned runtime changes, or the export leaves WebView2 — then re-run `PrintedPageProbe` before believing either way |
 | The chord's eccentricity gives the evaluation plane its position, and `EccVec` is the way to read it (`Origin` is a distant axis point for a continuous chord) | the API changes how offsets or `origin` are expressed — the plane would then be placed from the wrong quantity and every out-of-plane verdict would shift |
+| A continuous chord carries a Begin and an End loading, Begin being an action on the node, so the internal force is (End − Begin)/2; a missing end is stored as zeros (measured on 26.0.6 – 26.1.2) | the service stores one loading for a continuous member, or stops writing zeros for a missing end — then a one-sided chord would be averaged wrongly without any message |
+| §6.4.2's ±15° is read as the angle between the brace planes, each plane through the chord axis and the brace axis | the clause is read as the angle of each brace to one common plane — then multiplanar joints the pairwise rule refuses would be assessed |
+| D and t come from the cross-section geometry, f_y from the section's steel material; neither is parsed from a name nor defaulted, and the service is 26.1.0.5973 or a later 26.1.x | the geometry endpoint changes (single-precision outlines agree to ~2e-8 only), or a service older than 26.1.0.5973 is allowed, which lacks the geometry |
 
 ## Decisions recorded but NOT built
 
