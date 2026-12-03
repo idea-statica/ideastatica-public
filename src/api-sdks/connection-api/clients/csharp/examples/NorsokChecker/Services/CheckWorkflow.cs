@@ -64,12 +64,12 @@ namespace NorsokChecker.Services
 			}
 
 			if (anyFailed)
-				return new ConnectionVerdict("FAIL", maxUtil, "Norsok FAIL");
+				return new ConnectionVerdict("FAIL", maxUtil, "§6.4 FAIL");
 
 			if (assessed == 0)
 			{
 				// Nothing was checked at all. An empty result set used to leave the connection
-				// reading "Norsok OK / PASS / 0.0 %" — a pass awarded for the absence of a check.
+				// reading "§6.4 OK / PASS / 0.0 %" — a pass awarded for the absence of a check.
 				//
 				// WHICH kind of "nothing" matters, and the roll-up used to flatten it: every
 				// unassessed row was reported as "Outside §6.4 scope" regardless of why, so a
@@ -115,7 +115,7 @@ namespace NorsokChecker.Services
 			// resistance is an extrapolation of formulas fitted inside those ranges, so the pass is
 			// real but qualified — and the qualifier has to reach the row an engineer scans, not only
 			// the card sixty pages in. Until this branch existed the overview read a clean
-			// "PASS / Norsok OK" for a joint whose own detail card said "outside validity range".
+			// "PASS / §6.4 OK" for a joint whose own detail card said "outside validity range".
 			//
 			// Named parameters, joined, rather than a count: "outside validity range (2 conditions)"
 			// tells the reader to go looking, whereas "M1: θ = 20.0°, outside 30–90°" is the answer.
@@ -130,7 +130,7 @@ namespace NorsokChecker.Services
 					"QUALIFIED", maxUtil,
 					"Outside §6.4.3.1 validity range — " + string.Join(" · ", qualifiers));
 
-			return new ConnectionVerdict("PASS", maxUtil, "Norsok OK");
+			return new ConnectionVerdict("PASS", maxUtil, "§6.4 OK");
 		}
 	}
 }

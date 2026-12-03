@@ -184,7 +184,7 @@ namespace NorsokChecker.Models
 		///
 		/// A FIELD, deliberately, and not re-derived from the card title. The qualifier used to exist
 		/// only as text appended to <see cref="Title"/>, so the roll-up could not see it: a connection
-		/// whose brace sits at θ = 20° reported "PASS / Norsok OK" in the overview while its own card
+		/// whose brace sits at θ = 20° reported "PASS / §6.4 OK" in the overview while its own card
 		/// said "outside validity range (6.4.3.1)" sixty pages later. The overview is what an engineer
 		/// scans, so that is where the caveat has to arrive; a state carried in a sentence cannot be
 		/// rolled up, only re-parsed, and re-parsing a display string is how the two drifted apart.

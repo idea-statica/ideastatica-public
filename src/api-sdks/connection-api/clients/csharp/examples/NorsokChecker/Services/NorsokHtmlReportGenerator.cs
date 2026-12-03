@@ -929,14 +929,14 @@ namespace NorsokChecker.Services
 				}
 			}
 
-			// "COMPLIANT" must not be claimed when part of the model was never checked — nor when
+			// "PASS" must not be claimed when part of the model was never checked — nor when
 			// NOTHING was. With no rows at all every count is zero, so the arithmetic below used to
-			// fall through to COMPLIANT with a green tick over "0 Total Checks": reachable by
+			// fall through to a pass with a green tick over "0 Total Checks": reachable by
 			// unchecking both chapter boxes and pressing Run, and it is the exportable deliverable
 			// that said it. The connection list already reported that run as N/A.
 			bool nothingChecked = checksPerformed <= 0;
 
-			// Nor may "COMPLIANT" be claimed when a check ran on geometry OUTSIDE the §6.4.3.1
+			// Nor may "PASS" be claimed when a check ran on geometry OUTSIDE the §6.4.3.1
 			// validity ranges. Every check can pass and nothing be unassessed, and the resistance is
 			// still an extrapolation of formulas fitted inside those ranges — which the norm itself
 			// flags. The headline is the one line a reader takes away, so the caveat has to survive
@@ -946,12 +946,12 @@ namespace NorsokChecker.Services
 			string statusClass = failed > 0 ? "fail"
 				: (notAssessed > 0 || nothingChecked || consQualified > 0) ? "warn"
 				: "pass";
-			string verdict = failed > 0 ? "NON-COMPLIANT"
+			string verdict = failed > 0 ? "FAIL"
 				: nothingChecked ? "NOT ASSESSED — no check was performed"
 				: notAssessed > 0 ? "INCOMPLETE — part of the model was not assessed"
 				: consQualified > 0
 					? "QUALIFIED — every check passed, but geometry outside the §6.4.3.1 validity range"
-					: "COMPLIANT";
+					: "PASS";
 			string icon = failed > 0 ? "&#x2718;"
 				: (notAssessed > 0 || nothingChecked || consQualified > 0) ? "&#x26A0;"
 				: "&#x2714;";
@@ -962,7 +962,7 @@ namespace NorsokChecker.Services
 			sb.AppendLine($"<div class='summary-card {statusClass}'>");
 			sb.AppendLine($"  <div class='summary-verdict'>");
 			sb.AppendLine($"    <span class='summary-icon'>{icon}</span>");
-			sb.AppendLine($"    <span class='summary-text'>NORSOK N-004: <strong>{verdict}</strong></span>");
+			sb.AppendLine($"    <span class='summary-text'>NORSOK N-004 &sect;6.4: <strong>{verdict}</strong></span>");
 			sb.AppendLine($"  </div>");
 			sb.AppendLine($"  <div class='summary-stats'>");
 			// Each counter says what it counts. "Checks performed", not "Total Checks": the old label

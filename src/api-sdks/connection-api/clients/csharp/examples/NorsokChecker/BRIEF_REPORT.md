@@ -29,7 +29,8 @@ failed it at least once.
    counting as one plane is §6.4.2's own number and is printed as the clause's: above it the joint is
    Not assessed.
 7. **The document does not overclaim.** Not "Compliance Report" for a report in which connections
-   routinely go unassessed; not "COMPLIANT" when a check ran on extrapolated formulas; not
+   routinely go unassessed; not a bare "PASS" when a check ran on extrapolated formulas, and the headline names the
+   checked clause ("NORSOK N-004 §6.4: PASS"), not the whole standard; not
    "excluded by §6.4" for actions the clause simply does not cover.
 8. **Nothing in the report grows with the number of load effects.** A model may hold arbitrarily
    many. Declare the set in counts; keep the per-brace rows, which are one per brace whatever the

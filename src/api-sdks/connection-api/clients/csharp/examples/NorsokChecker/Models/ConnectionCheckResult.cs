@@ -55,7 +55,7 @@ namespace NorsokChecker.Models
 		/// Display string: "72.4 %" for 0.724, capped at 999.9 %.
 		/// "N/A" shows an em dash, NOT "0.0 %": nothing was assessed, and a zero utilisation
 		/// reads as an excellent result rather than as an absent one - the same trap as the
-		/// old "Norsok OK" on an unassessed joint.
+		/// old "§6.4 OK" on an unassessed joint.
 		/// </summary>
 		public string MaxUtilizationDisplay =>
 			NorsokPass == "N/A" ? "—"
