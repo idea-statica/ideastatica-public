@@ -83,7 +83,7 @@ namespace UT_NorsokChecker
 		/// An overlap joint is rejected as OUR limit, not as the standard's.
 		///
 		/// The message read "overlap joint, out of 6.4 gap rules", which attributes a tool
-		/// limitation to N-004. §6.4.4 (Rev. 3 p. 33) says overlap joints "may be designed using the
+		/// limitation to N-004. §6.4.4 (Rev. 3 p. 32, continuing on p. 33) says overlap joints "may be designed using the
 		/// simple joint provision of 6.4.3 with the following exemptions and additions" — shear
 		/// along the chord face becomes a failure mode, §6.4.3.5 stops applying, and the through
 		/// brace takes a share of the overlapping brace's force. None of that is implemented here,
@@ -158,7 +158,7 @@ namespace UT_NorsokChecker
 			});
 		}
 
-		/// <summary>W4 — one brace 8 deg out of a plane the other four define.</summary>
+		/// <summary>W4 — one brace 8 deg out of a plane the other two define.</summary>
 		[Test]
 		public void ABrace8DegreesOutOfPlaneIsBorderline()
 		{
@@ -177,10 +177,10 @@ namespace UT_NorsokChecker
 		}
 
 		/// <summary>
-		/// W3 — the plane cannot be found, only fitted. These tilts come from PlaneFitSearchTests,
-		/// which asks the builder itself; two hand-derived attempts were wrong, because "are any two
-		/// braces within 2 deg of a common plane" is not the test the builder applies — it tries each
-		/// brace's own perpendicular as a candidate and counts inliers against that.
+		/// W3 — the plane cannot be found, only fitted. These tilts were found once by asking the
+		/// builder itself; two hand-derived attempts were wrong, because "are any two braces within
+		/// 2 deg of a common plane" is not the test the builder applies — it tries each brace's own
+		/// perpendicular as a candidate and counts inliers against that.
 		/// </summary>
 		[Test]
 		public void TiltsWithNoCoplanarPairForceThePlaneToBeFitted()
@@ -202,8 +202,9 @@ namespace UT_NorsokChecker
 					+ string.Join(" | ", topo.Verdict.Errors));
 				Assert.That(topo.PlaneFitBasis, Does.Contain("closest pair"),
 					$"the plane had to be fitted from a pair — basis was '{topo.PlaneFitBasis}'");
-				Assert.That(topo.Verdict.Warnings.Texts().Any(w => w.Contains("plane")), Is.True,
-					"and the user is told: " + string.Join(" | ", topo.Verdict.Warnings));
+				Assert.That(topo.Verdict.Warnings.Any(w => w.Kind == GateKind.PlanePair), Is.True,
+					"and the user is told the plane was built from the closest pair: "
+					+ string.Join(" | ", topo.Verdict.Warnings));
 			});
 		}
 
