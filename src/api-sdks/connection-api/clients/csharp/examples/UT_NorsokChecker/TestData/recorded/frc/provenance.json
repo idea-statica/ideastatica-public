@@ -2,8 +2,8 @@
   "service": "26.1.0.5973",
   "api": "/api/5",
   "models": {
-    "quick_test.ideaCon": "members: GET connections/1/members; load effects: GET connections/1/load-effects?isPercentage=false; chord geometry: GET materials/cross-sections/1/geometry (CHS168.3/5.0)",
-    "one_end.ideaCon": "members and load effects as above; connection N01_T90, load effect 13 OneEnd has no chord Begin loading in the file, the service returns Begin with all zeros"
+    "quick_test.ideaCon": "recorded in full as ../QUICK_TEST, read by RecordedChordStressTests",
+    "one_end.ideaCon": "members: GET connections/1/members; load effects: GET connections/1/load-effects?isPercentage=false; connection N01_T90, load effect 13 OneEnd has no chord Begin loading in the file, the service returns Begin with all zeros"
   },
   "recorded": "2026-12-03"
 }

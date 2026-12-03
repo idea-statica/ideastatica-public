@@ -12,9 +12,9 @@ namespace UT_NorsokChecker
 	/// therefore (End - Begin)/2, and a chord end without a loading counts as zero (divisor 2).
 	///
 	/// Provenance: the numbers in the quick_test and one_end cases are hand-copied from the raw v5
-	/// responses recorded from service 26.1.0.5973 into TestData/recorded/frc/ (members,
-	/// load-effects read with isPercentage=false, the chord's cross-section geometry). The JSON is
-	/// not read at test time. Every expected value below is derived by hand in its comment.
+	/// responses recorded from service 26.1.0.5973 (TestData/recorded/frc/ for one_end, whose JSON is
+	/// not read at test time). The quick_test recording is also replayed in full, through the topology
+	/// builder, by RecordedChordStressTests. Every expected value below is derived by hand in its comment.
 	/// </summary>
 	[TestFixture]
 	public class ChordForceTests
