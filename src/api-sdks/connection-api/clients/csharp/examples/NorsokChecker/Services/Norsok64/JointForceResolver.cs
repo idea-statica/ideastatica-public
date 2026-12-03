@@ -170,24 +170,27 @@ namespace NorsokChecker.Services.Norsok64
 		}
 
 		/// <summary>
-		/// Average chord internal force/moment at the joint (GLOBAL) for one LE — NORSOK p.31: average of
-		/// the chord loads on either side of the intersection (continuous chord = Begin+End loadings).
-		/// SECTION moments, no r×F transfer. Port of _chord_avg_load.
+		/// Average chord internal force/moment at the joint (GLOBAL) for one LE — N-004 §6.4.3.4: average of
+		/// the chord loads on either side of the intersection, (End − Begin)/2 of the on-node loadings
+		/// (see <see cref="ChordSideLoads"/>). The divisor is always 2: a chord end with no loading
+		/// counts as zero, which is also what the service stores for it. SideCount is the number of
+		/// loadings found. SECTION moments, no r×F transfer. Port of _chord_avg_load.
 		/// </summary>
 		public static (Vec3 Favg, Vec3 Mavg, int SideCount) ChordAvgLoad(JointMemberData chord, ConLoadEffect le)
 		{
 			var sides = ChordSideLoads(chord, le);
-			if (sides.Count == 0)
-				return (Vec3.Zero, Vec3.Zero, 0);
 			Vec3 F = Vec3.Zero, M = Vec3.Zero;
 			foreach (var (_, f, m) in sides) { F += f; M += m; }
-			return (F * (1.0 / sides.Count), M * (1.0 / sides.Count), sides.Count);
+			return (F * 0.5, M * 0.5, sides.Count);
 		}
 
 		/// <summary>
 		/// The chord's loadings one by one, in global axes, labelled by the end they are defined at
-		/// (Begin / End of the continuous member). What <see cref="ChordAvgLoad"/> averages — kept
-		/// apart so the report can show both sides beside their mean.
+		/// (Begin / End of the continuous member), as the INTERNAL force through the node. IDEA's
+		/// loadings are actions on the node: +N at Begin is compression, +N at End is tension, so the
+		/// Begin loading is negated (all six components) to put both sides in the same sense.
+		/// What <see cref="ChordAvgLoad"/> averages — kept apart so the report can show both sides
+		/// beside their mean.
 		/// </summary>
 		public static List<(string Label, Vec3 F, Vec3 M)> ChordSideLoads(JointMemberData chord, ConLoadEffect le)
 		{
@@ -197,16 +200,17 @@ namespace NorsokChecker.Services.Norsok64
 				.Select(ml =>
 				{
 					var sl = ml.SectionLoad!;
+					double sign = ml.Position == ConLoadEffectPositionEnum.Begin ? -1.0 : 1.0;
 					return (ml.Position.ToString(),
-						ax * sl.N + ay * sl.Vy + az * sl.Vz,
-						ax * sl.Mx + ay * sl.My + az * sl.Mz);
+						(ax * sl.N + ay * sl.Vy + az * sl.Vz) * sign,
+						(ax * sl.Mx + ay * sl.My + az * sl.Mz) * sign);
 				})
 				.ToList();
 		}
 
 		/// <summary>
 		/// Chord nominal stresses at ONE brace footprint, NORSOK Qf sign convention (Pa):
-		/// σ_a = N/A (+tension); σ_my = −(M_ip·side·R/I) (+compression in footprint);
+		/// σ_a = N/A (+tension); σ_my = M_ip·side·R/I (+compression in footprint);
 		/// σ_mz = M_op·R/I (sign irrelevant, squared in A²). Port of chord_stress_at_brace.
 		/// </summary>
 		public static ChordStressRow ChordStressAtBrace(Vec3 fAvg, Vec3 mAvg, Vec3 ex,
@@ -233,8 +237,7 @@ namespace NorsokChecker.Services.Norsok64
 
 			double mIp = Vec3.Dot(mAvg, nb);
 			double zIp = side * R;
-			double sigmaMyFibre = I > 0 ? mIp * zIp / I : 0.0;   // + tension by mechanics
-			double sigmaMy = -sigmaMyFibre;                       // NORSOK: + compression in footprint
+			double sigmaMy = I > 0 ? mIp * zIp / I : 0.0;
 
 			Vec3 ipAxis = Vec3.Cross(nb, ex).Norm > 1e-9 ? Vec3.Cross(nb, ex).Unit() : Vec3.Zero;
 			double mOp = Vec3.Dot(mAvg, ipAxis);

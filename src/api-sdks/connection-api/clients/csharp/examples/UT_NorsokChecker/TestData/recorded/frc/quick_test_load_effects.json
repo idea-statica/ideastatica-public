@@ -1,0 +1,90 @@
+[
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 10000.0,
+          "vy": 0.0,
+          "vz": -7100.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": -17100.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": 10000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 1,
+    "name": "LE1",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 10000.0,
+          "vy": 0.0,
+          "vz": -7100.0,
+          "mx": 0.0,
+          "my": -100000.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": -17100.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 100000.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": 10000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 2,
+    "name": "LE2",
+    "active": true
+  }
+]

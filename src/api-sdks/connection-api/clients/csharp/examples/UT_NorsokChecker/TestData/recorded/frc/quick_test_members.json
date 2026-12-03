@@ -1,0 +1,94 @@
+[
+  {
+    "isContinuous": true,
+    "crossSectionId": 1,
+    "connectedBy": "begin",
+    "mirrorY": false,
+    "mirrorZ": false,
+    "isBearing": true,
+    "position": {
+      "definedBy": "rotationsOfX",
+      "origin": {
+        "x": -1.683,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "axisX": {
+        "x": 1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "axisY": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "axisZ": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "betaDirection": 0.0,
+      "gamaPitch": 0.0,
+      "alphaRotation": 0.0,
+      "offsetEx": 0.0,
+      "offsetEy": 0.0,
+      "offsetEz": 0.0,
+      "align": "none"
+    },
+    "model": {
+      "modelTypeEnum": "loadedInXYZ",
+      "forcesIn": "node"
+    },
+    "stiffnessAnalysis": null,
+    "id": 1,
+    "name": "M1",
+    "active": true
+  },
+  {
+    "isContinuous": false,
+    "crossSectionId": 2,
+    "connectedBy": "begin",
+    "mirrorY": false,
+    "mirrorZ": false,
+    "isBearing": false,
+    "position": {
+      "definedBy": "rotationsOfX",
+      "origin": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "axisX": {
+        "x": 0.7071067811865476,
+        "y": 0.0,
+        "z": 0.7071067811865476
+      },
+      "axisY": {
+        "x": 0.0,
+        "y": 1.0,
+        "z": 0.0
+      },
+      "axisZ": {
+        "x": -0.7071067811865476,
+        "y": 0.0,
+        "z": 0.7071067811865476
+      },
+      "betaDirection": 0.0,
+      "gamaPitch": 0.7853981633974483,
+      "alphaRotation": 0.0,
+      "offsetEx": 0.0,
+      "offsetEy": 0.0,
+      "offsetEz": 0.0,
+      "align": "none"
+    },
+    "model": {
+      "modelTypeEnum": "loadedInXYZ",
+      "forcesIn": "node"
+    },
+    "stiffnessAnalysis": null,
+    "id": 2,
+    "name": "M2",
+    "active": true
+  }
+]

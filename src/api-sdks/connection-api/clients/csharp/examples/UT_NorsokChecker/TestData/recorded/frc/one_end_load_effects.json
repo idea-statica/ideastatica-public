@@ -1,0 +1,574 @@
+[
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": 1310000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": -4.010718267207582e-11,
+          "vy": 0.0,
+          "vz": -655000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": -4.010718267207582e-11,
+          "vy": 0.0,
+          "vz": -655000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 1,
+    "name": "LC01_tension",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -1790000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 5.4802944261844056e-11,
+          "vy": 0.0,
+          "vz": 895000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 5.4802944261844056e-11,
+          "vy": 0.0,
+          "vz": 895000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 2,
+    "name": "LC02_compression",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": 0.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 199800.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 0.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": -99900.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 0.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": -99900.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 3,
+    "name": "LC03_IPB",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": 0.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 122800.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 0.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 61400.0,
+          "my": 0.0,
+          "mz": -3.759665673382375e-12
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 0.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 61400.0,
+          "my": 0.0,
+          "mz": -3.759665673382375e-12
+        }
+      }
+    ],
+    "id": 4,
+    "name": "LC04_OPB_negative",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -1244000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 104400.0,
+          "mz": -49300.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 3.8086515453482687e-11,
+          "vy": 0.0,
+          "vz": 622000.0,
+          "mx": -24650.0,
+          "my": -52200.0,
+          "mz": 1.5093771799491126e-12
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 3.8086515453482687e-11,
+          "vy": 0.0,
+          "vz": 622000.0,
+          "mx": -24650.0,
+          "my": -52200.0,
+          "mz": 1.5093771799491126e-12
+        }
+      }
+    ],
+    "id": 5,
+    "name": "LC05_combined",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -950000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": -5770829.244490935,
+          "vy": 0.0,
+          "vz": 475000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 5770829.244490935,
+          "vy": 0.0,
+          "vz": 475000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 6,
+    "name": "LC06_chord_compression",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": 944000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 5770829.244490935,
+          "vy": 0.0,
+          "vz": -472000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": -5770829.244490935,
+          "vy": 0.0,
+          "vz": -472000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 7,
+    "name": "LC07_chord_tension",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -1220000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 85300.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 3.735172737399427e-11,
+          "vy": 0.0,
+          "vz": 610000.0,
+          "mx": 0.0,
+          "my": -861511.7490416423,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 3.735172737399427e-11,
+          "vy": 0.0,
+          "vz": 610000.0,
+          "mx": 0.0,
+          "my": 776211.7490416423,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 8,
+    "name": "LC08_chord_IPB_pos",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -1220000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 85300.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 3.735172737399427e-11,
+          "vy": 0.0,
+          "vz": 610000.0,
+          "mx": 0.0,
+          "my": 776211.7490416423,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 3.735172737399427e-11,
+          "vy": 0.0,
+          "vz": 610000.0,
+          "mx": 0.0,
+          "my": -861511.7490416423,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 9,
+    "name": "LC09_chord_IPB_neg",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -680000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": -27000.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 2.0818995585505005e-11,
+          "vy": 0.0,
+          "vz": 340000.0,
+          "mx": -13500.0,
+          "my": 0.0,
+          "mz": 818861.7490416423
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 2.0818995585505005e-11,
+          "vy": 0.0,
+          "vz": 340000.0,
+          "mx": -13500.0,
+          "my": 0.0,
+          "mz": -818861.7490416423
+        }
+      }
+    ],
+    "id": 10,
+    "name": "LC10_chord_OPB",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -2792000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 117100.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": 8.548034658048526e-11,
+          "vy": 0.0,
+          "vz": 1396000.0,
+          "mx": 0.0,
+          "my": -58550.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 8.548034658048526e-11,
+          "vy": 0.0,
+          "vz": 1396000.0,
+          "mx": 0.0,
+          "my": -58550.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 11,
+    "name": "LC11_overload",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -476000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": -14138531.649002789,
+          "vy": 0.0,
+          "vz": 238000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 14138531.649002789,
+          "vy": 0.0,
+          "vz": 238000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 12,
+    "name": "LC12_chord_overstressed",
+    "active": true
+  },
+  {
+    "isPercentage": false,
+    "memberLoadings": [
+      {
+        "memberId": 2,
+        "position": "End",
+        "sectionLoad": {
+          "n": -950000.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "End",
+        "sectionLoad": {
+          "n": -5770829.244490935,
+          "vy": 0.0,
+          "vz": 475000.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      },
+      {
+        "memberId": 1,
+        "position": "Begin",
+        "sectionLoad": {
+          "n": 0.0,
+          "vy": 0.0,
+          "vz": 0.0,
+          "mx": 0.0,
+          "my": 0.0,
+          "mz": 0.0
+        }
+      }
+    ],
+    "id": 13,
+    "name": "OneEnd",
+    "active": true
+  }
+]

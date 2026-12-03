@@ -10,6 +10,23 @@ An answer to a question raised during the hand verification of the T/Y unit-test
 the arithmetic but from the frame the moment is projected into. And σ_mz enters Q_f only squared,
 so its sign cannot reach the result.
 
+## The chord force is the internal force through the node: `(End − Begin)/2`
+
+IDEA member loadings are actions **on the node**, in the member's local axes: `+N` at Begin is
+compression of the chord, `+N` at End is tension. A continuous chord carries two loadings, one at
+each end. N-004 §6.4.3.4 asks for the average of the chord loads on either side of the
+intersection, so the Begin loading is negated (all six components) before the two are averaged:
+
+```
+F_chord = (F_End − F_Begin) / 2        M_chord = (M_End − M_Begin) / 2      (section values, no r×F transfer)
+```
+
+The divisor is always 2. A chord end with no loading counts as zero (the service stores a missing
+end as six zeros, measured on 26.0.6 – 26.1.2), so `F_chord = F_End / 2` then, not `F_End`.
+
+Example (`quick_test.ideaCon`, chord CHS168.3/5.0): End `n = +10000`, Begin `n = −17100` is a chord in
+tension on both sides, `N_chord = (10000 + 17100) / 2 = 13550 N` tension.
+
 ## `M_ip` and `M_op` are not the chord's `My` and `Mz`
 
 That is the heart of the misunderstanding. The table does **not** hold the chord's local moments;
@@ -30,7 +47,8 @@ brace leaves the chord and which side it sits on. It has no fixed relation to th
 
 ## Verified on `TY_CONNECTION_UNIT_TEST.ideaCon`
 
-Load effect `INTERACTION_COMPRESSION`, values read from the API:
+Load effect `INTERACTION_COMPRESSION`, values read from the API (2026-08-25, before the chord loading
+was taken as `(End − Begin)/2`; they illustrate the frame argument below, not the current averaging):
 
 | | value |
 |---|---|
@@ -47,18 +65,25 @@ Because the brace lies in the XZ plane, the normal of that plane is the global *
 Had the brace left on the other side, both signs would reverse, with the physical situation and the
 check result unchanged.
 
-## Two deliberate sign reversals in the stress derivation
+## Sign conventions in the stress derivation
 
-Both are documented in `chord_stress_at_brace` in `norsok/extract.py`:
-
-**1. σ_my is reversed on purpose.** Mechanics gives the fibre in tension as positive; NORSOK wants
-σ_my **positive in compression** at the brace footprint:
+**1. σ_my is positive in compression at the brace footprint** (N-004: "design in-plane bending stress
+in chord, positive for compression in the joint footprint"), and it needs no negation:
 
 ```
-sigma_my = −(M_ip · z_ip / I)        z_ip = side · R
+sigma_my = M_ip · side · R / I        M_ip = M_chord · n_b,   n_b = e_x × e_y
 ```
 
-`side` (+1/−1) says which side of the chord the footprint is on — that is, which fibre is evaluated.
+`side` (+1/−1) says which side of the chord the footprint is on, i.e. the footprint is at
+`side · R · e_y`. For the internal moment `M_chord` the fibre stress in tension is
+`(e_x × M) · r / I`; at the footprint that equals `−M_ip · side · R / I`, so the formula above is
+the compression-positive value already. (A negation here, as an earlier version had, flips σ_my
+and with it Q_f for K joints.)
+
+Check, `quick_test.ideaCon` LE2: chord End `My = −100 kN·m`, Begin `My = +100 kN·m` is an internal
+`My = (−100 − 100)/2 = −100 kN·m` through the node; with the brace on top
+(`n_b = (0,−1,0)`, `side = +1`) `M_ip = +100 kN·m`, `R = 84.15 mm`, `I = 8.5585·10⁻⁶ m⁴` give
+σ_my = **+983 MPa**.
 
 **2. σ_mz is not reversed and need not be** — it enters the check only squared.
 
@@ -90,12 +115,13 @@ So "signs do not matter" cannot be generalised. It holds for σ_mz only.
 
 ## What a hand check should therefore compare
 
-- `N_chord` — relates directly to the chord's `N` in IDEA (axial component, sign preserved)
+- `N_chord` — the internal axial force through the node, `(N_End − N_Begin)/2` of IDEA's two chord
+  loadings (+ tension); it equals neither loading alone unless the chord is loaded symmetrically
 - the **magnitudes** of `M_ip` and `M_op` — they should match the magnitudes of `My` and `Mz`, but
   only if the brace plane coincides with the chord's local axes; otherwise they are projections and
   need not match the individual components
-- σ_a and σ_my **including sign** — they enter 6.54 linearly, so the sign decides there; σ_my follows
-  the NORSOK convention "positive in compression"
+- σ_a and σ_my **including sign** — they enter 6.54 linearly, so the sign decides there; σ_my is
+  positive in compression at the footprint
 - σ_mz **by magnitude only** — it enters the check only as σ_mz², see above
 
 A sign mismatch on `M_op` / σ_mz is not an error in itself. An error would be a mismatch in
@@ -104,10 +130,12 @@ A sign mismatch on `M_op` / σ_mz is not an error in itself. An error would be a
 ## A note on `M_ip`
 
 For the same reason this file gives `M_ip = +5.00` while `My = −5.00`. Same mechanism — the reversed
-orientation of `n_b`. It has no effect on σ_my, which is reversed deliberately anyway so that the
-"positive in compression" convention holds.
+orientation of `n_b`. It has no effect on σ_my: `n_b = e_x × e_y` and `side` (from `e_y`) flip together
+with the plane orientation, so the product `M_ip · side` is unchanged.
 
 ---
 
 *Compiled 2026-08-25 by measurement on `TY_CONNECTION_UNIT_TEST.ideaCon` against a running
 Connection REST service. Closes the σ_mz sign question listed under open items in `UNIFICATION.md`.*
+
+*Updated 2026-12-03: chord loading taken as `(End − Begin)/2`, σ_my without negation.*
