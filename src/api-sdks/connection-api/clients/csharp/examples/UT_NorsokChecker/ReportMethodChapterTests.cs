@@ -26,9 +26,11 @@ namespace UT_NorsokChecker
 		{
 			Assert.Multiple(() =>
 			{
-				Assert.That(Html, Does.Contain("Classification uses the exact K/Y/X shares; the &plusmn;10 % simplification "
-					+ "(classifying a nearly balanced brace as purely K) is not applied"));
-				Assert.That(Html, Does.Contain("the difference to the simplification is small and can go either way"));
+				Assert.That(Html, Does.Contain("assigns the brace forces to K, X and Y exactly"));
+				Assert.That(Html, Does.Contain("The 10 % rule of &sect;6.4.2 is not applied"));
+				Assert.That(Html, Does.Not.Contain("simplification"));
+				Assert.That(Html, Does.Not.Contain("gives no allocation rule"));
+				Assert.That(Html, Does.Not.Contain("can go either way"));
 				Assert.That(Html, Does.Not.Contain("on the safe side where Q<sub>g</sub> &gt; 1"));
 			});
 		}

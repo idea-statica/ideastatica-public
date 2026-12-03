@@ -580,8 +580,8 @@ namespace NorsokChecker.Services
 				+ "is the lesser of the two calculations. The clause does not say which quantities the "
 				+ "limit replaces; this is our reading of &ldquo;imposed limiting parameters&rdquo;.</p>");
 
-			sb.AppendLine("  <p><strong>How K, X and Y are allocated.</strong> The norm gives no allocation "
-				+ "rule. Per chord side, each brace force is used once: with q = N&middot;sin&thinsp;&theta; "
+			sb.AppendLine("  <p><strong>How K, X and Y are allocated.</strong> The proportional algorithm "
+				+ "assigns the brace forces to K, X and Y exactly. Per chord side, each brace force is used once: with q = N&middot;sin&thinsp;&theta; "
 				+ "the transverse force, &Sigma;<sub>T</sub> the sum of the tension |q| and &Sigma;<sub>C</sub> "
 				+ "that of the compression |q|, K<sub>bal</sub> = min(&Sigma;<sub>T</sub>, &Sigma;<sub>C</sub>) "
 				+ "and each tension brace i and compression brace j exchange f<sub>ij</sub> = "
@@ -593,15 +593,12 @@ namespace NorsokChecker.Services
 				+ "the rest is Y. So every force is used once and the Y shares add up to the chord's beam "
 				+ "shear.</p>");
 
-			// THE 10 % ALLOWANCE OF §6.4.2 IS NOT USED. The classifier can round a nearly-balanced
+			// THE 10 % RULE OF §6.4.2 IS NOT USED. The classifier can round a nearly-balanced
 			// brace to pure K (KyxClassifier.DefaultGate); this tool leaves the gate at zero and
-			// prints the shares as computed. A reader who applies the allowance by hand would
+			// prints the shares as computed. A reader who applies the rule by hand would
 			// otherwise find a different classification with nothing to explain it.
-			sb.AppendLine("  <p><strong>Classification is not rounded.</strong> Classification uses the "
-				+ "exact K/Y/X shares; the &plusmn;10 % simplification (classifying a nearly balanced "
-				+ "brace as purely K) is not applied, and the shares are printed as computed. The exact "
-				+ "shares are not conservative in general: the difference to the simplification is small "
-				+ "and can go either way.</p>");
+			sb.AppendLine("  <p><strong>Classification is not rounded.</strong> The 10 % rule of "
+				+ "&sect;6.4.2 is not applied; the shares are printed as computed.</p>");
 
 			sb.AppendLine("  <p><strong>Mixed K/Y/X.</strong> For a brace whose force is a mixture of "
 				+ "classes, N<sub>Rd</sub> is the arithmetic average of the class resistances, weighted "
