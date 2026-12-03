@@ -158,6 +158,36 @@ namespace UT_NorsokChecker
 			Assert.That(topo.Gaps[0].GapM * 1000.0, Is.EqualTo(295.8918622598).Within(1e-6));
 		}
 
+		[Test]
+		public void TheGapOfAMultiplanarPairResolvesTheEccentricityAcrossTheChord()
+		{
+			// The axis of each brace lies in its plane at distance e from the chord axis across the chord
+			// (A +30 mm, B -20 mm along the across-the-chord direction); it reaches the chord surface
+			// (R = 250 mm) at x = x0 + (R - e) cot(theta).
+			// A: theta 60, +X lean, plane +4 deg, x0 +20 mm, e +30 mm
+			//    landing = 20 + (250 - 30) / tan 60 = 147.0171, half foot 57.7350, near toe = 89.2820
+			// B: theta 45, -X lean, plane -4 deg, x0 -10 mm, e -20 mm
+			//    landing = -10 - (250 + 20) = -280, half foot 70.7107, near toe = -209.2893
+			// gap = 89.2820 - (-209.2893) = 298.5714 mm; without the eccentricities it would be 295.8919 mm
+			var a = SyntheticJoint.Brace(2, "A", 60.0, 4.0, 100, lean: 1);
+			var b = SyntheticJoint.Brace(3, "B", 45.0, -4.0, 100, lean: -1);
+			Vec3 AcrossChord(JointMemberData m)
+			{
+				Vec3 perp = m.AxisX - new Vec3(1, 0, 0) * m.AxisX.X;
+				return perp.Unit();
+			}
+			a.Origin = new Vec3(0.020, 0, 0) + AcrossChord(a) * 0.030;
+			b.Origin = new Vec3(-0.010, 0, 0) + AcrossChord(b) * -0.020;
+
+			var topo = SyntheticJoint.Build(new[] { SyntheticJoint.Chord(500, 10), a, b });
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Gaps, Has.Count.EqualTo(1));
+				Assert.That(topo.Gaps[0].GapM * 1000.0, Is.EqualTo(298.5713541841).Within(1e-6));
+			});
+		}
+
 		// Gap notes (decisions f and g). Two braces at theta 90 deg on one chord face (D = 500 mm, d = 100 mm)
 		// have the gap g = 2 s - d for axes shifted +-s along the chord, so s = (g + 100 mm) / 2.
 		private static JointTopology TwoParallelBraces(double gapMm, double nA, double nB)
