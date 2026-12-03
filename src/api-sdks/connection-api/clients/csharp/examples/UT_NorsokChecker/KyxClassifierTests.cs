@@ -239,5 +239,18 @@ namespace UT_NorsokChecker
 			Assert.That(r["B"].FrY, Is.EqualTo(0.0).Within(Tol));
 			AssertEquilibriumAndBounds(r.Values);
 		}
+
+		[Test]
+		public void ABraceBalancedUpToRoundingIsPureK()
+		{
+			// A +9586418 N is balanced exactly by B -1427164.558 and C -8159253.442 (they sum to A). The
+			// proportional shares f_AB + f_AC fall one ulp (1.86e-9 N) short of A, which is rounding, not a leftover.
+			var r = Run(new[] { B("A", 9586418.0), B("B", -1427164.558), B("C", -8159253.442) },
+				Gap("A", "B", 0.05), Gap("A", "C", 0.06));
+
+			Assert.That(r["A"].FrK, Is.EqualTo(1.0));
+			Assert.That(r["A"].FrY, Is.EqualTo(0.0));
+			Assert.That(r["A"].FrX, Is.EqualTo(0.0));
+		}
 	}
 }

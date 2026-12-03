@@ -23,6 +23,7 @@ namespace NorsokChecker.Services.Norsok64
 	{
 		public const double DefaultGate = 0.0;
 		private const double Eps = 1e-9;
+		private const double RelEps = 1e-9;
 
 		/// <summary>Input geometry per brace for one load effect.</summary>
 		public sealed record BraceGeom(string Name, int Side, double ThetaDeg, double NSd,
@@ -80,9 +81,10 @@ namespace NorsokChecker.Services.Norsok64
 				double absQ = Math.Abs(info[b.Name].Q);
 				double balancedK = kComponents[b.Name].Sum(k => k.Q);
 				double leftover = absQ < Eps ? 0.0 : Math.Max(absQ - balancedK, 0.0);
+				if (leftover <= RelEps * absQ) leftover = 0.0;
 				balancedKOf[b.Name] = balancedK;
 				leftoverOf[b.Name] = leftover;
-				if (absQ >= Eps && leftover <= gate * absQ + Eps && balancedK > Eps)
+				if (absQ >= Eps && leftover <= gate * absQ && balancedK > Eps)
 					gated.Add(b.Name);
 			}
 
@@ -155,7 +157,7 @@ namespace NorsokChecker.Services.Norsok64
 			return result;
 
 			bool XCandidate(string name, int qSign)
-				=> !gated.Contains(name) && leftoverOf[name] > Eps && Math.Sign(info[name].Q) == qSign;
+				=> !gated.Contains(name) && leftoverOf[name] > RelEps * Math.Abs(info[name].Q) && Math.Sign(info[name].Q) == qSign;
 		}
 	}
 }
