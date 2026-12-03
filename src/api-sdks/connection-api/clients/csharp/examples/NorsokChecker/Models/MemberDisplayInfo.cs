@@ -20,7 +20,8 @@
 		public double Diameter { get; set; }
 		/// <summary>CHS: wall thickness [mm]. I: web thickness tw [mm].</summary>
 		public double WallThickness { get; set; }
-		public double Fy { get; set; } = 355;
+		/// <summary>Yield strength [MPa]; 0 when the material was not found — no default is assumed.</summary>
+		public double Fy { get; set; }
 		public string MaterialName { get; set; } = string.Empty;
 		public bool IsCHS => Shape == "CHS";
 

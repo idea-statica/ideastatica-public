@@ -14,6 +14,7 @@ namespace NorsokChecker.Services.Norsok64
 			var outp = new List<PerLoadEffect<JointCheckRow>>();
 			var secC = topo.Chord?.Section;
 			double? dMm = secC?.D, tMm = secC?.T, fyChord = secC?.Fy;
+			string chordName = topo.Chord?.Name ?? "chord";
 
 			var clsByLe = topo.Classification.ToDictionary(le => le.Id,
 				le => le.Rows.ToDictionary(c => c.Name));
@@ -36,15 +37,27 @@ namespace NorsokChecker.Services.Norsok64
 					double? bd = bsec?.D, bt = bsec?.T;
 					double thetaDeg = thetaByName.GetValueOrDefault(bf.Name, 0.0);
 
-					// guard: need full chord+brace geometry, chord material, and a classification
-					if (dMm is not > 0 || tMm is not > 0 || fyChord is not > 0 ||
+					// guard: need full chord+brace geometry and a classification
+					if (dMm is not > 0 || tMm is not > 0 ||
 						bd is not > 0 || bt is not > 0 || thetaDeg <= 0 || cl == null)
 					{
 						rows.Add(new JointCheckRow
 						{
 							Name = bf.Name, Skipped = true,
-							Reason = "missing section/material/classification data",
+							Reason = "missing section/classification data",
 						});
+						continue;
+					}
+
+					// f_y of each member comes from its own section's material. A material that was
+					// not found is reported for that member; it is never replaced by a default or by
+					// the other member's value.
+					string? noFy = fyChord is not > 0 ? MissingFy(chordName, secC)
+						: bsec?.Fy is not > 0 ? MissingFy(bf.Name, bsec)
+						: null;
+					if (noFy != null)
+					{
+						rows.Add(new JointCheckRow { Name = bf.Name, Skipped = true, Reason = noFy });
 						continue;
 					}
 
@@ -71,9 +84,9 @@ namespace NorsokChecker.Services.Norsok64
 					double gRep = kComponents.Count > 0 ? kComponents[0].Item2 : 0.0;
 
 					var inp = Joint64Input.FromSI(
-						D: dMm.Value * 1e-3, T: tMm.Value * 1e-3, fyChord: fyChord.Value,
+						D: dMm.Value * 1e-3, T: tMm.Value * 1e-3, fyChord: fyChord!.Value,
 						d: bd.Value * 1e-3, t: bt.Value * 1e-3,
-						fyBrace: bsec!.Fy ?? fyChord.Value,
+						fyBrace: bsec!.Fy.GetValueOrDefault(),
 						thetaDeg: thetaDeg, g: gRep,
 						frK: cl.FrK, frY: cl.FrY, frX: cl.FrX,
 						kComponents: kComponents.Count > 0 ? kComponents.Select(k => (k.Frac, k.Item2)).ToList() : null,
@@ -108,5 +121,8 @@ namespace NorsokChecker.Services.Norsok64
 			}
 			return outp;
 		}
+
+		private static string MissingFy(string member, JointSectionInfo? section) =>
+			$"yield strength of {member} unknown: {section?.MaterialNote ?? "its material was not found"}";
 	}
 }

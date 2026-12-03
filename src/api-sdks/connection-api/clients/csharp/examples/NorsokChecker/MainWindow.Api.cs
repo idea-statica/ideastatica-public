@@ -277,6 +277,11 @@ namespace NorsokChecker
 						+ $"{info.CrossSectionId}, which was not read — D/t unknown");
 				}
 
+				double fy = info.Fy > 0 ? info.Fy : matchCss?.Fy ?? 0;
+				if (fy <= 0)
+					Log($"  WARNING: member '{info.Name}' — yield strength unknown: "
+						+ (matchCss?.MaterialNote ?? "its cross-section was not read"));
+
 				result.Add(new MemberDisplayInfo
 				{
 					Id = info.Id,
@@ -288,7 +293,7 @@ namespace NorsokChecker
 					WallThickness = wallThickness,
 					// material and fy come from the cross-section, so they are known before any
 					// calculation; the raw-results values (when a run happens) refine them
-					Fy = info.Fy > 0 ? info.Fy : matchCss?.Fy > 0 ? matchCss.Fy : 355,
+					Fy = fy,
 					MaterialName = !string.IsNullOrEmpty(info.MaterialName)
 						? info.MaterialName
 						: matchCss?.MaterialName ?? "",

@@ -40,6 +40,7 @@ namespace NorsokChecker.Services
 						Thickness = s.T ?? 0,
 						MaterialName = s.MaterialName ?? "",
 						Fy = s.Fy is > 0 ? s.Fy.Value / 1e6 : 0,      // Pa -> MPa
+						MaterialNote = s.MaterialNote,
 					};
 					results.Add(css);
 					string shapeStr = css.IsCHS
@@ -80,5 +81,7 @@ namespace NorsokChecker.Services
 		public string MaterialName { get; set; } = string.Empty;
 		/// <summary>Yield strength [MPa], fy40 band applied for a wall over 40 mm. 0 when unknown.</summary>
 		public double Fy { get; set; }
+		/// <summary>Why <see cref="Fy"/> is 0, when it is.</summary>
+		public string? MaterialNote { get; set; }
 	}
 }

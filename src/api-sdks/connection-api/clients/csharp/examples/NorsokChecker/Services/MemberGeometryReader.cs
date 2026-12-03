@@ -134,7 +134,7 @@ namespace NorsokChecker.Services
 		/// <summary>"CHS", "I-section", "RHS", "Other"</summary>
 		public string ShapeType { get; set; } = "Other";
 		public double WallThickness { get; set; }
-		public double Fy { get; set; } = 355;
+		public double Fy { get; set; }
 		public string MaterialName { get; set; } = string.Empty;
 		public bool IsCHS => ShapeType == "CHS";
 	}
