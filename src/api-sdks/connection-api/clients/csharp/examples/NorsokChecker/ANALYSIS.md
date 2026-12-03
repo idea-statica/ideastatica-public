@@ -50,7 +50,7 @@ Before any calculation, the app must set the correct material factors via `Setti
 > For 0.5 ≤ λs ≤ 1.0: γM = 0.85 + 0.60·λs
 > For λs > 1.0: γM = 1.45
 
-The app reads current settings, adjusts γM values, recalculates, and logs the change.
+The app reads current settings, adjusts γM values and logs the change. No calculation is run afterwards, and the §6.4 check does not read these values (it uses its own γM = 1.15).
 
 ---
 
@@ -377,6 +377,7 @@ NorsokChecker/
 │   │   ├── Joint64Input.cs / Joint64Result.cs   # SI-strict DTOs at the engine boundary
 │   │   ├── JointTopologyBuilder.cs      #   chord, joint plane, gaps, the assumption gates
 │   │   ├── JointTopologyModels.cs       #   the vocabulary
+│   │   ├── GateMessage.cs               #   the gate and note messages (kinds, texts, clauses)
 │   │   ├── KyxClassifier.cs             #   K/Y/X from the transverse-force balance
 │   │   ├── JointForceResolver.cs        #   forces into the joint plane; chord stresses
 │   │   ├── JointCheckOrchestrator.cs    #   per load effect, per brace
@@ -392,7 +393,7 @@ NorsokChecker/
 │       ├── TubularGeometry.cs / TubularGeometryCalc.cs
 │       └── see CHAPTER_63_FINDINGS.md and CHAPTER_63_REVISIT.md
 ├── NuGet.config / NorsokChecker.csproj / NorsokChecker.sln
-└── *.md                                 # ANALYSIS, BENCHMARK, CHAPTER_63_*, PYTHON_STOPGAP, UNIFICATION
+└── *.md                                 # ANALYSIS, BENCHMARK, BRIEF_REPORT, CHAPTER_63_*, DEVELOPER_REVIEW, PYTHON_STOPGAP, UNIFICATION
 ```
 
 **Why `Formulas63_Mothballed` is named that.** §6.3 is disconnected: two inputs eq 6.27 needs — the

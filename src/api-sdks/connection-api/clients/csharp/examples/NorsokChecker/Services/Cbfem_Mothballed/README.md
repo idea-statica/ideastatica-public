@@ -29,7 +29,8 @@ What it needs to run at all:
   fetch, would have to come back.
 - `RawResultsParser` (in this folder) to turn the raw JSON into plates, welds and bolts.
 - The material factors written into the project before the run — still done, by
-  `Services/ProjectSettingsService`, because §6.4 needs them too.
+  `Services/ProjectSettingsService`, which keeps the project consistent with Table 6-1. §6.4 does
+  not read them (it uses its own γM = 1.15), so a CBFEM run is the only thing that would use them.
 
 Removed along with the chapter, and worth knowing about:
 - **`ActivateAllLoadEffectsAsync`** switched every load effect on before calculating, because the
