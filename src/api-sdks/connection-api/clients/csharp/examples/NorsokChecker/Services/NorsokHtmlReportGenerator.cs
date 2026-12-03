@@ -1003,7 +1003,7 @@ namespace NorsokChecker.Services
 			{
 				sb.AppendLine($"    <div class='stat stat-governing'>");
 				sb.AppendLine($"      <span class='stat-value'>{Pct(governing.Utilization)}</span>");
-				sb.AppendLine($"      <span class='stat-label'>Governing: &sect;{Esc(governing.Section)} {Esc(governing.TitleFor(disp))}</span>");
+				sb.AppendLine($"      <span class='stat-label'>Governing: {Esc(governingConnection ?? "")} &mdash; &sect;{Esc(governing.Section)} {Esc(governing.TitleFor(disp))}</span>");
 				sb.AppendLine($"    </div>");
 			}
 
