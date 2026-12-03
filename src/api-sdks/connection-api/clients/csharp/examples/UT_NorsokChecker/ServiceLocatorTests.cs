@@ -49,6 +49,23 @@ namespace UT_NorsokChecker
 		}
 
 		[Test]
+		public void TheFloorIsBuild5973OfTheFirstRelease_OneBuildEarlierIsRefused()
+		{
+			var below = new Version(26, 1, 0, 5972);
+			var floor = new Version(26, 1, 0, 5973);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(ServiceLocator.IsUsableVersion(below), Is.False, "26.1.0.5972");
+				Assert.That(ServiceLocator.RefusalReason(below), Does.Contain("pre-release"));
+				Assert.That(ServiceLocator.IsUsableVersion(floor), Is.True, "26.1.0.5973");
+				Assert.That(ServiceLocator.RefusalReason(floor), Is.Null);
+				Assert.That(ServiceLocator.IsUsableVersion(new Version(26, 1, 1, 1)), Is.True,
+					"a later patch has a lower build number and is still supported");
+			});
+		}
+
+		[Test]
 		public void TheRefusalSaysWhichKindOfVersionItWas()
 		{
 			string? Why(string v) => ServiceLocator.RefusalReason(ServiceLocator.VersionOf(v));
