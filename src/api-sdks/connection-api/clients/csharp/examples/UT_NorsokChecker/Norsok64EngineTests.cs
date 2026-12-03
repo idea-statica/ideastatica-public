@@ -462,6 +462,98 @@ namespace UT_NorsokChecker
 					"the condition is keyed non-strictly; the report's adapter matches this string "
 					+ "and would print the raw key if it changed");
 				Assert.That(r.Validity["g/D>=-0.6 (K)"], Is.EqualTo(expectedWithin));
+				Assert.That(r.LimitingPassApplied, Is.EqualTo(!expectedWithin),
+					"the limiting pass runs exactly when the validity flag says out of range");
+			});
+		}
+
+		// ── §6.4.3.1 range tolerance (decision F7) ─────────────────────────────────
+		//
+		// A value ON a limit is in range and does not trigger the limiting pass; floating-point noise
+		// (a nominal 30 deg brace reads 29.999999999999993 deg from acos) must not change that.
+
+		private static JointResult64 CheckAtLimit(double D, double T, double d, double thetaDeg, double g,
+			double frK = 1.0, double frY = 0.0)
+			=> Norsok64Engine.CheckJoint(Joint64Input.FromSI(
+				D: D, T: T, fyChord: 355e6, d: d, t: 0.004, fyBrace: 355e6,
+				thetaDeg: thetaDeg, g: g, frK: frK, frY: frY, frX: 0.0,
+				nSd: -10e3, mipSd: 0.0, mopSd: 0.0, gammaM: 1.15));
+
+		/// <summary>
+		/// Every limit, exactly and with rounding noise one ulp-scale step to the wrong side, is in range
+		/// with no limiting pass; the same joint with a clearly outside value is out of range with one.
+		/// </summary>
+		[TestCase(0.141, 0.0065, 0.0282, 60.0, 0.05, TestName = "beta 0.2 exactly")]
+		[TestCase(0.141, 0.0065, 0.0282 * (1 - 1e-12), 60.0, 0.05, TestName = "beta 0.2 minus 1e-12 relative")]
+		[TestCase(0.141, 0.141 / 100, 0.076, 60.0, 0.05, TestName = "gamma 50 exactly")]
+		[TestCase(0.141, 0.141 / 100 * (1 - 1e-12), 0.076, 60.0, 0.05, TestName = "gamma 50 plus 1e-12 relative")]
+		[TestCase(0.141, 0.0065, 0.076, 30.0, 0.05, TestName = "theta 30 exactly")]
+		[TestCase(0.141, 0.0065, 0.076, 29.999999999999993, 0.05, TestName = "theta 29.999999999999993 (acos of a 30 deg brace)")]
+		[TestCase(0.141, 0.0065, 0.076, 90.0 + 1e-9, 0.05, TestName = "theta 90 plus 1e-9")]
+		[TestCase(0.141, 0.0065, 0.076, 60.0, -0.6 * 0.141, TestName = "g/D -0.6 exactly")]
+		[TestCase(0.141, 0.0065, 0.076, 60.0, -0.6 * 0.141 * (1 + 1e-12), TestName = "g/D -0.6 minus 1e-12 relative")]
+		public void ALimitValueIsInRange_AndDoesNotTriggerTheLimitingPass(
+			double D, double T, double d, double thetaDeg, double g)
+		{
+			var r = CheckAtLimit(D, T, d, thetaDeg, g);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.Validity.Values, Has.All.True, "every validity flag");
+				Assert.That(r.WithinRange, Is.True);
+				Assert.That(r.LimitingPassApplied, Is.False, "no limiting pass on a value on the limit");
+			});
+		}
+
+		[TestCase(0.141, 0.0065, 0.0282 * 0.99, 60.0, 0.05, TestName = "beta 0.198")]
+		[TestCase(0.141, 0.0065, 0.141 * 1.01, 60.0, 0.05, TestName = "beta 1.01")]
+		[TestCase(0.141, 0.141 / 100 * 0.99, 0.076, 60.0, 0.05, TestName = "gamma 50.5")]
+		[TestCase(0.141, 0.141 / 20 * 1.01, 0.076, 60.0, 0.05, TestName = "gamma 9.9")]
+		[TestCase(0.141, 0.0065, 0.076, 29.9, 0.05, TestName = "theta 29.9")]
+		[TestCase(0.141, 0.0065, 0.076, 90.1, 0.05, TestName = "theta 90.1")]
+		[TestCase(0.141, 0.0065, 0.076, 60.0, -0.61 * 0.141, TestName = "g/D -0.61")]
+		public void AClearlyOutsideValueTriggersTheLimitingPass(
+			double D, double T, double d, double thetaDeg, double g)
+		{
+			var r = CheckAtLimit(D, T, d, thetaDeg, g);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.WithinRange, Is.False);
+				Assert.That(r.LimitingPassApplied, Is.True);
+			});
+		}
+
+		/// <summary>
+		/// The 30 deg brace of the decision: with theta from acos the status was QUALIFIED because the
+		/// limiting pass ran; the capacity is the same as for exactly 30 deg.
+		/// </summary>
+		[Test]
+		public void ThetaFromAcosOfA30DegBrace_GivesTheCapacityOfExactly30Deg()
+		{
+			double thetaAcos = Math.Acos(Math.Cos(30.0 * Math.PI / 180.0)) * 180.0 / Math.PI;
+			var noisy = CheckAtLimit(0.141, 0.0065, 0.076, thetaAcos, 0.05);
+			var exact = CheckAtLimit(0.141, 0.0065, 0.076, 30.0, 0.05);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(thetaAcos, Is.Not.EqualTo(30.0), "control: the noise is really there");
+				Assert.That(noisy.WithinRange, Is.True);
+				Assert.That(noisy.LimitingPassApplied, Is.False);
+				Assert.That(noisy.NRdWeighted, Is.EqualTo(exact.NRdWeighted).Within(1e-6));
+			});
+		}
+
+		/// <summary>g/D only matters for K: a Y brace with a gap below the limit is not out of range.</summary>
+		[Test]
+		public void AGapBelowTheLimit_IsIgnoredForANonKBrace()
+		{
+			var r = CheckAtLimit(0.141, 0.0065, 0.076, 60.0, -0.7 * 0.141, frK: 0.0, frY: 1.0);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.WithinRange, Is.True);
+				Assert.That(r.LimitingPassApplied, Is.False);
 			});
 		}
 

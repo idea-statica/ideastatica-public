@@ -132,14 +132,12 @@
 			// touches Q_g, so an odd gap on it is not a real validity breach for THIS brace.
 			var validity = new Dictionary<string, bool>
 			{
-				["0.2<=beta<=1.0"] = 0.2 <= beta && beta <= 1.0,
-				["10<=gamma<=50"] = 10 <= gamma && gamma <= 50,
-				["30<=theta<=90"] = 30 <= inp.ThetaDeg && inp.ThetaDeg <= 90,
-				// >= , not > : §6.4.3.1 writes "g/D >= -0.6 (for K joints)" (N-004 Rev. 3 p. 28,
-				// read off the clause). The strict form put a joint at exactly the limit outside the
-				// validity range and triggered the extrapolation caveat on geometry the standard
-				// admits. The other three conditions were already non-strict.
-				["g/D>=-0.6 (K)"] = (gD >= -0.6) || inp.FrK <= 0.0,
+				["0.2<=beta<=1.0"] = RangeLimits.BetaInRange(beta),
+				["10<=gamma<=50"] = RangeLimits.GammaInRange(gamma),
+				["30<=theta<=90"] = RangeLimits.ThetaInRange(inp.ThetaDeg),
+				// Non-strict: §6.4.3.1 writes "g/D >= -0.6 (for K joints)" (N-004 Rev. 3 p. 28, read off
+				// the clause). RangeLimits is the one range test, shared with the limiting-pass trigger.
+				["g/D>=-0.6 (K)"] = RangeLimits.GapRatioInRange(gD) || inp.FrK <= 0.0,
 			};
 			bool within = validity.Values.All(v => v);
 
@@ -238,9 +236,9 @@
 		{
 			double beta = inp.d / inp.D;
 			double gamma = inp.D / (2.0 * inp.T);
-			bool outOfRange = !(0.2 <= beta && beta <= 1.0 && 10 <= gamma && gamma <= 50 && 30 <= inp.ThetaDeg && inp.ThetaDeg <= 90);
+			bool outOfRange = !RangeLimits.AllInRange(beta, gamma, inp.ThetaDeg);
 			var kComps = ResolveKComponents(inp);
-			bool gdOutOfRange = inp.FrK > 0.0 && kComps.Any(kc => (kc.GapM / inp.D) <= -0.6);
+			bool gdOutOfRange = inp.FrK > 0.0 && kComps.Any(kc => !RangeLimits.GapRatioInRange(kc.GapM / inp.D));
 
 			var actual = CheckJointOnce(inp);
 			if (!(outOfRange || gdOutOfRange))
