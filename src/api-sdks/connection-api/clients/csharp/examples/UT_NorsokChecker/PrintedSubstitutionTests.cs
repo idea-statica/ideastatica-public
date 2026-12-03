@@ -321,10 +321,10 @@ namespace UT_NorsokChecker
 		/// `\sin\theta` — so it passed while blind to the 37 % error it was written for. A skip is
 		/// silent by design; that makes an explicit roll-call the only honest coverage claim.
 		/// </summary>
-		[TestCase("M_{y,Rd}")]
-		[TestCase("M_{z,Rd}")]
-		[TestCase("N_{Rd")]
-		public void TheResistanceSubstitutionsAreActuallyEvaluated(string symbol)
+		[TestCase("In-plane bending resistance My,Rd", "M_{y,Rd}")]
+		[TestCase("Out-of-plane bending resistance Mz,Rd", "M_{z,Rd}")]
+		[TestCase("NRd", "N_{Rd")]
+		public void TheResistanceSubstitutionsAreActuallyEvaluated(string labelStart, string symbol)
 		{
 			var reached = new List<string>();
 			foreach (var step in Steps(Page(Imperial)))
@@ -351,7 +351,8 @@ namespace UT_NorsokChecker
 
 			var page = Page(Imperial);
 			Assert.That(page, Does.Contain(symbol), "the fixture does not print this resistance");
-			Assert.That(reached, Is.Not.Empty);
+			Assert.That(reached.Any(l => l.StartsWith(labelStart)), Is.True,
+				$"no evaluated substitution is labelled '{labelStart}'; evaluated: {string.Join(" | ", reached)}");
 			TestContext.Out.WriteLine("evaluated: " + string.Join(" | ", reached));
 		}
 	}
