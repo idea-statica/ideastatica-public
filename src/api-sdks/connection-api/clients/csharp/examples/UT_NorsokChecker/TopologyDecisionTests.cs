@@ -122,6 +122,42 @@ namespace UT_NorsokChecker
 		private static GateMessage? PlaneMessage(TopologyVerdict v, GateKind kind)
 			=> v.Errors.Concat(v.Warnings).FirstOrDefault(m => m.Kind == kind);
 
+		// F6: the gap is measured along the chord axis, between the toes of two braces, each taken in its
+		// OWN plane with its true theta: landing x = x0 + R cot(theta), toes = landing -/+ d / (2 sin theta).
+		// Chord D = 500 (R = 250 mm), braces d = 100 mm.
+		[TestCase(0.0, 0.0, TestName = "planar joint")]
+		[TestCase(-5.0, 5.0, TestName = "planes 10 deg apart")]
+		[TestCase(3.0, -2.0, TestName = "planes 5 deg apart, other sense")]
+		public void TheGapBetweenTwoBracesIsAlongTheChordWhateverTheirPlanes(double psiA, double psiB)
+		{
+			var topo = TwoBraces(psiA, psiB);
+
+			// A: landing +250, B: landing -250 (cot 45 = 1), half foot 100 / (2 sin 45) = 70.7107
+			// gap = (250 - 70.7107) - (-250 + 70.7107) = 500 - 141.4214 = 358.5786 mm
+			Assert.That(topo.Gaps, Has.Count.EqualTo(1));
+			Assert.That(topo.Gaps[0].GapM * 1000.0, Is.EqualTo(358.5786437627).Within(1e-6));
+		}
+
+		[Test]
+		public void TheGapOfAMultiplanarPairUsesEachBracesTrueThetaAndOffset()
+		{
+			// A: theta 60, +X lean, plane +4 deg, axis shifted +20 mm along the chord
+			//    landing = 20 + 250 / tan 60 = 164.3376, half foot = 100 / (2 sin 60) = 57.7350
+			//    near toe = 106.6025
+			// B: theta 45, -X lean, plane -4 deg, axis shifted -10 mm
+			//    landing = -10 - 250 = -260, half foot = 70.7107, near toe = -189.2893
+			// gap = 106.6025 - (-189.2893) = 295.8919 mm
+			var topo = SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 10),
+				SyntheticJoint.Brace(2, "A", 60.0, 4.0, 100, lean: 1, originX: 0.020),
+				SyntheticJoint.Brace(3, "B", 45.0, -4.0, 100, lean: -1, originX: -0.010),
+			});
+
+			Assert.That(topo.Gaps, Has.Count.EqualTo(1));
+			Assert.That(topo.Gaps[0].GapM * 1000.0, Is.EqualTo(295.8918622598).Within(1e-6));
+		}
+
 		[Test]
 		public void BracePlanesTenDegreesApartAreAssessedWithAWarning()
 		{

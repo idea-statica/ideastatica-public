@@ -225,21 +225,19 @@ namespace NorsokChecker.Services.Norsok64
 
 			double rChord = (secC.D ?? 0) / 2.0 / 1000.0;   // chord radius (m): feet land on the SURFACE
 
+			// Each brace in its OWN plane (chord axis + brace axis), with its true θ: the axis lands on the
+			// chord surface at R along the brace's across-the-chord direction, and the toes sit half a foot
+			// either side of the landing. Only the chord-axis coordinates leave this function, so the gap
+			// is measured along the chord axis whatever the planes of the two braces.
 			(double Landing, double Foot) LandingAndFoot(JointMemberData m)
 			{
-				int side = BraceSide(m);
-				Vec3 d3 = JointForceResolver.EffDir(m).Unit();
-				Vec3 dp = d3 - nPlane * Vec3.Dot(d3, nPlane);
-				if (dp.Norm < 1e-9) return (0.0, 0.0);
-				dp = dp.Unit();
-				Vec3 o = m.Origin;
-				double ox = Vec3.Dot(o - node, ex), oy = Vec3.Dot(o - node, ey);
-				double dx = Vec3.Dot(dp, ex), dy = Vec3.Dot(dp, ey);
-				double nn = Math.Sqrt(dx * dx + dy * dy); dx /= nn; dy /= nn;
-				double zSurf = side * rChord;
-				double landing = Math.Abs(dy) < 1e-9 ? ox : ox + (zSurf - oy) / dy * dx;
-				double sinTh = Math.Abs(dy);
+				Vec3 bd = JointForceResolver.EffDir(m).Unit();
+				Vec3 o = m.Origin - node;
+				double ox = Vec3.Dot(o, ex);
 				double dDiam = (m.Section.D ?? 0) / 1000.0;
+				if (PerpOf(m) is not Vec3 perp) return (ox, dDiam / 2);
+				double sinTh = Vec3.Dot(bd, perp);
+				double landing = ox + (rChord - Vec3.Dot(o, perp)) / sinTh * Vec3.Dot(bd, ex);
 				double foot = sinTh > 1e-3 ? dDiam / 2 / sinTh : dDiam / 2;
 				return (landing, foot);
 			}
