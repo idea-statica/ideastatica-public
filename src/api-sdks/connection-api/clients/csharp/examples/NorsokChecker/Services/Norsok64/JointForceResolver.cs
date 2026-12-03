@@ -74,8 +74,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// read right. PLAIN SUM (API forces are already 'member action on node'). Port of node_equilibrium.
 		///
 		/// Returns the residual as VECTORS, not as their magnitudes: the python reference's sheet shows
-		/// the X/Y/Z components, and a magnitude cannot say which DIRECTION is out of balance. The
-		/// unit tests compare the norms against the python oracle, so both forms are covered.
+		/// the X/Y/Z components, and a magnitude cannot say which DIRECTION is out of balance.
 		/// </summary>
 		public static List<NodeEquilibriumRow> NodeEquilibrium(
 			IReadOnlyList<JointMemberData> members, IEnumerable<ConLoadEffect>? loadEffects, Vec3 node)
@@ -147,7 +146,7 @@ namespace NorsokChecker.Services.Norsok64
 			// Safe because no result depends on this sense: M_z enters eq (6.57) as |M_z| and σ_mz
 			// enters Q_f/A² squared only. The one sign that DOES change a resistance is σ_my, which
 			// is built from nb (not ip) and is guarded by the signed sigma_my values in
-			// LiveValidationTests' oracle.
+			// ChordForceTests.
 			Vec3 ip = Vec3.Cross(bx, nb).Unit();
 
 			return new BraceForceRow

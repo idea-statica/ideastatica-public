@@ -17,7 +17,7 @@ namespace UT_NorsokChecker
 	///
 	/// Only the sense of z changed. That is safe because no result depends on it — asserted below,
 	/// not merely argued — while the sense of y does change Q_f through σ_my and is guarded by the
-	/// signed sigma_my values in LiveValidationTests' oracle.
+	/// +983 MPa asserted in ChordForceTests.QuickTestLe2_SigmaMyAtTheBraceFootprintIsPlus983MPa.
 	/// </summary>
 	[TestFixture]
 	public class BraceFrameTests
@@ -237,7 +237,7 @@ namespace UT_NorsokChecker
 			Assert.That(Math.Abs(qfNeg - qfPos), Is.GreaterThan(1e-6),
 				$"σ_my's sign must reach Q_f (got {qfNeg:F6} vs {qfPos:F6}) — if this ever becomes "
 				+ "invariant, either Table 6-4's C₂ was lost or σ_my stopped being signed, and the "
-				+ "oracle's signed sigma_my values are what protect it");
+				+ "ChordForceTests' signed sigma_my values are what protect it");
 		}
 
 		/// <summary>
