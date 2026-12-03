@@ -53,8 +53,8 @@ namespace NorsokChecker
 					c64.Topology = (conId, topo) => _topologyPerConnection[conId] = topo;
 
 				// ── Which connections? The per-row checkbox, not the whole project ──
-				// Everything downstream works off this list: the engine is asked to calculate only
-				// these, only these are evaluated, and only these are reported. A connection left
+				// Everything downstream works off this list: only these are evaluated, and only
+				// these are reported. A connection left
 				// unticked keeps whatever it said before rather than being cleared — the user
 				// excluded it from THIS run, which is not the same as having no result.
 				if (selected.Count == 0)

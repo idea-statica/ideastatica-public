@@ -99,7 +99,7 @@ namespace NorsokChecker.Services.Chapters
 			// reader does to the model changes that, which is why it is OutsideScope and not
 			// NotEvaluated — the latter tells them to fix the input and run again.
 			//
-			// The topology says the same thing ("No brace (chord only).", JointTopologyBuilder.cs:493)
+			// The topology says the same thing ("No brace (chord only).", JointTopologyBuilder.ClassifyAssumptions)
 			// but never got the chance on CON10: the load-effect 404 blocked the chapter first.
 			if (blocked == null && members is { Count: > 0 } && !members.Any(m => !m.IsContinuous))
 			{

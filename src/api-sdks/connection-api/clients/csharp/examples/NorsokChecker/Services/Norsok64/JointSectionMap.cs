@@ -17,7 +17,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// <summary>A wall over this [mm] takes fy40/fu40 where the material has them.</summary>
 		private const double ThickWallMm = 40.0;
 
-		/// <param name="steelMaterials">The project's steel materials as the API returns them (IOM material elements).</param>
+		/// <param name="steelMaterials">The project's steel materials as the Material API returns them.</param>
 		/// <param name="steelError">Why the steel materials could not be read, when they could not.</param>
 		public static Dictionary<int, JointSectionInfo> FromCrossSections(
 			IEnumerable<SectionSource> sections, IEnumerable<object> steelMaterials, string? steelError = null)

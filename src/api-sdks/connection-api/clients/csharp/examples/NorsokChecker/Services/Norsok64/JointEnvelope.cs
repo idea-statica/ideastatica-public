@@ -6,7 +6,7 @@ namespace NorsokChecker.Services.Norsok64
 	/// the worst state per brace and points at which one it was; the engineer then goes and looks
 	/// at that state.
 	///
-	/// The python reference's rule (ui.html envelopeData) extended by one stage, three in all:
+	/// The rule has three stages:
 	///   1. a real (non-skipped) row beats a skipped one;
 	///   2. among real rows, a failed one (Passed = false) beats every passing one;
 	///   3. among rows of the same verdict, the highest utilisation governs.
@@ -103,7 +103,7 @@ namespace NorsokChecker.Services.Norsok64
 				if (!row.Skipped && !double.IsNaN(row.Util) && !double.IsInfinity(row.Util))
 					usable.Add((le.Id, leName, row.Util));
 
-				// Two stages, as the python reference does it (ui.html envelopeData):
+				// Four stages:
 				//   1. anything beats nothing — so a skipped row is kept when it is all there is;
 				//   2. a real row beats a skipped one, whatever their utilisations;
 				//   3. a failed row beats a passing one, whatever their utilisations;

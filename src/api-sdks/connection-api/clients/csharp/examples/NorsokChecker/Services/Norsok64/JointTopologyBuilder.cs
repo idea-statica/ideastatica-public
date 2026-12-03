@@ -7,7 +7,8 @@ namespace NorsokChecker.Services.Norsok64
 	/// toe-to-toe gaps, assumption gate, plus the per-LE pipeline: STEP 2 brace forces → STEP 3 K/Y/X
 	/// classification → STEP 4-prep chord stresses → STEP 4 §6.4 checks. Derived from the analytical core
 	/// of the python prototype extract.py; it differs by decisions F1 (chord mean), F4 (pairwise brace-plane
-	/// angle) and F5/C4 (proportional K/X allocation).
+	/// angle), F5/C4 (proportional K/X allocation), F6 (gap measured in each brace's own plane) and F7
+	/// (tolerant range test). The python is not an oracle.
 	/// WORK POINT (node) = the GLOBAL ORIGIN (0,0,0), always.
 	/// </summary>
 	public sealed class JointTopologyBuilder
@@ -353,7 +354,7 @@ namespace NorsokChecker.Services.Norsok64
 				topo.WidestPlanePair);
 			FinalizeVerdict(topo, loadEffects == null ? -1 : les.Count);
 
-			// coplanarity evaluation against the finished plane (decoupled 15° NORSOK tolerance)
+			// coplanarity: the widest pairwise angle between brace planes against the 15° of §6.4.2
 			topo.Coplanar = topo.BracesMeta.All(bm => bm.CoplanarDevDeg <= _coplanarTolDeg);
 			topo.EvalOutliers = topo.BracesMeta.Where(bm => bm.CoplanarDevDeg > _coplanarTolDeg)
 				.Select(bm => bm.Name).ToList();
@@ -509,10 +510,6 @@ namespace NorsokChecker.Services.Norsok64
 		{
 			var errors = new List<GateMessage>();
 			var warnings = new List<GateMessage>();
-
-			// gaps: a negative ADJACENT gap = overlap joint, out of the 6.4 gap rules → hard ERROR
-			// (non-adjacent negative just means an intermediate brace sits between them)
-			// note: called after topo.Gaps is populated via the outer instance — passed through field below
 
 			// §6.4 needs EXACTLY ONE through chord, and that is two separate gates: at least one
 			// continuous member, and at most one. Both are hard errors — with none there is no chord

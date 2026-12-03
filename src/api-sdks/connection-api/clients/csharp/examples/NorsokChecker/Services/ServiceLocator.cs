@@ -28,8 +28,9 @@ namespace NorsokChecker.Services
 	///
 	///   - Starting a second service takes a second IDEA StatiCa LICENCE SEAT. The python
 	///     reference records the same finding and reuses a running instance for exactly this reason.
-	///   - A path pointing at an earlier version launches a service without the endpoints this app
-	///     reads, and the failure only surfaces on the first call, as a 404 with nothing to explain it.
+	///   - A path pointing at a version older than 26.1.0.5973 launches a service without the
+	///     endpoints this app reads (/api/5, the cross-section geometry), and the failure only
+	///     surfaces on the first call, as a 404 with nothing to explain it.
 	/// </summary>
 	public static class ServiceLocator
 	{

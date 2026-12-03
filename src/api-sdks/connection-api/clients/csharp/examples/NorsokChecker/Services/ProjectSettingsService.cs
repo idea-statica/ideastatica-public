@@ -22,8 +22,9 @@ namespace NorsokChecker.Services
 
 		// NORSOK N-004 Table 6-1 material factors. §6.1: "The material factors according to
 		// Table 6-1 shall be used if NS-EN 1993-1-1 and NS-EN 1993-1-8 are used for calculation of
-		// structural resistance" — which is exactly what CBFEM does, so these replace the EC3
-		// defaults in the project's own settings and the engine then calculates with them.
+		// structural resistance". These replace the EC3 defaults in the project's own settings, so
+		// the project stays consistent with Table 6-1. The §6.4 check does not read them: it uses
+		// its own γM = 1.15 (Joint64Input.GammaM).
 		public const double GammaM0_Norsok = 1.15;  // EC3 default 1.00
 		public const double GammaM1_Norsok = 1.15;  // EC3 default 1.00
 		public const double GammaM2_Norsok = 1.30;  // EC3 default 1.25

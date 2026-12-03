@@ -48,16 +48,10 @@ namespace NorsokChecker
 		/// <summary>
 		/// Cancels the running check. Non-null only while a check is in progress.
 		///
-		/// The token reaches the API calls themselves: this client version DOES take a
-		/// cancellationToken on CalculateAsync and GetRawJsonResultsAsync (verified by compiling a
-		/// named-argument call — reflection could not answer it, the assembly's dependencies do not
-		/// load standalone, and there is no XML doc beside the DLL). So a stop aborts the in-flight
-		/// request rather than only landing between steps.
-		///
-		/// NOT verified: what the SERVICE does with an aborted request — whether the engine drops
-		/// the calculation or finishes it unread. That cannot be read off the method signature.
-		/// The ThrowIfCancellationRequested checkpoints below therefore stay: they are what makes a
-		/// stop clean for the steps this app runs itself.
+		/// The token reaches the API reads (the project section read) and the chapter evaluation, so
+		/// a stop aborts an in-flight request rather than only landing between steps. No calculation
+		/// is run. The ThrowIfCancellationRequested checkpoints keep a stop clean for the steps this
+		/// app runs itself.
 		/// </summary>
 		private CancellationTokenSource? _checkCts;
 
@@ -74,7 +68,7 @@ namespace NorsokChecker
 
 		/// <summary>
 		/// Members per connection, read once when the project is opened. Switching connections then
-		/// costs nothing — it used to re-read members and re-export the IOM on every click.
+		/// costs nothing — it used to re-read the members on every click.
 		/// </summary>
 		private readonly Dictionary<int, List<MemberDisplayInfo>> _membersPerConnection = new();
 
@@ -148,11 +142,11 @@ namespace NorsokChecker
 		/// <summary>
 		/// Put the installation this app would actually use into the path box.
 		///
-		/// The box used to hold a hardcoded "…\StatiCa 26.0". That was a guess, and the app already
-		/// knows better: ServiceLocator resolves the same rule against the registry. On a machine
-		/// without that version the hardcoded path pointed at a folder that does not exist, and the app only
-		/// recovered by failing the File.Exists test in ResolveSetupDir and searching then — so the
-		/// box showed a path that was never going to be used, and the user had no way to see which
+		/// A hardcoded path is a guess, and the app already knows better: ServiceLocator resolves the
+		/// same rule against the registry (26.1.0.5973 or a later 26.1.x). On a machine without that
+		/// version a hardcoded path points at a folder that does not exist, and the app only
+		/// recovers by failing the File.Exists test in ResolveSetupDir and searching then — so the
+		/// box would show a path that was never going to be used, and the user could not see which
 		/// version would be.
 		///
 		/// Newest supported version first — the same order ResolveSetupDir applies, so what is shown

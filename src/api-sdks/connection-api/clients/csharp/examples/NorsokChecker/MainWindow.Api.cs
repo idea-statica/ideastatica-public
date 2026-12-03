@@ -263,8 +263,7 @@ namespace NorsokChecker
 					Profile = matchCss?.Name ?? "",
 					Diameter = diameter,
 					WallThickness = wallThickness,
-					// material and fy come from the cross-section, so they are known before any
-					// calculation; the raw-results values (when a run happens) refine them
+					// material and fy come from the cross-section and the steel material
 					Fy = fy,
 					MaterialName = !string.IsNullOrEmpty(info.MaterialName)
 						? info.MaterialName

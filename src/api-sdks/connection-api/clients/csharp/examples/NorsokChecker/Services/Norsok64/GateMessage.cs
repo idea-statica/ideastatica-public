@@ -83,7 +83,7 @@ namespace NorsokChecker.Services.Norsok64
 				GateKind.Text => Text ?? "",
 
 				// AN OVERLAP JOINT IS NOT OUTSIDE §6.4 — this tool does not implement it. §6.4.4 (N-004
-				// Rev. 3 p. 33) says overlap joints "may be designed using the simple joint provision of
+				// Rev. 3 p. 32, continuing on p. 33) says overlap joints "may be designed using the simple joint provision of
 				// 6.4.3 with the following exemptions and additions" — shear parallel to the chord face
 				// becomes a failure mode, §6.4.3.5 stops applying, and the through-brace force gains a
 				// portion of the overlapping brace's. None of that is implemented here, and THAT is the

@@ -103,8 +103,9 @@ namespace NorsokChecker
 		///
 		///   - a service this app starts holds an IDEA StatiCa LICENCE SEAT for its lifetime, so
 		///     starting a second one beside a perfectly good first takes a seat for nothing;
-		///   - a setup folder pointing at 25.1 launches a service with no /api/4 at all, and the
-		///     failure only appears on the first call as a bare 404.
+		///   - a setup folder pointing at a service older than 26.1.0.5973 launches one with no /api/5
+		///     or no cross-section geometry endpoint, and the failure only appears on the first
+		///     call as a bare 404.
 		///
 		/// So: probe the default port first, check the version of whatever answers, and when a new
 		/// service has to be started, resolve the folder against what is actually installed.
