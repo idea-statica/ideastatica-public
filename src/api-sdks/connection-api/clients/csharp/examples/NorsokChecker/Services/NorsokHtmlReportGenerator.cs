@@ -580,6 +580,19 @@ namespace NorsokChecker.Services
 				+ "the measured dimensions D, T, d, t stay. This is our reading of &ldquo;imposed "
 				+ "limiting parameters&rdquo;.</p>");
 
+			sb.AppendLine("  <p><strong>How K, X and Y are allocated.</strong> The norm gives no allocation "
+				+ "rule. Per chord side, each brace force is used once: with q = N&middot;sin&thinsp;&theta; "
+				+ "the transverse force, &Sigma;<sub>T</sub> the sum of the tension |q| and &Sigma;<sub>C</sub> "
+				+ "that of the compression |q|, K<sub>bal</sub> = min(&Sigma;<sub>T</sub>, &Sigma;<sub>C</sub>) "
+				+ "and each tension brace i and compression brace j exchange f<sub>ij</sub> = "
+				+ "K<sub>bal</sub>&middot;(|q<sub>i</sub>|/&Sigma;<sub>T</sub>)&middot;"
+				+ "(|q<sub>j</sub>|/&Sigma;<sub>C</sub>), the same number at both ends. Brace i takes "
+				+ "f<sub>ij</sub>/|q<sub>i</sub>| as K, with the gap g<sub>ij</sub> of that pair for its "
+				+ "Q<sub>g</sub>. What a brace has left goes to X across the chord, shared the same way "
+				+ "with the leftovers of braces on the opposite side whose forces act against each other; "
+				+ "the rest is Y. So every force is used once and the Y shares add up to the chord's beam "
+				+ "shear.</p>");
+
 			// THE 10 % ALLOWANCE OF §6.4.2 IS NOT USED. The classifier can round a nearly-balanced
 			// brace to pure K (KyxClassifier.DefaultGate); this tool leaves the gate at zero and
 			// prints the shares as computed. A reader who applies the allowance by hand would
@@ -2026,6 +2039,26 @@ namespace NorsokChecker.Services
 				sb.AppendLine($"      <p class='deriv-h'>Mode K &mdash; fraction of N<sub>Sd</sub> = "
 					+ Pct(cl.FrK, disp.PercentDecimals) + (r.KTerms.Count > 1 ? $" (split over {r.KTerms.Count} gaps)" : "")
 					+ "</p>");
+
+				// EVERY partner, not one: the K share is the sum over all the braces on this chord side
+				// that balance this one, each pair with its own force and its own gap. The pair force is
+				// the same number at both braces of the pair (chapter 3, the allocation).
+				if (cl.KComponents.Count > 0)
+				{
+					sb.AppendLine("      <p class='deriv-note'>Balanced against every K partner on this chord "
+						+ "side, each pair with its own transverse force f<sub>ij</sub> and gap g<sub>ij</sub>; "
+						+ "the fraction is f<sub>ij</sub> / |q| of this brace. Allocation: chapter 3.</p>");
+					sb.AppendLine("      <table class='deriv-table'>");
+					sb.AppendLine($"        <tr><th>partner</th><th>f<sub>ij</sub> [{uF}]</th>"
+						+ $"<th>g<sub>ij</sub> [{uL}]</th><th>fraction of |q|</th></tr>");
+					foreach (var kc2 in cl.KComponents)
+						sb.AppendLine($"        <tr><td><b>{Esc(kc2.Partner)}</b></td>"
+							+ $"<td>{F(cF(kc2.Q), disp.ForceDecimals, disp.ForceFormat)}</td>"
+							+ "<td>" + (kc2.GapM is { } gp
+								? Models.QuantityFormat.SmallLength(gp, rc, disp) : "&mdash; (unknown)") + "</td>"
+							+ $"<td>{Pct(kc2.Frac, disp.PercentDecimals)}</td></tr>");
+					sb.AppendLine("      </table>");
+				}
 
 				// Q_f FIRST, and once: it is the same for every gap of this brace (the chord stresses
 				// and the Table 6-4 K coefficients do not vary per pairing), so it belongs above the
