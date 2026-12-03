@@ -6,15 +6,15 @@ namespace NorsokChecker.Services.Norsok64
 	/// the worst state per brace and points at which one it was; the engineer then goes and looks
 	/// at that state.
 	///
-	/// The rule is the python reference's (ui.html envelopeData), and it is two-stage:
+	/// The python reference's rule (ui.html envelopeData) extended by one stage, three in all:
 	///   1. a real (non-skipped) row beats a skipped one;
-	///   2. among real rows, the highest utilisation governs.
+	///   2. among real rows, a failed one (Passed = false) beats every passing one;
+	///   3. among rows of the same verdict, the highest utilisation governs.
 	///
-	/// There is deliberately NO `Passed` term. Ordering by utilisation and pass/fail at the same
-	/// time — what the previous implementation did — could drop a failing state entirely: a
-	/// low-util failing row was promoted over a passing one, then overwritten again by any later
-	/// higher-util passing row. Rows that cannot be checked at all (chord overstressed, resistance
-	/// ≤ 0) carry +infinity and therefore win on utilisation alone, so no special case is needed.
+	/// Rows that cannot be checked at all (chord overstressed, an active resistance ≤ 0) carry
+	/// +infinity and are failed, so they win on both stages. The failed stage keeps a failing state
+	/// with a small finite utilisation from being hidden behind a passing state with a higher one,
+	/// which would make a verdict taken from the governing row alone read PASS.
 	/// </summary>
 	public static class JointEnvelope
 	{
@@ -106,10 +106,12 @@ namespace NorsokChecker.Services.Norsok64
 				// Two stages, as the python reference does it (ui.html envelopeData):
 				//   1. anything beats nothing — so a skipped row is kept when it is all there is;
 				//   2. a real row beats a skipped one, whatever their utilisations;
-				//   3. among real rows, the higher utilisation governs.
+				//   3. a failed row beats a passing one, whatever their utilisations;
+				//   4. otherwise the higher utilisation governs.
 				if (best == null) { best = candidate; continue; }
 				if (row.Skipped) continue;                      // never displaces anything
 				if (best.Row.Skipped) { best = candidate; continue; }
+				if (row.Passed != best.Row.Passed) { if (!row.Passed) best = candidate; continue; }
 				// NaN compares false against everything, so a NaN row never displaces a real one —
 				// it can still be picked first, which is the honest outcome when it is all there is.
 				if (row.Util > best.Row.Util) best = candidate;

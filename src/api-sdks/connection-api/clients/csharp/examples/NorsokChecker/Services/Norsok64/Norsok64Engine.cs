@@ -196,18 +196,20 @@
 			}
 
 			double wN = wNK + inp.FrY * perClass[Joint64Class.Y].NRd + inp.FrX * perClass[Joint64Class.X].NRd;
+
+			// CHORD-OVERSTRESSED GUARD (app-level safety decision, not a norm requirement): Q_f (6.54) has
+			// no floor, so a heavily-stressed chord can drive N_Rd/M_Rd ≤ 0. Treat as explicit FAIL, with
+			// Util = +infinity when an ACTIVE term (axial class with a share, moment with a load) is hit.
+			// The two shared bending resistances force FAIL even when their moment is zero.
+			bool activeOver = ActiveAxialNonPositive(inp, kTerms, perClass) || ActiveMomentNonPositive(inp, mRdIp, mRdOp);
+			bool chordOver = activeOver || (mRdIp <= 0.0) || (mRdOp <= 0.0);
+
 			// wN == 0 (FrK=FrY=FrX=0, e.g. a pure-moment brace) → axial share of util is ABSENT (0), not
 			// undefined; the shared M_Rd check is unaffected, so callers must NOT skip the brace on this.
 			double axialTerm = wN > 0.0 ? Math.Abs(inp.NSd) / wN : 0.0;
-			double wU = axialTerm + Math.Pow(Math.Abs(inp.MipSd) / mRdIp, 2) + Math.Abs(inp.MopSd) / mRdOp;
-
-			// CHORD-OVERSTRESSED GUARD (app-level safety decision, not a norm requirement): Q_f (6.54) has
-			// no floor, so a heavily-stressed chord can drive N_Rd/M_Rd ≤ 0. Treat as explicit FAIL. Only
-			// ACTIVE axial classes are checked; the two shared bending resistances are always checked.
-			bool chordOver = (mRdIp <= 0.0) || (mRdOp <= 0.0);
-			if (inp.FrK > 0.0 && kTerms.Any(k => k.NRd <= 0.0)) chordOver = true;
-			if (inp.FrY > 0.0 && perClass[Joint64Class.Y].NRd <= 0.0) chordOver = true;
-			if (inp.FrX > 0.0 && perClass[Joint64Class.X].NRd <= 0.0) chordOver = true;
+			double wU = activeOver
+				? double.PositiveInfinity
+				: axialTerm + Math.Pow(Math.Abs(inp.MipSd) / mRdIp, 2) + Math.Abs(inp.MopSd) / mRdOp;
 
 			return new JointResult64
 			{
@@ -265,10 +267,14 @@
 			double mRdOp = Math.Min(actual.MRdOp, limiting.MRdOp);
 			double wN = lesser.NRdWeighted;
 			double axialTerm = wN > 0.0 ? Math.Abs(inp.NSd) / wN : 0.0;
-			double wU = (mRdIp > 0 && mRdOp > 0)
-				? axialTerm + Math.Pow(Math.Abs(inp.MipSd) / mRdIp, 2) + Math.Abs(inp.MopSd) / mRdOp
-				: double.PositiveInfinity;
-			bool chordOver = lesser.ChordOverstressed || mRdIp <= 0.0 || mRdOp <= 0.0;
+			bool activeOver = ActiveAxialNonPositive(inp, actual.KTerms, actual.PerClass)
+				|| ActiveAxialNonPositive(inp, limiting.KTerms, limiting.PerClass)
+				|| ActiveMomentNonPositive(inp, mRdIp, mRdOp);
+			double wU = activeOver
+				? double.PositiveInfinity
+				: axialTerm + Math.Pow(Math.Abs(inp.MipSd) / mRdIp, 2) + Math.Abs(inp.MopSd) / mRdOp;
+			bool chordOver = activeOver || actual.ChordOverstressed || limiting.ChordOverstressed
+				|| mRdIp <= 0.0 || mRdOp <= 0.0;
 
 			// β/γ/θ/gD/validity/within_range must ALWAYS reflect the brace's ACTUAL geometry (never the
 			// clamped comparison pass). Only the RESISTANCE side may come from the clamped pass.
@@ -294,6 +300,30 @@
 			result.ThetaLimitingDeg = clampTheta;
 			return result;
 		}
+
+		/// <summary>
+		/// Why a row is FAIL with Util = +infinity: "chord overstressed (Q_f &lt;= 0): Q_f = -0.59", the lowest
+		/// Q_f of the terms that carry the check. Null when the row is not chord overstressed.
+		/// </summary>
+		public static string? ChordOverstressedReason(Joint64Input inp, JointResult64 r)
+		{
+			if (!r.ChordOverstressed) return null;
+			double qf = r.QfMoment;
+			if (inp.FrK > 0.0) qf = Math.Min(qf, r.PerClass[Joint64Class.K].QfAxial);
+			if (inp.FrY > 0.0) qf = Math.Min(qf, r.PerClass[Joint64Class.Y].QfAxial);
+			if (inp.FrX > 0.0) qf = Math.Min(qf, r.PerClass[Joint64Class.X].QfAxial);
+			return string.Format(System.Globalization.CultureInfo.InvariantCulture,
+				"chord overstressed (Q_f <= 0): Q_f = {0:F2}", qf);
+		}
+
+		private static bool ActiveAxialNonPositive(Joint64Input inp, List<KTerm64> kTerms,
+			Dictionary<Joint64Class, ClassResult64> perClass)
+			=> (inp.FrK > 0.0 && kTerms.Any(k => k.NRd <= 0.0))
+			|| (inp.FrY > 0.0 && perClass[Joint64Class.Y].NRd <= 0.0)
+			|| (inp.FrX > 0.0 && perClass[Joint64Class.X].NRd <= 0.0);
+
+		private static bool ActiveMomentNonPositive(Joint64Input inp, double mRdIp, double mRdOp)
+			=> (inp.MipSd != 0.0 && mRdIp <= 0.0) || (inp.MopSd != 0.0 && mRdOp <= 0.0);
 
 		/// <summary>
 		/// K balancing components: the explicit list if present, else the single-gap shortcut (FrK, G)

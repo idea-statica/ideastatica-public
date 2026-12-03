@@ -272,10 +272,10 @@ namespace UT_NorsokChecker
 		}
 
 		[Test]
-		public void ChordOverstress_ForcesFail_EvenWhenUtilLow()
+		public void ChordOverstress_ForcesFail_WithInfiniteUtil()
 		{
 			// Heavy chord stress drives Qf (no floor in the norm) → the active class's N_Rd < 0.
-			// The app-level guard must FAIL the joint even though util_weighted < 1.
+			// The weighted resistance is then meaningless: Util = +infinity, not a small finite number.
 			var inp = Joint64Input.FromKn(
 				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
 				frK: 0.0, frY: 1.0, frX: 0.0,
@@ -288,9 +288,138 @@ namespace UT_NorsokChecker
 				Assert.That(r.PerClass[Joint64Class.Y].NRd, Is.LessThan(0.0), "Y N_Rd negative");
 				Assert.That(Kn(r.PerClass[Joint64Class.Y].NRd), Is.EqualTo(-1116.87).Within(NRdTol));
 				Assert.That(r.ChordOverstressed, Is.True);
-				Assert.That(r.UtilWeighted, Is.EqualTo(0.2589).Within(UtilTol), "util is low...");
-				Assert.That(r.Passed, Is.False, "...but chord overstress forces FAIL");
+				Assert.That(double.IsPositiveInfinity(r.UtilWeighted), Is.True, "util is +infinity");
+				Assert.That(r.Passed, Is.False);
 			});
+		}
+
+		/// <summary>
+		/// Same joint at theta 20 deg: the limiting pass runs (§6.4.3.1) and must give +infinity too.
+		/// Before, only a non-positive M_Rd did, so a negative axial resistance became an axial term of 0.
+		/// </summary>
+		[Test]
+		public void ChordOverstress_LimitingPath_GivesInfiniteUtilToo()
+		{
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 20, g: 60,
+				frK: 0.0, frY: 1.0, frX: 0.0,
+				nSdKn: -200, mipSdKnm: 10, mopSdKnm: 5,
+				sigmaASdMpa: -320, sigmaMySdMpa: 330, sigmaMzSdMpa: 250);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.LimitingPassApplied, Is.True, "control: theta 20 deg runs the limiting pass");
+				Assert.That(r.MRdIp, Is.GreaterThan(0.0), "control: the moment resistances are positive");
+				Assert.That(r.MRdOp, Is.GreaterThan(0.0));
+				Assert.That(r.NRdWeighted, Is.LessThan(0.0), "the active Y resistance is negative");
+				Assert.That(r.ChordOverstressed, Is.True);
+				Assert.That(double.IsPositiveInfinity(r.UtilWeighted), Is.True);
+				Assert.That(r.Passed, Is.False);
+			});
+		}
+
+		/// <summary>
+		/// An active moment term with a non-positive resistance: a pure-moment brace (no axial share)
+		/// on a chord stressed so far that Q_f(moment) &lt; 0. (M_ip/M_Rd,ip)^2 is positive for a negative
+		/// M_Rd and |M_op|/M_Rd,op is negative, so the sum used to look finite and small.
+		/// </summary>
+		[TestCase(10.0, 0.0, TestName = "in-plane moment active")]
+		[TestCase(0.0, 5.0, TestName = "out-of-plane moment active")]
+		public void ChordOverstress_ActiveMomentTerm_GivesInfiniteUtil(double mipKnm, double mopKnm)
+		{
+			// Hand value: sa -340, smy 400, smz 300, fy 355 MPa: A^2 = 0.91729 + 250000/204160.5 = 2.1415,
+			// Q_f(moment) = 1 + 0.2 * (-0.95775) - 0.4 * 2.1415 = -0.0483.
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
+				frK: 0.0, frY: 0.0, frX: 0.0,
+				nSdKn: 0, mipSdKnm: mipKnm, mopSdKnm: mopKnm,
+				sigmaASdMpa: -340, sigmaMySdMpa: 400, sigmaMzSdMpa: 300);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.QfMoment, Is.EqualTo(-0.0483).Within(QfTol), "Q_f (moment), by hand");
+				Assert.That(r.ChordOverstressed, Is.True);
+				Assert.That(double.IsPositiveInfinity(r.UtilWeighted), Is.True);
+				Assert.That(r.Passed, Is.False);
+			});
+		}
+
+		/// <summary>
+		/// Only an ACTIVE term triggers +infinity. Here the chord state makes the Y resistance negative
+		/// (Q_f(Y) = -0.592) but the brace is pure K (Q_f(K) = +0.209, Q_f(moment) = +0.159): its
+		/// utilisation is finite and the joint is not chord overstressed.
+		/// </summary>
+		[Test]
+		public void InactiveClassWithNegativeResistance_DoesNotTriggerInfinity()
+		{
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
+				frK: 1.0, frY: 0.0, frX: 0.0,
+				nSdKn: -200, mipSdKnm: 10, mopSdKnm: 5,
+				sigmaASdMpa: -320, sigmaMySdMpa: 330, sigmaMzSdMpa: 250);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.PerClass[Joint64Class.Y].NRd, Is.LessThan(0.0), "control: Y really is negative");
+				Assert.That(r.ChordOverstressed, Is.False);
+				Assert.That(double.IsFinite(r.UtilWeighted), Is.True);
+				Assert.That(r.UtilWeighted, Is.GreaterThan(0.0));
+			});
+		}
+
+		/// <summary>
+		/// A pure-moment brace (all axial shares 0) on a healthy chord stays finite: the absent axial
+		/// term is 0, not a resistance of 0.
+		/// </summary>
+		[Test]
+		public void PureMomentBrace_OnAHealthyChord_StaysFinite()
+		{
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
+				frK: 0.0, frY: 0.0, frX: 0.0,
+				nSdKn: 0, mipSdKnm: 10, mopSdKnm: 5);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			double expected = Math.Pow(10e3 / r.MRdIp, 2) + 5e3 / r.MRdOp;
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.ChordOverstressed, Is.False);
+				Assert.That(r.UtilWeighted, Is.EqualTo(expected).Within(1e-12));
+				Assert.That(r.UtilWeighted, Is.LessThan(1.0));
+				Assert.That(r.Passed, Is.True);
+			});
+		}
+
+		/// <summary>The reason text names the cause and carries the Q_f value (hand value -0.592 for Y here).</summary>
+		[Test]
+		public void ChordOverstressedReason_NamesQfAndItsValue()
+		{
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
+				frK: 0.0, frY: 1.0, frX: 0.0,
+				nSdKn: -200, mipSdKnm: 10, mopSdKnm: 5,
+				sigmaASdMpa: -320, sigmaMySdMpa: 330, sigmaMzSdMpa: 250);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			var prev = System.Threading.Thread.CurrentThread.CurrentCulture;
+			try
+			{
+				System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("cs-CZ");
+				Assert.Multiple(() =>
+				{
+					Assert.That(Norsok64Engine.ChordOverstressedReason(inp, r),
+						Is.EqualTo("chord overstressed (Q_f <= 0): Q_f = -0.59"));
+					Assert.That(Norsok64Engine.ChordOverstressedReason(inp, MultiModeResult()), Is.Null,
+						"a healthy joint has no reason");
+				});
+			}
+			finally
+			{
+				System.Threading.Thread.CurrentThread.CurrentCulture = prev;
+			}
 		}
 
 		// ── §6.4.3.1 validity range: g/D >= -0.6 for K joints ─────────────────────

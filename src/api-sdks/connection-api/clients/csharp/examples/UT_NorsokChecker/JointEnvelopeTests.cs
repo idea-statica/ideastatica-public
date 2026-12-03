@@ -26,10 +26,11 @@ namespace UT_NorsokChecker
 		/// <summary>
 		/// The regression this class exists for. A failing state between two passing ones used to
 		/// be promoted on its FAIL alone and then overwritten by the next higher-util PASS, so the
-		/// envelope reported 0.60 PASS while 0.80 existed. Highest utilisation must govern.
+		/// envelope reported PASS while a FAIL existed. A failed row now governs over every passing
+		/// one, whatever the utilisations.
 		/// </summary>
 		[Test]
-		public void Pick_HighestUtilGoverns_EvenWhenALowUtilRowFailed()
+		public void Pick_FailedRowGoverns_EvenWhenAPassingRowHasHigherUtil()
 		{
 			var les = new[]
 			{
@@ -43,9 +44,82 @@ namespace UT_NorsokChecker
 			Assert.That(gov, Is.Not.Null);
 			Assert.Multiple(() =>
 			{
-				Assert.That(gov!.Row.Util, Is.EqualTo(0.80).Within(1e-12), "the worst utilisation must govern");
-				Assert.That(gov.LeId, Is.EqualTo(1), "and the pointer must name the state it came from");
-				Assert.That(gov.LeName, Is.EqualTo("LE1"));
+				Assert.That(gov!.Row.Passed, Is.False, "the failed state must govern");
+				Assert.That(gov.Row.Util, Is.EqualTo(0.05).Within(1e-12));
+				Assert.That(gov.LeId, Is.EqualTo(2), "and the pointer must name the state it came from");
+				Assert.That(gov.LeName, Is.EqualTo("LE2"));
+			});
+		}
+
+		/// <summary>Among passing rows the highest utilisation still governs.</summary>
+		[Test]
+		public void Pick_AmongPassingRows_HighestUtilGoverns()
+		{
+			var les = new[]
+			{
+				Le(1, "LE1", Row("B1", 0.60, passed: true)),
+				Le(2, "LE2", Row("B1", 0.80, passed: true)),
+				Le(3, "LE3", Row("B1", 0.70, passed: true)),
+			};
+
+			Assert.That(JointEnvelope.Pick(les, "B1")!.LeId, Is.EqualTo(2));
+		}
+
+		/// <summary>Among failed rows the highest utilisation governs, in any order.</summary>
+		[Test]
+		public void Pick_AmongFailedRows_HighestUtilGoverns()
+		{
+			var les = new[]
+			{
+				Le(1, "LE1", Row("B1", 1.10, passed: false)),
+				Le(2, "LE2", Row("B1", 0.90, passed: true)),
+				Le(3, "LE3", Row("B1", 1.40, passed: false)),
+				Le(4, "LE4", Row("B1", 1.20, passed: false)),
+			};
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(JointEnvelope.Pick(les, "B1")!.LeId, Is.EqualTo(3));
+				Assert.That(JointEnvelope.Pick(les.Reverse().ToArray(), "B1")!.LeId, Is.EqualTo(3));
+			});
+		}
+
+		/// <summary>
+		/// End to end through the engine: LE1 passes at a finite utilisation, LE2 has a chord with
+		/// Q_f(Y) &lt; 0. LE2 has Util = +infinity and FAIL, so it governs and the brace verdict is FAIL.
+		/// Q_f values by hand for LE2: Y -0.592 (overstressed), K +0.209, moment +0.159.
+		/// </summary>
+		[Test]
+		public void Pick_ChordOverstressedRow_GovernsOverAPassingRowWithHigherFiniteUtil()
+		{
+			JointCheckRow FromEngine(double sa, double smy, double smz)
+			{
+				var r = Norsok64Engine.CheckJoint(Joint64Input.FromKn(
+					D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
+					frK: 0.0, frY: 1.0, frX: 0.0,
+					nSdKn: -200, mipSdKnm: 10, mopSdKnm: 5,
+					sigmaASdMpa: sa, sigmaMySdMpa: smy, sigmaMzSdMpa: smz));
+				return new JointCheckRow
+				{
+					Name = "B1", Util = r.UtilWeighted, Passed = r.Passed,
+					ChordOverstressed = r.ChordOverstressed, Engine = r,
+				};
+			}
+
+			var passing = FromEngine(0, 0, 0);
+			var overstressed = FromEngine(-320, 330, 250);
+			var les = new[] { Le(1, "LE1", passing), Le(2, "LE2", overstressed) };
+
+			var gov = JointEnvelope.Pick(les, "B1")!;
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(passing.Passed, Is.True, "control: LE1 passes");
+				Assert.That(double.IsFinite(passing.Util), Is.True);
+				Assert.That(gov.LeId, Is.EqualTo(2));
+				Assert.That(gov.Row.Passed, Is.False);
+				Assert.That(double.IsPositiveInfinity(gov.Row.Util), Is.True);
+				Assert.That(gov.RunnerUpLeId, Is.EqualTo(1), "the passing state is the runner-up");
 			});
 		}
 
@@ -66,8 +140,7 @@ namespace UT_NorsokChecker
 		}
 
 		/// <summary>
-		/// A chord-overstressed / out-of-range row carries +infinity and must win on utilisation
-		/// alone — this is why the rule needs no pass/fail term.
+		/// A chord-overstressed / out-of-range row carries +infinity and is failed: it governs.
 		/// </summary>
 		[Test]
 		public void Pick_InfiniteUtilGoverns()
