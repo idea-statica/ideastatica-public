@@ -51,7 +51,11 @@ failed it at least once.
     running both ways), `Q_f,K` applied without appearing, `Q_g` as a bare value, the chord
     thickness printed as `7` where the result used 6.5 (80 substitutions), and the out-of-range
     brace mixing one pass's prefactor with the other's result. A reader adding up three printed
-    numbers is the first check anyone makes, and it is the one the document failed.
+    numbers is the first check anyone makes, and it is the one the document failed. "At its printed
+    precision" is tested: every substitution recomputes to within one unit of its result's last
+    digit (`PrintedSubstitutionTests`), which needs β, γ, sin θ and the Q factors to seven
+    significant figures, the N_Rd substitution as f_y·T²/(γ_M·sin θ) in full like M_Rd, and the
+    three eq (6.57) addends two decimals finer than the total.
 13. **The document does not attribute to the standard anything the standard does not say.** Not a
     `γ_M3` row Table 6-1 has no such factor for, not a tightened quotation inside quote marks, not
     a strict inequality where the clause writes `≥`. A tool threshold is labelled as one wherever
@@ -66,8 +70,8 @@ failed it at least once.
     is a K gap under 50 mm or over D (§6.4.1). In the app a joint with notes only gets a quiet list,
     never a coloured verdict box.
 16. **Say what was averaged.** The chord derivation prints both chord loadings, says that Begin is
-    sign-converted to the internal force, gives the mean as (End − Begin)/2 with the divisor 2 as a
-    substitution, and says that an end with no loading counts as zero. σ_my is printed with the sign
+    sign-converted to the internal force, labels the mean row (End + Begin conv.)/2 so it follows from
+    the rows above it (it is (End − Begin_stored)/2, divisor 2) and gives it as a substitution, and says that an end with no loading counts as zero. σ_my is printed with the sign
     the code uses (positive for compression, as §6.4 defines it).
 17. **A failing row says why.** A chord that is overstressed (Q_f ≤ 0) carries the reason and the
     Q_f value in the card title, the derivation and the app's row; its utilisation is +∞ and prints
@@ -82,7 +86,7 @@ failed it at least once.
 - **The report prints no page numbers.** Numbering was built (three modes in Page setup, the
   reviewer's own spec) and then removed, because it could not keep its promise: **an OFFSET page
   number cannot be produced in a page margin box on this engine.** Measured six ways in
-  `PrintedPageProbe.WhatCounterResetDoesToPageNumbering` — a `counter-reset` in `@page` sets the
+  a probe test that has since been removed (the figures here are the only record) — a `counter-reset` in `@page` sets the
   exact value AND re-applies on every page (start-at-77 printed 77 on all 187 pages), `@page:first`
   gives 77,1,2, and a document counter works in the page CONTENT but reads 0 from a margin box,
   because page context sees only `page` and `pages`. A reader numbers the document this is bound
@@ -143,8 +147,8 @@ failed it at least once.
 | §6.4 is the only chapter, so the overview is one row per connection | the same — the overview becomes a matrix; see *Decisions* below |
 | The reader has the standard, or knows it | the audience widens to non-engineers; clause references would stop carrying their weight |
 | The report is read on paper or as a PDF, in greyscale as often as in colour | never rely on colour alone; already a requirement, and the reason every status carries a word |
-| A brace's own sub-plane frame is the right one for §6.4 (verified against the python reference) | the reference implementation changes, or the norm is read differently — then the identical CON12/CON13 force tables become a defect rather than a consequence |
-| A page margin box can show only the `page`/`pages` counters, and a reset in `@page` re-applies per page — so no offset numbering (measured on WebView2 1.0.2903.40 = Chromium 131) | the pinned runtime changes, or the export leaves WebView2 — then re-run `PrintedPageProbe` before believing either way |
+| A brace's own sub-plane frame is the right one for §6.4 (the basis is the hand-computed expectations in `BraceFrameTests`, not the python) | those expectations change, or the norm is read differently — then the identical CON12/CON13 force tables become a defect rather than a consequence |
+| A page margin box can show only the `page`/`pages` counters, and a reset in `@page` re-applies per page — so no offset numbering (measured on WebView2 1.0.2903.40 = Chromium 131) | the pinned runtime changes, or the export leaves WebView2 — then re-measure before believing either way (the probe that measured it was removed; the figures are above) |
 | The chord's eccentricity gives the evaluation plane its position, and `EccVec` is the way to read it (`Origin` is a distant axis point for a continuous chord) | the API changes how offsets or `origin` are expressed — the plane would then be placed from the wrong quantity and every out-of-plane verdict would shift |
 | A continuous chord carries a Begin and an End loading, Begin being an action on the node, so the internal force is (End − Begin)/2; a missing end is stored as zeros (measured on 26.0.6 – 26.1.2) | the service stores one loading for a continuous member, or stops writing zeros for a missing end — then a one-sided chord would be averaged wrongly without any message |
 | §6.4.2's ±15° is read as the angle between the brace planes, each plane through the chord axis and the brace axis | the clause is read as the angle of each brace to one common plane — then multiplanar joints the pairwise rule refuses would be assessed |
@@ -183,5 +187,6 @@ while one method exists, so building it now means code no test can exercise on r
 - Review correspondence is kept outside the repository — the round specs and the replies.
 - Verification: `reference/verification_scripts/verify_report.py` — run it on an exported PDF before
   writing any claim about the output.
-- The reference implementation: `reference/python_prototype/norsok/` — `n64.py` is the §6.4 engine
-  the C# port is verified against, `extract.py` the force-reading and topology recipe.
+- The superseded python prototype: `reference/python_prototype/norsok/` — only the Table 6-3/6-4
+  resistance formulas in `n64.py` still agree with the engine; `extract.py` is superseded (see
+  `reference/README.md`). The C# is pinned by the hand-computed tests in `UT_NorsokChecker`, not by the python.

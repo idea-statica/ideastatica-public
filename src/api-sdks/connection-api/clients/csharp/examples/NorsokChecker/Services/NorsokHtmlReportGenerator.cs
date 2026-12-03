@@ -1391,7 +1391,7 @@ namespace NorsokChecker.Services
 		}
 
 		/// <summary>
-		/// §6.4 auto-topology derivation — mirrors the python reference UI's detailed-check modal:
+		/// §6.4 auto-topology derivation — shaped after the python reference UI's detailed-check modal:
 		/// classification breakdown, per-class Qu/Qf/N_Rd table (Table 6-3/6-4 give K, T/Y and X each
 		/// their own axial row), K per-gap resistances, shared bending resistances, chord-stress trail
 		/// (Begin/End average → section props → σ), and the §6.4.3.1 validity table.
@@ -1445,8 +1445,9 @@ namespace NorsokChecker.Services
 			return sb.ToString();
 		}
 		/// <summary>
-		/// The full §6.4 derivation for one brace — the structure the python reference's detail modal
-		/// uses, block for block, because that is the sheet an engineer checks a number against.
+		/// The full §6.4 derivation for one brace — shaped after the python reference's detail modal,
+		/// with blocks it does not have (the Begin/End rows and the mean, the K partner table, the notes),
+		/// because that is the sheet an engineer checks a number against.
 		///
 		/// THE ORDER OF A HAND CALCULATION, in four phases, because that is what makes the sheet
 		/// checkable — and being checkable is the whole point: an engineer who cannot follow the
