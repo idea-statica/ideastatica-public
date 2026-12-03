@@ -535,17 +535,17 @@ namespace NorsokChecker.Services.Norsok64
 						warnings.Add(new GateMessage(GateKind.EccAlongChord, bm.Name,
 							Value: e, Limit: EccAlongChordFrac * dChordM));
 				}
-				if (bm.Beta is double beta && (beta < 0.2 || beta > 1.0))
+				if (bm.Beta is double beta && !RangeLimits.BetaInRange(beta))
 					warnings.Add(new GateMessage(GateKind.BetaOutside, bm.Name, Value: beta));
 				double th = bm.ThetaDeg;
-				if ((th < 30.0 || th > 90.0) && th >= ParallelMinThetaDeg)
+				if (!RangeLimits.ThetaInRange(th) && th >= ParallelMinThetaDeg)
 					warnings.Add(new GateMessage(GateKind.ThetaOutside, bm.Name, Value: th));
 			}
 
 			if (secC.D is > 0 && secC.T is > 0)
 			{
 				double g = secC.D.Value / (2 * secC.T.Value);
-				if (g < 10.0 || g > 50.0)
+				if (!RangeLimits.GammaInRange(g))
 					warnings.Add(new GateMessage(GateKind.GammaOutside, Value: g));
 			}
 

@@ -1,0 +1,111 @@
+using IdeaStatiCa.Api.Connection.Model;
+using NorsokChecker.Services.Norsok64;
+
+namespace UT_NorsokChecker
+{
+	/// <summary>
+	/// Synthetic joints with a hand-computed answer. The chord runs along global X through the
+	/// node; a brace is described by its true angle theta to the chord axis and by psi, the angle
+	/// of its own plane about the chord axis (psi = 0 is the XY plane, +Y side).
+	/// </summary>
+	internal static class SyntheticJoint
+	{
+		private const double Deg = Math.PI / 180.0;
+
+		public static JointSectionInfo Tube(string name, double dMm, double tMm) => new()
+		{
+			Name = name, TypeName = "RolledCHS", IsCHS = true, D = dMm, T = tMm, Fy = 355e6, Fu = 490e6,
+		};
+
+		public static JointMemberData Chord(double dMm = 500.0, double tMm = 10.0) => new()
+		{
+			Id = 1, Name = "Chord", IsContinuous = true,
+			AxisX = new Vec3(1, 0, 0), AxisY = new Vec3(0, 1, 0), AxisZ = new Vec3(0, 0, 1),
+			Origin = Vec3.Zero, Section = Tube("Chord", dMm, tMm),
+		};
+
+		/// <summary>
+		/// A brace leaving the node along (lean * cos theta, sin theta * cos psi, sin theta * sin psi);
+		/// lean = +1 leans towards +X, -1 towards -X. <paramref name="originX"/> shifts its axis
+		/// along the chord (metres).
+		/// </summary>
+		public static JointMemberData Brace(int id, string name, double thetaDeg, double psiDeg, double dMm,
+			double tMm = 5.0, int lean = 1, double originX = 0.0)
+			=> Brace(id, name, new Vec3(lean * Math.Cos(thetaDeg * Deg),
+				Math.Sin(thetaDeg * Deg) * Math.Cos(psiDeg * Deg),
+				Math.Sin(thetaDeg * Deg) * Math.Sin(psiDeg * Deg)), dMm, tMm, originX);
+
+		public static JointMemberData Brace(int id, string name, Vec3 direction, double dMm,
+			double tMm = 5.0, double originX = 0.0)
+		{
+			Vec3 ax = direction.Unit();
+			Vec3 ay = Vec3.Cross(new Vec3(0, 0, 1), ax);
+			ay = ay.Norm < 1e-9 ? new Vec3(0, 1, 0) : ay.Unit();
+			Vec3 az = Vec3.Cross(ax, ay).Unit();
+			return new JointMemberData
+			{
+				Id = id, Name = name, IsContinuous = false, ConnectedBy = ConMemberConnectedByEnum.Begin,
+				AxisX = ax, AxisY = ay, AxisZ = az, Origin = new Vec3(originX, 0, 0),
+				Section = Tube(name, dMm, tMm),
+			};
+		}
+
+		/// <summary>A load effect with one axial force (N, + tension) per member id.</summary>
+		public static ConLoadEffect Load(int id, params (int MemberId, double N)[] forces) => new(id)
+		{
+			Name = $"LE{id}",
+			MemberLoadings = forces.Select(f => new ConLoadEffectMemberLoad
+			{
+				MemberId = f.MemberId,
+				Position = ConLoadEffectPositionEnum.End,
+				SectionLoad = new ConLoadEffectSectionLoad { N = f.N },
+			}).ToList(),
+		};
+
+		public static JointTopology Build(IReadOnlyList<JointMemberData> members, params ConLoadEffect[] loads)
+			=> new JointTopologyBuilder(log: _ => { }).Build(members, loads.Length == 0 ? null : loads);
+	}
+
+	[TestFixture]
+	public class TopologyDecisionTests
+	{
+		private static readonly GateKind[] RangeKinds =
+			{ GateKind.BetaOutside, GateKind.ThetaOutside, GateKind.GammaOutside };
+
+		private static IEnumerable<GateKind> RangeWarnings(JointTopology topo)
+			=> topo.Verdict.Warnings.Select(w => w.Kind).Where(k => RangeKinds.Contains(k));
+
+		// F7: a value ON a validity limit is in range, so the warning agrees with the engine.
+		[Test]
+		public void TheRangeWarningsAcceptTheLimitsThemselves()
+		{
+			// theta 30 deg read back from acos(ex . bx) is 29.999999999999993 deg; beta = 100/500 = 0.2;
+			// gamma = 500 / (2 * 5) = 50.
+			var topo = SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 5),
+				SyntheticJoint.Brace(2, "B", 30.0, 0.0, 100),
+			});
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.BracesMeta[0].ThetaDeg, Is.LessThan(30.0).And.GreaterThan(30.0 - 1e-9),
+					"rig: theta really is just below 30 deg");
+				Assert.That(topo.BracesMeta[0].Beta, Is.EqualTo(0.2));
+				Assert.That(RangeWarnings(topo), Is.Empty);
+			});
+		}
+
+		[Test]
+		public void TheRangeWarningsStillFireJustOutsideTheLimits()
+		{
+			var topo = SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 500.0 / 102.0),
+				SyntheticJoint.Brace(2, "B", 29.9, 0.0, 95),
+			});
+
+			Assert.That(RangeWarnings(topo), Is.EquivalentTo(RangeKinds));
+		}
+	}
+}
