@@ -30,7 +30,7 @@ Other questions should include:
 
 The addition of external plug-ins to the Checkbot UI (started from the IDEAStatiCa App) is currently limited to IDEA-developed links only, however, we are looking at enabling a public UI interface in the future. Therefore, it is recommended that an App be created in the manner above so that Checkbot is launched and controlled from within the base application UI.
 
-If this type of implementation is in line with a direct import outlined below, a much simpler project framework can be utilized, as syncing is typically neglected for a direct import. The [Ram Link project](https://github.com/idea-statica/ideastatica-public/tree/main/src/bim-links/bentley-ram) follows this methodology.
+If this type of implementation is in line with a direct import outlined below, a much simpler project framework can be utilized, as syncing is typically neglected for a direct import.
 
 > Currently this  
 
