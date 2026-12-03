@@ -89,8 +89,7 @@ namespace UT_NorsokChecker
 			{
 				var project = await client.Project.OpenProjectAsync(path);
 
-				var crossSections = await client.Material.GetCrossSectionsAsync(project.ProjectId);
-				var sectionMap = JointSectionMap.FromCrossSections(crossSections.Cast<object>());
+				var sectionMap = await NorsokChecker.Services.ProjectSectionReader.ReadAsync(client, project.ProjectId);
 
 				foreach (var (conName, oConTok) in (JObject)oBench["connections"]!)
 				{

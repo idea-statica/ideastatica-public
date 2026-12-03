@@ -87,8 +87,7 @@ namespace NorsokChecker
 				{
 					try
 					{
-						var crossSections = await _apiClient.Material.GetCrossSectionsAsync(_projectId, cancellationToken: ct);
-						sectionMap = Services.Norsok64.JointSectionMap.FromCrossSections(crossSections.Cast<object>());
+						sectionMap = await Services.ProjectSectionReader.ReadAsync(_apiClient, _projectId, ct);
 						Log($"Section map: {sectionMap.Count} cross-section(s)");
 					}
 					// A cancelled run is not a failed section map.

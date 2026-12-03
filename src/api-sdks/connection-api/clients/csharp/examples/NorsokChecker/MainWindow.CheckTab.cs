@@ -229,7 +229,7 @@ namespace NorsokChecker
 
 		/// <summary>
 		/// The members of ONE connection, with each member matched to its own cross-section and its
-		/// D/t taken from the connection's own IOM model where that can be read.
+		/// D/t taken from the cross-section geometry.
 		/// </summary>
 
 		private void MainTabs_SelectionChanged(object sender,
@@ -358,19 +358,6 @@ namespace NorsokChecker
 			MembersGrid.ScrollIntoView(row);
 			Joint3D?.HighlightMember(memberId);
 		}
-
-		/// <summary>
-		/// Replace each tubular member's D/T with the values measured from the connection's own IOM
-		/// model. Port of extract.py enrich_sections_from_iom.
-		///
-		/// The section map this overrides is built per project from the cross-section name, which is
-		/// wrong for most catalogue profiles and can be confidently wrong (PIPE127STD is D = 141.3,
-		/// not 127). The IOM facet ring is the modelled geometry, so it is what the check should
-		/// stand on; the name survives only as a cross-check in the log.
-		///
-		/// Never fatal: if the export or a beam cannot be read, the member keeps whatever the name
-		/// gave it and the existing gates still decide whether that is good enough.
-		/// </summary>
 
 		private void UpdateTubularState()
 		{

@@ -79,11 +79,6 @@ namespace NorsokChecker.Services.Chapters
 						.Select(m => JointMemberData.FromConMember(
 							m, ctx.SectionMap.GetValueOrDefault(m.CrossSectionId ?? -1) ?? new JointSectionInfo()))
 						.ToList();
-
-					// D/T from the connection's OWN model, not from the section name. The section map
-					// is per project and name-derived, which is wrong for 96 % of catalogue circular
-					// profiles; the IOM facet ring is per connection and measured. See TubeFromIom.
-					await EnrichFromIomAsync(ctx, members, ct);
 				}
 				catch (OperationCanceledException) { throw; }
 				catch (Exception ex)
@@ -263,72 +258,5 @@ namespace NorsokChecker.Services.Chapters
 			},
 			NotPerformed = new[] { new NotPerformed("§6.4 tubular joint check", reason) },
 		};
-
-		/// <summary>
-		/// Measured D/T from the IOM facet ring, replacing whatever the section name implied.
-		///
-		/// A failure here is logged and tolerated: the name-derived values remain, which is worse but
-		/// not nothing. An export that comes back EMPTY is different from a model without tubes, and
-		/// saying "no tubular beams" for it would be a false statement about the user's model —
-		/// measured 2026-08-27, the 26.0.4 client deserialises 26.1's payload to null while the
-		/// service returns it in full.
-		/// </summary>
-		private static async Task EnrichFromIomAsync(
-			ChapterContext ctx, List<JointMemberData> members, CancellationToken ct)
-		{
-			IdeaRS.OpenModel.Connection.ConnectionData? iom;
-			try
-			{
-				iom = await ctx.Client.Export.ExportIomConnectionDataAsync(
-					ctx.ProjectId, ctx.ConnectionId, cancellationToken: ct);
-			}
-			catch (OperationCanceledException) { throw; }
-			catch (Exception ex)
-			{
-				ctx.Log($"    WARNING: IOM export failed ({ex.Message}) — D/T stay as parsed from the section names");
-				return;
-			}
-
-			if (iom?.Beams == null || iom.Beams.Count == 0)
-			{
-				ctx.Log("    WARNING: the IOM export returned no model for this connection"
-					+ $" ({(iom == null ? "no data at all" : "no beams")})"
-					+ " — D/T cannot be read from the model, so any tube whose section name does not"
-					+ " spell out its dimensions will be reported as unreadable");
-				return;
-			}
-
-			var beams = TubeFromIom.TubularBeamsByName(iom);
-			if (beams.Count == 0)
-			{
-				ctx.Log($"    IOM: the model has {iom.Beams.Count} beam(s) but none of a tubular type"
-					+ " — D/T stay as parsed from the section names");
-				return;
-			}
-
-			foreach (var m in members)
-			{
-				// only tubular members: the facet formula would return a plausible-looking number for
-				// an I-section too, and that is worse than no number at all
-				if (m.Section == null || !beams.TryGetValue(m.Name ?? "", out var beam)) continue;
-
-				var (d, t, why) = TubeFromIom.FromBeam(beam);
-				if (d is not > 0 || t is not > 0)
-				{
-					ctx.Log($"    IOM: '{m.Name}' D/T not readable ({why}) — keeping the name-derived values");
-					continue;
-				}
-
-				// The name and the model disagreeing by more than 2 % is worth saying: "PIPE127STD" is
-				// really Ø141.3, because 127 is the nominal size. Python calls this geom_note. Kept
-				// as the NUMBER — the topology builder writes the sentence, in the reader's unit, when
-				// it is shown (GateKind.DiameterFromModel).
-				if (m.Section.D is > 0 && Math.Abs(m.Section.D.Value - d.Value) / m.Section.D.Value > 0.02)
-					m.Section.NameDiameterMm = m.Section.D;
-
-				m.Section.D = d;
-				m.Section.T = t;
-			}
-		}
 	}
 }

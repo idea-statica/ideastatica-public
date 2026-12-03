@@ -3,8 +3,8 @@ using IdeaStatiCa.Api.Connection.Model;
 namespace NorsokChecker.Services.Norsok64
 {
 	/// <summary>
-	/// Cross-section info for the joint topology (port of extract.py xs_map values).
-	/// D/T in mm (as parsed from the CHS name), fy/fu in Pa (SI, straight from the material element).
+	/// Cross-section info for the joint topology. D/T in mm (from the cross-section geometry),
+	/// fy/fu in Pa (SI, straight from the project's steel material the section names).
 	/// </summary>
 	public sealed class JointSectionInfo
 	{
@@ -20,8 +20,14 @@ namespace NorsokChecker.Services.Norsok64
 		/// </summary>
 		public bool IsCHS { get; set; }
 
-		/// <summary>The cross-section type as the API named it, for the rejection message.</summary>
+		/// <summary>What the section is when it is not a circular tube, for the rejection message.</summary>
 		public string? TypeName { get; set; }
+
+		/// <summary>
+		/// Why <see cref="Fy"/> is unknown, when it is: no material name, or a material the project
+		/// does not hold. Null when f_y was found.
+		/// </summary>
+		public string? MaterialNote { get; set; }
 
 		/// <summary>
 		/// Why the dimensions could not be read, when they could not — a unit-free sentence
