@@ -545,11 +545,11 @@ namespace NorsokChecker.Services
 				+ "The &sect;6.4 checks are therefore not evaluated on the member load effects as "
 				+ "IDEA StatiCa Connection shows them. The fitted plane does two other things: it "
 				+ "decides the K/Y/X classification, and it fixes the SIGN of M<sub>y</sub> "
-				+ "consistently across the braces. So a brace's own <i>off-plane</i> deviation cannot "
-				+ "appear in its own resolved forces &mdash; that column is a coplanarity check on "
-				+ "the joint, not an input to the transformation. Two joints differing only in it "
-				+ "therefore have identical force tables, which is a consequence of the frame rather "
-				+ "than a transformation that failed to run.</p>");
+				+ "consistently across the braces. So the <i>angle between brace planes</i> cannot "
+				+ "appear in a brace's own resolved forces &mdash; that column is a coplanarity check "
+				+ "on the joint (&sect;6.4.2, &plusmn;15&deg;), not an input to the transformation. Two "
+				+ "joints differing only in it therefore have identical force tables, which is a "
+				+ "consequence of the frame rather than a transformation that failed to run.</p>");
 
 			sb.AppendLine("  <p><strong>The plane passes through the chord axis.</strong> A brace's "
 				+ "out-of-plane eccentricity is measured from THAT plane, not from the model's work "
@@ -2377,7 +2377,7 @@ namespace NorsokChecker.Services
 
 			// TWO purposes, one block. On an assessed joint this says where the checked forces came
 			// from; on a REJECTED one it says how the chapter reached that verdict — the conditions
-			// on the card quote measured numbers ("gap -16 mm", "20.0° off plane (>15°)", "2
+			// on the card quote measured numbers ("gap -16 mm", "planes 20.0° apart (>15°)", "2
 			// continuous members"), and without the geometry they were measured from, a reader is
 			// asked to take the rejection on trust while every assessed joint shows its workings.
 			//
@@ -2453,10 +2453,16 @@ namespace NorsokChecker.Services
 			// A joint with a brace beyond ±15° names the brace; a spread of 0.000 beside "(not
 			// coplanar)" said two opposite things on one line, because the spread is measured over
 			// the braces that DID fit the plane.
+			if (topo.WidestPlanePair is { } wp)
+				Kv(sb, "widest angle between brace planes",
+					$"{Models.QuantityFormat.Angle(wp.Deg, rc, disp.AngleDecimals)}&deg; "
+					+ $"<span class='deriv-hint'>({Esc(wp.A)} &ndash; {Esc(wp.B)}; planes through the chord "
+					+ "axis; &sect;6.4.2 allows &plusmn;15&deg; &mdash; above that the joint is not "
+					+ "assessed; the tool warns above 5&deg;)</span>");
 			if (!topo.Coplanar)
-				Kv(sb, "braces beyond the &plusmn;15&deg; of &sect;6.4.2",
+				Kv(sb, "braces whose plane is more than 15&deg; from another brace's plane (&sect;6.4.2)",
 					$"{topo.EvalOutliers.Count}: {Esc(string.Join(", ", topo.EvalOutliers))} "
-					+ "<span class='deriv-hint'>(not in the joint plane)</span>");
+					+ "<span class='deriv-hint'>(not in a common plane)</span>");
 			else if (topo.PlaneSpread > 0)
 				Kv(sb, "out-of-plane spread",
 					// PlaneSpread is the scatter of the brace DIRECTIONS (unit vectors from
@@ -2481,7 +2487,7 @@ namespace NorsokChecker.Services
 				sb.AppendLine("  <table class='deriv-table'>");
 				sb.AppendLine("    <tr><th rowspan='2'>member</th><th rowspan='2'>section</th>"
 					+ "<th colspan='3'>used by the check</th>"
-					+ "<th colspan='2'>coplanarity checks (tool tolerances)</th></tr>");
+					+ "<th colspan='2'>checks (not inputs to the resistance)</th></tr>");
 				// The last column holds BraceMeta.OopOffsetM — the brace's distance FROM the joint
 				// plane through the chord — and was headed "ecc. along chord", which is a different
 				// quantity (the offset measured ALONG the chord axis, the one the D/4 warning is
@@ -2489,7 +2495,7 @@ namespace NorsokChecker.Services
 				// under "along chord" beside a condition reading "40 mm out of the joint plane
 				// through the chord", with no way to tell they were the same number.
 				sb.AppendLine("    <tr><th>&theta; [&deg;]</th><th>&beta;</th><th>chord face</th>"
-					+ $"<th>off-plane [&deg;]</th><th>offset from joint plane [{lu}]</th></tr>");
+					+ $"<th>largest angle to another brace plane [&deg;]</th><th>offset from joint plane [{lu}]</th></tr>");
 				foreach (var b in topo.BracesMeta)
 				{
 					sb.AppendLine($"    <tr><td><b>{Esc(b.Name)}</b></td>"
@@ -2534,7 +2540,7 @@ namespace NorsokChecker.Services
 			{
 				sb.AppendLine("  <p class='deriv-h'>Force transformation &mdash; each brace at its "
 					+ "governing load effect</p>");
-				// One line. The conventions, the sub-plane frame and why an off-plane deviation cannot
+				// One line. The conventions, the sub-plane frame and why the angle between brace planes cannot
 				// appear in its own projection are all in the method chapter now — they were repeated
 				// under every assessed connection, and three of the paragraphs had just been added.
 				sb.AppendLine("  <p class='deriv-note'>Left: the member loading in its own local axes, "
@@ -2542,13 +2548,15 @@ namespace NorsokChecker.Services
 					+ "chord&ndash;brace sub-plane, which is what &sect;6.4 checks. Each row is the "
 					+ "state that GOVERNS that brace. Conventions and frame: chapter 3.</p>");
 
-				int offPlane = topo.BracesMeta.Count(b => Math.Abs(b.CoplanarDevDeg) > 0.05);
+				int notCoplanar = topo.BracesMeta.Count(b => Math.Abs(b.CoplanarDevDeg) > 0.05);
 				if (topo.BracesMeta.Count > 0)
 					sb.AppendLine($"  <p class='deriv-note'>In this joint "
-						+ $"<b>{topo.BracesMeta.Count - offPlane} of {topo.BracesMeta.Count}</b> "
-						+ "braces lie in the fitted plane to within 0.1&deg;. The right half is the "
-						+ "left half rotated about each brace's own axis into the joint plane, with "
-						+ "the sign convention above applied; where a member's local axes already lie "
+						+ $"<b>{topo.BracesMeta.Count - notCoplanar} of {topo.BracesMeta.Count}</b> "
+						+ "braces have a plane within 0.1&deg; of every other brace plane (angle between "
+						+ "brace planes about the chord axis; the gate is 15&deg;, above which the joint is "
+						+ "not assessed, and the tool warns above 5&deg;). The right half is the "
+						+ "left half rotated about each brace's own axis into its chord&ndash;brace plane, "
+						+ "with the sign convention above applied; where a member's local axes already lie "
 						+ "in that plane the rotation is a relabelling and the numbers match up to "
 						+ "sign, where they are turned the components mix.</p>");
 				// SHEAR AND TORSION ARE PRINTED, in the model half of the table.
@@ -3243,7 +3251,7 @@ body {
 .deriv-note { font-size: 11px; color: #78909C; margin: 3px 0 5px 0; }
 .deriv-note { font-size: 12px; color: #546E7A; margin: 4px 0; }
 /* A value shown for completeness that no check consumes. Greyed so a reader scanning the row
-   does not take it for an input to the resistance — the mistake the off-plane column invited. */
+   does not take it for an input to the resistance — the mistake the plane-angle column invited. */
 .not-checked { color: #90A4AE; }
 .deriv-warn {
   font-size: 12px; font-weight: 600; color: #c62828;
