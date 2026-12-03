@@ -3,15 +3,16 @@
 namespace NorsokChecker.Services.Norsok64
 {
 	/// <summary>
-	/// Joint-topology analysis — faithful port of extract.py build_connection's analytical core
-	/// (chord identification, joint-plane RANSAC fit, per-brace θ/side/eccentricity, toe-to-toe gaps,
-	/// assumption gate) plus the per-LE pipeline: STEP 2 brace forces → STEP 3 K/Y/X classification →
-	/// STEP 4-prep chord stresses → STEP 4 §6.4 checks. The visual members2d/3d blocks are not ported.
-	/// WORK POINT (node) = the GLOBAL ORIGIN (0,0,0), always (verified law, extract.py:773).
+	/// Joint-topology analysis: chord identification, joint-plane RANSAC fit, per-brace θ/side/eccentricity,
+	/// toe-to-toe gaps, assumption gate, plus the per-LE pipeline: STEP 2 brace forces → STEP 3 K/Y/X
+	/// classification → STEP 4-prep chord stresses → STEP 4 §6.4 checks. Derived from the analytical core
+	/// of the python prototype extract.py; it differs by decisions F1 (chord mean), F4 (pairwise brace-plane
+	/// angle) and F5/C4 (proportional K/X allocation).
+	/// WORK POINT (node) = the GLOBAL ORIGIN (0,0,0), always.
 	/// </summary>
 	public sealed class JointTopologyBuilder
 	{
-		// assumption-check tolerances (NORSOK + layer-1 policy) — mirror extract.py:18-38
+		// assumption-check tolerances (NORSOK + layer-1 policy)
 		public const double CoplanarWarnDeg = 5.0;
 		public const double CoplanarMaxDeg = 15.0;
 		public const double ParallelMinThetaDeg = 5.0;
@@ -363,10 +364,6 @@ namespace NorsokChecker.Services.Norsok64
 			// STEP 1: node equilibrium — the self-check that the forces, axes, levers and
 			// eccentricities were read correctly. Runs over ALL members (the chord included), not
 			// just the braces, because the chord is what balances them.
-			//
-			// NodeEquilibrium was verified against the python oracle by the unit tests all along
-			// (NodeEquilibrium_MatchesPythonReference) but had no caller in the APP, so the residual
-			// the python sheet puts in front of the engineer was never computed at runtime.
 			topo.Equilibrium = JointForceResolver.NodeEquilibrium(members, les, node);
 
 			// STEP 2: per-LE brace forces resolved into the joint plane
@@ -386,7 +383,7 @@ namespace NorsokChecker.Services.Norsok64
 				topo.BraceForces.Add(new PerLoadEffect<BraceForceRow> { Id = le.Id, Name = le.Name ?? "", Rows = rows });
 			}
 
-			// STEP 4-prep: per-LE chord stresses at each brace footprint (avg of Begin/End, NORSOK p.31)
+			// STEP 4-prep: per-LE chord stresses at each brace footprint ((End − Begin)/2 mean, NORSOK p.31)
 			foreach (var le in les)
 			{
 				var (fAvg, mAvg, _) = JointForceResolver.ChordAvgLoad(chord, le);
@@ -505,7 +502,7 @@ namespace NorsokChecker.Services.Norsok64
 			return (v1, Math.Sqrt(lambda2));
 		}
 
-		/// <summary>Hard-ERROR vs soft-WARNING assumption gate. Port of classify_assumptions.</summary>
+		/// <summary>Hard-ERROR vs soft-WARNING assumption gate.</summary>
 		private TopologyVerdict ClassifyAssumptions(JointMemberData chord, JointSectionInfo secC,
 			IReadOnlyList<JointMemberData> braces, IReadOnlyList<BraceMeta> bracesMeta,
 			double dChordM, IReadOnlyList<string> chordWarns, BracePlaneAngle? widestPlanePair)

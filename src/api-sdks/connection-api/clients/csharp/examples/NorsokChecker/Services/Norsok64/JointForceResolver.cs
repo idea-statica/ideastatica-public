@@ -3,9 +3,9 @@ using IdeaStatiCa.Api.Connection.Model;
 namespace NorsokChecker.Services.Norsok64
 {
 	/// <summary>
-	/// Ports of extract.py's force-reading recipe (verified vs IDEA unbalanced forces):
-	/// member_loading_global / node_equilibrium, brace_subplane_normal / brace_force_in_plane,
-	/// _chord_avg_load / chord_stress_at_brace. PURE SI throughout (N, N·m, m, Pa).
+	/// Reads member loadings into global forces: node equilibrium, brace force in the joint plane,
+	/// chord mean load and chord stress at a brace. PURE SI throughout (N, N·m, m, Pa). Derived from
+	/// the python prototype extract.py; the chord mean and σ_my diverge from it by decisions F1 and F2.
 	/// </summary>
 	public static class JointForceResolver
 	{
@@ -173,7 +173,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// the chord loads on either side of the intersection, (End − Begin)/2 of the on-node loadings
 		/// (see <see cref="ChordSideLoads"/>). The divisor is always 2: a chord end with no loading
 		/// counts as zero, which is also what the service stores for it. SideCount is the number of
-		/// loadings found. SECTION moments, no r×F transfer. Port of _chord_avg_load.
+		/// loadings found. SECTION moments, no r×F transfer.
 		/// </summary>
 		public static (Vec3 Favg, Vec3 Mavg, int SideCount) ChordAvgLoad(JointMemberData chord, ConLoadEffect le)
 		{
@@ -210,7 +210,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// <summary>
 		/// Chord nominal stresses at ONE brace footprint, NORSOK Qf sign convention (Pa):
 		/// σ_a = N/A (+tension); σ_my = M_ip·side·R/I (+compression in footprint);
-		/// σ_mz = M_op·R/I (sign irrelevant, squared in A²). Port of chord_stress_at_brace.
+		/// σ_mz = M_op·R/I (sign irrelevant, squared in A²). σ_my carries no extra negation (decision F2).
 		/// </summary>
 		public static ChordStressRow ChordStressAtBrace(Vec3 fAvg, Vec3 mAvg, Vec3 ex,
 			JointSectionInfo secC, Vec3 nb, int side,

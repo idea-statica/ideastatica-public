@@ -31,7 +31,7 @@ namespace NorsokChecker.Services.Norsok64
 
 		/// <summary>
 		/// Why the dimensions could not be read, when they could not — a unit-free sentence
-		/// <see cref="RejectReason"/> quotes. Port of python's geom_note.
+		/// <see cref="RejectReason"/> quotes.
 		/// </summary>
 		public string? GeomNote { get; set; }
 
@@ -43,8 +43,7 @@ namespace NorsokChecker.Services.Norsok64
 		public bool HasDimensions => D is > 0 && T is > 0;
 
 		/// <summary>
-		/// Why §6.4 cannot use this section, or null when it can. Two distinct answers, as the
-		/// python reference gives (_section_reject): a section that is not tubular at all, and a
+		/// Why §6.4 cannot use this section, or null when it can. Two distinct answers: a section that is not tubular at all, and a
 		/// tubular one whose dimensions could not be read.
 		/// </summary>
 		public string? RejectReason(string label)
@@ -62,7 +61,7 @@ namespace NorsokChecker.Services.Norsok64
 
 	/// <summary>
 	/// One member's geometry + meta as the topology code consumes it — flattened from the REST
-	/// member payload (extract.py reads the same fields from JSON). SI: origin/axes/offsets in metres.
+	/// member payload. SI: origin/axes/offsets in metres.
 	/// </summary>
 	public sealed class JointMemberData
 	{
@@ -111,7 +110,7 @@ namespace NorsokChecker.Services.Norsok64
 			v == null ? Vec3.Zero : new Vec3(v.X, v.Y, v.Z);
 	}
 
-	/// <summary>Per-brace geometry/meta (port of extract.py braces_meta entries).</summary>
+	/// <summary>Per-brace geometry/meta.</summary>
 	public sealed class BraceMeta
 	{
 		public string Name { get; set; } = "";
@@ -149,7 +148,7 @@ namespace NorsokChecker.Services.Norsok64
 	/// <summary>The angle in degrees between the planes (about the chord axis) of braces A and B.</summary>
 	public sealed record BracePlaneAngle(string A, string B, double Deg);
 
-	/// <summary>Toe-to-toe gap between two same-face braces (port of compute_gaps rows).</summary>
+	/// <summary>Toe-to-toe gap between two same-face braces.</summary>
 	public sealed class BraceGap
 	{
 		public string A { get; set; } = "";
@@ -162,13 +161,10 @@ namespace NorsokChecker.Services.Norsok64
 		/// False when a diameter the gap depends on (the chord's, or either brace's) was not known,
 		/// so GapM is arithmetic on a missing value rather than a measurement.
 		///
-		/// This exists because the alternative is a confident wrong answer. A missing D used to
-		/// default to 0, which shortens the foot to nothing and moves the landing point, and the
+		/// A missing D taken as 0 shortens the foot to nothing and moves the landing point, and the
 		/// toe-to-toe subtraction then comes out NEGATIVE — reported as "feet overlap, out of 6.4
-		/// gap rules". Measured 2026-08-27 on CON1 of test_cs against service 26.1, whose IOM export
-		/// returns no model at all: all five braces are physically clear of each other (real gaps
-		/// +1.5 to +47 mm) and the app rejected the joint for overlapping. A conclusion about
-		/// geometry drawn from the absence of geometry is worse than admitting the gap is unknown.
+		/// gap rules". A conclusion about geometry drawn from the absence of geometry is worse than
+		/// admitting the gap is unknown.
 		/// </summary>
 		public bool Known { get; set; } = true;
 	}
@@ -191,7 +187,7 @@ namespace NorsokChecker.Services.Norsok64
 	}
 
 	/// <summary>
-	/// Assumption-gate verdict (port of classify_assumptions result). The conditions are
+	/// Assumption-gate verdict. The conditions are
 	/// <see cref="GateMessage"/> DATA, rendered by whoever shows them — see that type for why.
 	/// </summary>
 	public sealed class TopologyVerdict
@@ -268,7 +264,7 @@ namespace NorsokChecker.Services.Norsok64
 		public List<ChordSideLoad> Sides { get; set; } = new();
 	}
 
-	/// <summary>One K balancing pairing of the classifier (port of classify_kyx K_components).</summary>
+	/// <summary>One K balancing pairing of the classifier.</summary>
 	public sealed class KComponent
 	{
 		public string Partner { get; set; } = "";
@@ -277,7 +273,7 @@ namespace NorsokChecker.Services.Norsok64
 		public double Frac { get; set; }        // fraction of |q_b|
 	}
 
-	/// <summary>K/Y/X classification of one brace for one load effect (port of classify_kyx rows).</summary>
+	/// <summary>K/Y/X classification of one brace for one load effect.</summary>
 	public sealed class KyxClass
 	{
 		public string Name { get; set; } = "";
@@ -306,7 +302,7 @@ namespace NorsokChecker.Services.Norsok64
 		public List<T> Rows { get; set; } = new();
 	}
 
-	/// <summary>One brace's §6.4 check result within one load effect (port of joint_checks rows).</summary>
+	/// <summary>One brace's §6.4 check result within one load effect.</summary>
 	public sealed class JointCheckRow
 	{
 		public string Name { get; set; } = "";
@@ -351,8 +347,7 @@ namespace NorsokChecker.Services.Norsok64
 	}
 
 	/// <summary>
-	/// Full topology + per-LE analysis of one connection (port of build_connection's payload,
-	/// minus the purely visual members2d/3d blocks).
+	/// Full topology + per-LE analysis of one connection.
 	/// </summary>
 	public sealed class JointTopology
 	{

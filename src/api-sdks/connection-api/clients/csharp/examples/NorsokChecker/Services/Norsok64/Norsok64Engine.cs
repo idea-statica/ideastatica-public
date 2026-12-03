@@ -6,9 +6,10 @@
 	/// <summary>
 	/// NORSOK N-004 Rev.3 (Feb 2013) — §6.4 Tubular joints (simple joints) engine.
 	///
-	/// Faithful, bit-for-bit C# port of <c>python_prototype/norsok/n64.py</c>, itself the twin of
-	/// the reference HTML calculator. Pure functions + <see cref="JointResult64"/> carrying every
-	/// intermediate value. Scope: simple joints (6.4.3) — NO joint cans (assumes T_c = T_n),
+	/// Pure functions + <see cref="JointResult64"/> carrying every intermediate value. Derived from
+	/// the python prototype <c>n64.py</c>; it differs by decision F3 (a chord-overstressed row has
+	/// Util = +infinity) and F7 (range limits through <see cref="RangeLimits"/>).
+	/// Scope: simple joints (6.4.3) — NO joint cans (assumes T_c = T_n),
 	/// NO overlap/ring/cast. Classification K/Y/X is given as fractions; all three classes are
 	/// ALWAYS computed and the weighted result uses the fractions.
 	///

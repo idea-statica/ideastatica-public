@@ -2,7 +2,7 @@ namespace NorsokChecker.Services.Norsok64
 {
 	/// <summary>
 	/// STEP 4 — run the NORSOK §6.4 simple-joint check (Norsok64Engine.CheckJoint) for EVERY brace in
-	/// EVERY load effect. Faithful port of extract.py joint_checks_all_les: §6.4 checks the CHORD WALL
+	/// EVERY load effect. §6.4 checks the CHORD WALL
 	/// at each brace footprint (one check per brace, materially fy_CHORD); each brace's classification
 	/// (frK/frX/frY + per-gap K components from STEP 3) drives the weighted resistance; the chord
 	/// stresses from STEP 4-prep drive Qf.

@@ -5,8 +5,8 @@ namespace NorsokChecker.Services.Norsok64
 	/// <summary>
 	/// NORSOK N-004 §6.4 — Tubular Joint Checks (report adapter).
 	///
-	/// The actual code-check math lives in <see cref="Norsok64Engine"/> (a faithful port of the
-	/// verified <c>n64.py</c> reference engine). This adapter converts the app's mm/MPa/kN
+	/// The actual code-check math lives in <see cref="Norsok64Engine"/> (derived from the python
+	/// prototype <c>n64.py</c>, with the differences listed there). This adapter converts the app's mm/MPa/kN
 	/// <see cref="TubularJointGeometry"/> + brace forces + chord stresses into a pure-SI
 	/// <see cref="Joint64Input"/>, runs the check, and packs the result into a
 	/// <see cref="NorsokFormulaResult"/> for the report.
@@ -25,7 +25,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// <summary>
 		/// Build a report card from an auto-topology §6.4 check row (JointCheckOrchestrator output).
 		/// The classification (frK/frY/frX) came from the K/Y/X force-decomposition classifier, the
-		/// chord stresses from the Begin/End averaging — no manual joint-type input involved.
+		/// chord stresses from the (End − Begin)/2 mean — no manual joint-type input involved.
 		///
 		/// THE CARD CARRIES VALUES, NOT SENTENCES. Its title and its range qualifier are composed by
 		/// <see cref="TitleOf"/> and <see cref="RangeQualifierOf"/> at the moment they are printed, from the row kept in

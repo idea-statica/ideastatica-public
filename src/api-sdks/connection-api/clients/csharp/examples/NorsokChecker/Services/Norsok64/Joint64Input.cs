@@ -1,12 +1,11 @@
 namespace NorsokChecker.Services.Norsok64
 {
-	/// <summary>NORSOK N-004 §6.4 simple-joint class. Mirrors n64.py's ("K","Y","X").</summary>
+	/// <summary>NORSOK N-004 §6.4 simple-joint class.</summary>
 	public enum Joint64Class { K, Y, X }
 
 	/// <summary>
 	/// Canonical inputs for a NORSOK N-004 Rev.3 §6.4 simple-joint check.
 	///
-	/// Faithful C# port of <c>python_prototype/norsok/n64.py</c> <c>JointInput</c>.
 	/// Canonical fields are PURE SI: lengths m, stress Pa, force N, moment N·m
 	/// (Qu/Qf/β/γ/τ are dimensionless so the resistance formulas are unit-agnostic given
 	/// consistent inputs — the project convention is strict SI). Use <see cref="FromKn"/>

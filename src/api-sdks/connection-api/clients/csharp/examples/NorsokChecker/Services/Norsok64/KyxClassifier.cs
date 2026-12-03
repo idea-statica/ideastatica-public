@@ -1,8 +1,8 @@
 namespace NorsokChecker.Services.Norsok64
 {
 	/// <summary>
-	/// K/Y/X joint classification per NORSOK Comm. 6.4.2 (port of extract.py classify_kyx, with the
-	/// allocation of decision C4).
+	/// K/Y/X joint classification per NORSOK Comm. 6.4.2 (derived from extract.py classify_kyx; the
+	/// allocation is decision C4).
 	///
 	/// Per brace: transverse force q = N_Sd·sinθ·side (+ = points away from the chord on that face).
 	/// K: per chord side, the tension forces and the compression forces balance each other, K_bal =

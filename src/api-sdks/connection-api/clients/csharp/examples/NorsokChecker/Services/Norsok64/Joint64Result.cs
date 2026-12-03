@@ -1,6 +1,6 @@
 namespace NorsokChecker.Services.Norsok64
 {
-	/// <summary>Per-class (K / Y / X) axial result. Mirrors n64.py <c>ClassResult</c>.</summary>
+	/// <summary>Per-class (K / Y / X) axial result.</summary>
 	public sealed class ClassResult64
 	{
 		public Joint64Class Cls { get; set; }
@@ -17,7 +17,7 @@ namespace NorsokChecker.Services.Norsok64
 		public double UtilOpTerm { get; set; }
 	}
 
-	/// <summary>One K balancing gap's contribution. Mirrors an entry of n64.py <c>K_terms</c>.</summary>
+	/// <summary>One K balancing gap's contribution.</summary>
 	public sealed class KTerm64
 	{
 		public double FrK { get; set; }
@@ -31,7 +31,7 @@ namespace NorsokChecker.Services.Norsok64
 
 	/// <summary>
 	/// Full NORSOK N-004 §6.4 simple-joint result with every intermediate value.
-	/// Faithful C# port of n64.py <c>JointResult</c>. Resistances are in SI (N, N·m).
+	/// Resistances are in SI (N, N·m).
 	/// </summary>
 	public sealed class JointResult64
 	{
@@ -119,7 +119,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// True when Q_f (eq 6.54, which has no floor in the norm) drove an ACTIVE class's N_Rd,
 		/// or either shared M_Rd, to ≤ 0 — the chord wall has no meaningful remaining resistance.
 		/// Forces <see cref="Passed"/>=false regardless of <see cref="UtilWeighted"/>. This is an
-		/// app-level safety decision, not a norm requirement (see n64.py).
+		/// app-level safety decision, not a norm requirement.
 		/// </summary>
 		public bool ChordOverstressed { get; set; }
 
