@@ -363,6 +363,34 @@ namespace UT_NorsokChecker
 			Assert.That(topo.Verdict.Notes, Has.Count.EqualTo(1));
 		}
 
+		// Planes psi 0, 8, 4, 16 deg: the adjacent pairs of the list are 8, 4 and 12 deg apart and so are the
+		// neighbours once sorted (4, 4, 8): only the pair at 0 and 16 deg, neither adjacent in the list nor
+		// in the sorted order, is over the 15 deg limit.
+		[TestCase(0.0, 8.0, 4.0, 16.0, "A", "D", TestName = "the widest pair is the first and the last")]
+		[TestCase(16.0, 4.0, 8.0, 0.0, "A", "D", TestName = "the same planes in the reverse order")]
+		public void ThePlaneAngleIsCheckedOverAllPairsNotOnlyNeighbours(
+			double psiA, double psiB, double psiC, double psiD, string widestA, string widestB)
+		{
+			var topo = SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 10),
+				SyntheticJoint.Brace(2, "A", 45.0, psiA, 100, originX: -1.5),
+				SyntheticJoint.Brace(3, "B", 45.0, psiB, 100, originX: -0.5),
+				SyntheticJoint.Brace(4, "C", 45.0, psiC, 100, originX: 0.5),
+				SyntheticJoint.Brace(5, "D", 45.0, psiD, 100, originX: 1.5),
+			});
+			var err = PlaneMessage(topo.Verdict, GateKind.OffPlaneError);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Verdict.Errors.Select(e => e.Kind), Is.EqualTo(new[] { GateKind.OffPlaneError }),
+					"nothing else is wrong with this joint");
+				Assert.That(topo.Verdict.Status, Is.EqualTo("ERROR"));
+				Assert.That(err!.Value, Is.EqualTo(16.0).Within(1e-9));
+				Assert.That(new[] { err.Member, err.Partner }, Is.EquivalentTo(new[] { widestA, widestB }));
+			});
+		}
+
 		[Test]
 		public void BracePlanesTenDegreesApartAreAssessedWithAWarning()
 		{
