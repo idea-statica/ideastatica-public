@@ -720,5 +720,96 @@ namespace UT_NorsokChecker
 					"utilisation, eq (6.57)");
 			});
 		}
+
+		// ── Chord overstress on a term that carries no load (decision F3, "keep the app-level rule") ──
+		//
+		// K brace in tension, N = 100 kN, no bending moment, on D 508 x 16, d 300 x 12, theta 45, gap 60 mm,
+		// f_y 355 MPa, with a chord stress sigma_my = -780 MPa (sigma_a = sigma_mz = 0), beta 0.59055, gamma 15.875.
+		// Hand values (6.55, 6.54, Table 6-4):
+		//   A^2 = 780^2 / (1.62 * 355^2) = 2.98001
+		//   Q_f(moment: C1 0.2, C2 0, C3 0.4)     = 1 - 0.4 * 2.98001                          = -0.19200
+		//   Q_f(K axial: C1 0.2, C2 0.2, C3 0.3)  = 1 + 0.2 * 780 / (1.62 * 355) - 0.3 * 2.98001 = +0.37725
+		// so M_Rd,ip and M_Rd,op are negative while the K axial resistance is positive. Their moments are 0,
+		// so no active term is hit: the row is still FAIL (chord overstressed) with a finite utilisation.
+		//   Q_u,K = 35.05 * beta^1.2 * Q_g = 35.05 * 0.53151 * 1.05996 = 19.7464 (Q_g: g/D 0.1181, 0.66929^3 = 0.29981)
+		//   N_Rd,K = f_y T^2 / (gamma_M sin theta) * Q_u,K * Q_f(K) = 832.54 kN at 45 deg
+		//   at 25 deg the limiting pass takes theta = 30 deg and the lesser capacity is 832.54 * sin 45 / sin 30 = 1177.40 kN
+		[TestCase(45.0, 832.54, 0.12011, TestName = "in range")]
+		[TestCase(25.0, 1177.40, 0.08493, TestName = "limiting pass")]
+		public void ANonPositiveBendingResistance_OnAnInactiveTerm_StillMakesTheChordOverstressed(
+			double thetaDeg, double nRdKn, double util)
+		{
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: thetaDeg, g: 60,
+				frK: 1.0, frY: 0.0, frX: 0.0,
+				nSdKn: 100, mipSdKnm: 0, mopSdKnm: 0,
+				sigmaASdMpa: 0, sigmaMySdMpa: -780, sigmaMzSdMpa: 0);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.LimitingPassApplied, Is.EqualTo(thetaDeg < 30.0), "rig: the pass that was meant to run");
+				Assert.That(r.QfMoment, Is.EqualTo(-0.19200).Within(1e-4), "Q_f (moment), by hand");
+				Assert.That(r.PerClass[Joint64Class.K].QfAxial, Is.EqualTo(0.37725).Within(1e-4), "Q_f (K axial), by hand");
+				Assert.That(r.MRdIp, Is.LessThan(0.0), "rig: the bending resistances are not positive");
+				Assert.That(r.MRdOp, Is.LessThan(0.0));
+				Assert.That(Kn(r.NRdWeighted), Is.EqualTo(nRdKn).Within(0.01), "N_Rd");
+
+				Assert.That(r.ChordOverstressed, Is.True);
+				Assert.That(r.Passed, Is.False);
+				Assert.That(double.IsFinite(r.UtilWeighted), Is.True, "no active term is hit, so the utilisation is finite");
+				Assert.That(r.UtilWeighted, Is.EqualTo(util).Within(1e-5), "100 kN / N_Rd");
+				Assert.That(Norsok64Engine.ChordOverstressedReason(inp, r),
+					Is.EqualTo("chord overstressed (Q_f <= 0): Q_f = -0.19"));
+			});
+		}
+
+		// ── Decision F3 in the limiting pass, on terms other than the Y axial one ──
+		//
+		// theta 20 deg runs the limiting pass. Chord stress sigma_my = +800 MPa (others 0): A^2 = 800^2 / (1.62 * 355^2) = 3.13479,
+		//   Q_f(K axial) = 1 - 0.2 * 800 / (1.62 * 355) - 0.3 * 3.13479 = -0.21864
+		//   Q_f(moment)  = 1 - 0.4 * 3.13479                             = -0.25392
+		[Test]
+		public void ChordOverstress_LimitingPath_ActiveKAxialTermGivesInfiniteUtil()
+		{
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 20, g: 60,
+				frK: 1.0, frY: 0.0, frX: 0.0,
+				nSdKn: -200, mipSdKnm: 0, mopSdKnm: 0,
+				sigmaASdMpa: 0, sigmaMySdMpa: 800, sigmaMzSdMpa: 0);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.LimitingPassApplied, Is.True, "rig: the limiting pass ran");
+				Assert.That(r.PerClass[Joint64Class.K].QfAxial, Is.EqualTo(-0.21864).Within(1e-4), "Q_f (K axial), by hand");
+				Assert.That(r.NRdWeighted, Is.LessThan(0.0), "the active K resistance is negative");
+				Assert.That(r.ChordOverstressed, Is.True);
+				Assert.That(double.IsPositiveInfinity(r.UtilWeighted), Is.True);
+				Assert.That(r.Passed, Is.False);
+			});
+		}
+
+		// Chord stresses sigma_a -340, sigma_my 400, sigma_mz 300 MPa: A^2 = 2.14181, Q_f(moment) = 1 + 0.2 * (-0.95775) - 0.4 * 2.14181 = -0.04827.
+		[TestCase(10.0, 0.0, TestName = "in-plane moment")]
+		[TestCase(0.0, 5.0, TestName = "out-of-plane moment")]
+		public void ChordOverstress_LimitingPath_ActiveMomentTermGivesInfiniteUtil(double mipKnm, double mopKnm)
+		{
+			var inp = Joint64Input.FromKn(
+				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 20, g: 60,
+				frK: 0.0, frY: 0.0, frX: 0.0,
+				nSdKn: 0, mipSdKnm: mipKnm, mopSdKnm: mopKnm,
+				sigmaASdMpa: -340, sigmaMySdMpa: 400, sigmaMzSdMpa: 300);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.LimitingPassApplied, Is.True, "rig: the limiting pass ran");
+				Assert.That(r.QfMoment, Is.EqualTo(-0.04827).Within(1e-4), "Q_f (moment), by hand");
+				Assert.That(r.ChordOverstressed, Is.True);
+				Assert.That(double.IsPositiveInfinity(r.UtilWeighted), Is.True);
+				Assert.That(r.Passed, Is.False);
+			});
+		}
 	}
 }

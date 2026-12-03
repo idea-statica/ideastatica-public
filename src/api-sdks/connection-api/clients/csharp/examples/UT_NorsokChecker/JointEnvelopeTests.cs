@@ -50,6 +50,69 @@ namespace UT_NorsokChecker
 			});
 		}
 
+		/// <summary>
+		/// The same rule on other shapes: the failed state first, last, among several, with two failed ones
+		/// (the higher of those governs) and passing rows all around with higher utilisations. "0.9P" is a
+		/// pass at 0.9, "0.1F" a fail at 0.1; the load effects are numbered from 1 in the order given.
+		/// </summary>
+		[TestCase("0.1F,0.9P,0.95P", 1, TestName = "the failed state first")]
+		[TestCase("0.9P,0.95P,0.1F", 3, TestName = "the failed state last")]
+		[TestCase("0.99P,0.2F,0.7P,0.3F,0.98P", 4, TestName = "two failed states: the higher of them")]
+		[TestCase("0.99P,0.3F,0.7P,0.2F,0.98P", 2, TestName = "two failed states, the higher one earlier")]
+		public void Pick_FailedRowGoverns_WhereverItSitsAmongPassingRowsOfHigherUtil(string spec, int expectedLe)
+		{
+			var les = spec.Split(',').Select((s, i) => Le(i + 1, $"LE{i + 1}", Row("B1",
+				double.Parse(s[..^1], System.Globalization.CultureInfo.InvariantCulture), passed: s[^1] == 'P'))).ToArray();
+
+			var gov = JointEnvelope.Pick(les, "B1")!;
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(gov.LeId, Is.EqualTo(expectedLe));
+				Assert.That(gov.Row.Passed, Is.False);
+				Assert.That(JointEnvelope.Pick(les.Reverse().ToArray(), "B1")!.LeId, Is.EqualTo(expectedLe), "and in the reverse order");
+			});
+		}
+
+		/// <summary>
+		/// A row that fails with a FINITE utilisation, from the engine: a K brace in tension on a chord with
+		/// sigma_my = -780 MPa. Q_f(moment) = -0.192 makes M_Rd negative although no moment acts, so the row
+		/// is FAIL at N / N_Rd = 100 / 832.54 = 0.120. A passing state of the same brace at 600 / 2206.85 = 0.272
+		/// (no chord stress, Q_f = 1) has the higher utilisation and must not govern.
+		/// </summary>
+		[Test]
+		public void Pick_ARowThatFailsAtAFiniteUtil_GovernsOverAPassingRowWithAHigherOne()
+		{
+			JointCheckRow FromEngine(double nKn, double smy)
+			{
+				var r = Norsok64Engine.CheckJoint(Joint64Input.FromKn(
+					D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
+					frK: 1.0, frY: 0.0, frX: 0.0, nSdKn: nKn, sigmaMySdMpa: smy));
+				return new JointCheckRow
+				{
+					Name = "B1", Util = r.UtilWeighted, Passed = r.Passed,
+					ChordOverstressed = r.ChordOverstressed, Engine = r,
+				};
+			}
+
+			var failing = FromEngine(100, -780);
+			var passing = FromEngine(600, 0);
+			var les = new[] { Le(1, "LE1", passing), Le(2, "LE2", failing) };
+
+			var gov = JointEnvelope.Pick(les, "B1")!;
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(failing.Util, Is.EqualTo(0.12011).Within(1e-5), "rig: a finite utilisation, by hand");
+				Assert.That(passing.Util, Is.EqualTo(0.27189).Within(1e-5), "rig: the passing state is the higher one, by hand");
+				Assert.That(passing.Passed, Is.True);
+				Assert.That(failing.Passed, Is.False);
+				Assert.That(gov.LeId, Is.EqualTo(2));
+				Assert.That(gov.Row.ChordOverstressed, Is.True);
+				Assert.That(JointEnvelope.Pick(les.Reverse().ToArray(), "B1")!.LeId, Is.EqualTo(2), "in the reverse order too");
+			});
+		}
+
 		/// <summary>Among passing rows the highest utilisation still governs.</summary>
 		[Test]
 		public void Pick_AmongPassingRows_HighestUtilGoverns()
