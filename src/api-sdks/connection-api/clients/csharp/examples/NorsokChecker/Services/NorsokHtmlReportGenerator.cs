@@ -434,7 +434,10 @@ namespace NorsokChecker.Services
 						// measured numbers. So the block stays and drops the forces instead.
 						if (key == "6.4"
 							&& topologies != null && topologies.TryGetValue(connectionName, out var topo))
+						{
 							RenderJointPlane(cb, topo, groupFormulas, disp);
+							RenderTopologyNotes(cb, topo, disp);
+						}
 
 						if (rejections.Count > 1)
 							RenderRejectionCard(cb, rejections, key, expandAll, disp);
@@ -1079,6 +1082,27 @@ namespace NorsokChecker.Services
 		/// missing entirely: each of the old cards opened onto "no §6.4 check was performed for this
 		/// joint", while the reason it was not performed sat unread on the row.
 		/// </summary>
+		/// <summary>
+		/// The topology's informational notes, under their own heading. Not the assumption cards: a
+		/// note assumes and clamps nothing, changes no verdict and is counted nowhere, so it gets a
+		/// quieter block of its own rather than a card that reads as a caveat on the result.
+		/// </summary>
+		private static void RenderTopologyNotes(StringBuilder sb, Norsok64.JointTopology topo,
+			Models.DisplaySettings disp)
+		{
+			if (topo.Verdict.Notes.Count == 0) return;
+
+			sb.AppendLine("<div class='topo-notes'>");
+			sb.AppendLine("  <p class='deriv-h'>Notes <span class='deriv-hint'>(informational &mdash; "
+				+ "no assumption is made and no verdict changes)</span></p>");
+			sb.AppendLine("  <ul class='topo-notes-list'>");
+			foreach (var note in topo.Verdict.Notes)
+				sb.AppendLine($"    <li><span class='note-ref'>&sect;{Esc(note.Clause)}</span> "
+					+ $"{Esc(note.Render(disp))}</li>");
+			sb.AppendLine("  </ul>");
+			sb.AppendLine("</div>");
+		}
+
 		private static void RenderRejectionCard(StringBuilder sb,
 			IReadOnlyList<NorsokFormulaResult> rejections, string chapterKey, bool expandAll,
 			Models.DisplaySettings disp)
@@ -3121,6 +3145,10 @@ body {
   font-size: 12px; font-weight: 600; color: #c62828;
   background: #ffebee; border-radius: 4px; padding: 6px 10px; margin: 6px 0;
 }
+.topo-notes { margin: 8px 0 10px 0; padding: 2px 12px 4px 12px; border-left: 3px solid #B0BEC5; }
+.topo-notes-list { margin: 2px 0 2px 0; padding-left: 18px; font-size: 12px; color: #607D8B; }
+.topo-notes-list li { margin: 2px 0; }
+.note-ref { font-weight: 600; color: #78909C; }
 .deriv-table {
   border-collapse: collapse;
   font-size: 12px;

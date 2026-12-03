@@ -691,6 +691,16 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <!-- Notes: informational, quieter than the conditions above - no weight,
+                                 smaller, the NA grey - and never counted in the title. -->
+                            <ItemsControl x:Name="Lst64Notes" Margin="0,6,0,0" Visibility="Collapsed">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1"
+                                                   FontSize="11.5" Foreground="{StaticResource VerdictNaFg}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
 

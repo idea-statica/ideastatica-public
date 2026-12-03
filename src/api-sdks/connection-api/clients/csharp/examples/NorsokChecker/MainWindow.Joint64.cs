@@ -504,9 +504,22 @@ namespace NorsokChecker
 				Pnl64Verdict.Background = (System.Windows.Media.Brush)FindResource("VerdictPartialBg");
 				Lbl64VerdictTitle.Foreground = (System.Windows.Media.Brush)FindResource("VerdictPartialFg");
 			}
+			else if (v.Notes.Count > 0)
+			{
+				Lbl64VerdictTitle.Text = $"ⓘ Checked, with {v.Notes.Count} note(s)";
+				Lbl64VerdictBody.Text = "";
+				Pnl64Verdict.Background = (System.Windows.Media.Brush)FindResource("VerdictNaBg");
+				Lbl64VerdictTitle.Foreground = (System.Windows.Media.Brush)FindResource("VerdictNaFg");
+			}
 
+			// A note is not a warning: it stays out of both titles and gets its own quieter list.
+			var notes = v.Notes.Texts(_display).Select(x => "ⓘ  " + x).ToList();
+			Lbl64VerdictBody.Visibility = string.IsNullOrEmpty(Lbl64VerdictBody.Text)
+				? Visibility.Collapsed : Visibility.Visible;
 			Lst64Conditions.ItemsSource = lines;
-			Pnl64Verdict.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+			Lst64Notes.ItemsSource = notes;
+			Lst64Notes.Visibility = notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+			Pnl64Verdict.Visibility = lines.Count + notes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 		}
 
 		private void ShowJoint64Table(JointTopology topo, bool envelope)
