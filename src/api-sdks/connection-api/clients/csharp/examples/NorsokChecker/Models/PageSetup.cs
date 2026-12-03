@@ -50,7 +50,7 @@ namespace NorsokChecker.Models
 		// No footer settings. Three of them were here — mode, start-at and label — and they are gone
 		// because the feature could not keep its promise: an OFFSET page number cannot be rendered
 		// in a page margin box on this engine, so "start at 77" printed 77 on every page. Measured
-		// six ways in PrintedPageProbe.WhatCounterResetDoesToPageNumbering; the reader numbers the
+		// six ways (the probe has since been removed; the results are in BRIEF_REPORT.md); the reader numbers the
 		// document this report is bound into.
 
 		internal static double MmToIn(double mm) => mm / MmPerInch;

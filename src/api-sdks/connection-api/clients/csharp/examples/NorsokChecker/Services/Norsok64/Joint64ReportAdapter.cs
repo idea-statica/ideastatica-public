@@ -6,10 +6,9 @@ namespace NorsokChecker.Services.Norsok64
 	/// NORSOK N-004 §6.4 — Tubular Joint Checks (report adapter).
 	///
 	/// The actual code-check math lives in <see cref="Norsok64Engine"/> (derived from the python
-	/// prototype <c>n64.py</c>, with the differences listed there). This adapter converts the app's mm/MPa/kN
-	/// <see cref="TubularJointGeometry"/> + brace forces + chord stresses into a pure-SI
-	/// <see cref="Joint64Input"/>, runs the check, and packs the result into a
-	/// <see cref="NorsokFormulaResult"/> for the report.
+	/// prototype <c>n64.py</c>, with the differences listed there). This adapter packs a check row
+	/// (<see cref="JointCheckRow"/>: the pure-SI <see cref="Joint64Input"/> and the engine's result)
+	/// into a <see cref="NorsokFormulaResult"/> for the report.
 	///
 	/// §6.4.3.2  Basic resistance:  N_Rd = fy·T²/(γM·sinθ)·Qu·Qf     (Eq. 6.52)
 	///                              M_Rd = fy·T²·d/(γM·sinθ)·Qu·Qf   (Eq. 6.53)

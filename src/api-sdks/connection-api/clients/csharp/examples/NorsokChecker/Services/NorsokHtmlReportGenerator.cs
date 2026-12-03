@@ -756,7 +756,7 @@ namespace NorsokChecker.Services
 		/// Numbering was built, shipped, and taken out again, and the reason is worth keeping:
 		/// **an offset page number cannot be produced in a page margin box on this engine.** Measured
 		/// on WebView2 1.0.2903.40 by printing three pages under six candidate rules
-		/// (PrintedPageProbe.WhatCounterResetDoesToPageNumbering):
+		/// (a probe that has since been removed; its results are listed here):
 		///
 		///   plain, no reset                   1,  2,  3    the only thing that advances
 		///   @page { counter-reset: page 76 }  76, 76, 76   sets the exact value, on EVERY page
@@ -2340,7 +2340,7 @@ namespace NorsokChecker.Services
 			// The step's label says what the three terms ARE, not the heading again. Both used to read
 			// "Utilisation — eq (6.57)", printing it twice in immediate succession — 60 times in a
 			// 30-check report. The HEADING is the half that stays: it anchors the four-phase order the
-			// sheet is built on (DerivationContentTests asserts the sequence by position).
+			// sheet is built on.
 			Step(sb, "Sum of the three interaction terms &mdash; axial, in-plane, out-of-plane",
 				@"u = \dfrac{N_{Sd}}{N_{Rd}} + \left(\dfrac{M_{y,Sd}}{M_{y,Rd}}\right)^2 + \left|\dfrac{M_{z,Sd}}{M_{z,Rd}}\right|",
 				dom == null ? null
@@ -3498,8 +3498,9 @@ body {
   /* No footer, and no page numbers. They were built here and removed, because an OFFSET page number
      cannot be produced in a margin box on this engine: the reset re-applies on every page, and no
      counter other than the two page ones is visible from page context at all. So a report inserted
-     into a larger document could not be numbered to match it — measured six ways in
-     PrintedPageProbe, and reported from the running app as start-at-77 printing 77 on every page.
+     into a larger document could not be numbered to match it — measured six ways (the probe
+     has since been removed; see FooterCss), and reported from the running app as start-at-77
+     printing 77 on every page.
      The reader numbers whatever document this is bound into. FooterCss holds the measurements, and
      stays as the seam if a PDF post-processing pass is ever added.
 

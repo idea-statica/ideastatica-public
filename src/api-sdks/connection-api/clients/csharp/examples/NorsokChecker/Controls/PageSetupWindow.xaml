@@ -57,7 +57,7 @@
 
         <!-- No page-footer settings. Three of them were here and are gone: an OFFSET page number
              cannot be rendered in a page margin box on this engine, so "start at 77" printed 77 on
-             every page. Measured six ways in PrintedPageProbe. The report no longer numbers its own
+             every page. Measured six ways (results in BRIEF_REPORT.md). The report no longer numbers its own
              pages; the document it is bound into does. -->
 
         <TextBlock x:Name="LblError" Visibility="Collapsed" Foreground="#B71C1C"
