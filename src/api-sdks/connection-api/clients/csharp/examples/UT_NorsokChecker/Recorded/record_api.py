@@ -4,6 +4,11 @@ Not run by the test suite. Re-run it against a Connection REST API service to re
 
     python -I record_api.py http://localhost:54791 2026-12-03
 
+Names after the date restrict the run to those models. A NAME=ABSOLUTE_PATH argument records one more
+model from an .ideaCon file outside the repository (the file is not copied), e.g.
+
+    python -I record_api.py http://localhost:54791 2026-12-03 QUICK_TEST=C:/work/quick_test.ideaCon
+
 stdlib only. The bodies are stored byte for byte as the service sent them, so the replay
 (RecordedApiServer) makes the real 26.1 client deserialize exactly what the service answered.
 It opens and closes its own projects only, never starts or stops a service.
@@ -53,14 +58,20 @@ def open_project(base, client_id, file_path):
 def main():
 	base = sys.argv[1].rstrip("/")
 	date = sys.argv[2]
-	only = set(sys.argv[3:])
+	models = dict(MODELS)
+	only = set()
+	for arg in sys.argv[3:]:
+		name, sep, path = arg.partition("=")
+		if sep:
+			models[name] = pathlib.Path(path)
+		only.add(name)
 	version = get(base, "/api/5/clients/idea-service-version").decode().strip().strip('"')
 	client_id = get(base, "/api/5/clients/connect-client").decode().strip().strip('"')
 
-	for model, rel in MODELS.items():
+	for model, rel in models.items():
 		if only and model not in only:
 			continue
-		src = SCRIPTS / rel
+		src = rel if isinstance(rel, pathlib.Path) else SCRIPTS / rel
 		project = open_project(base, client_id, src)
 		pid = project["projectId"]
 		pfx = f"/api/5/projects/{pid}"
@@ -93,7 +104,8 @@ def main():
 
 		(OUT / model / "manifest.json").write_text(json.dumps({
 			"model": model,
-			"source": "NorsokChecker/reference/verification_scripts/" + rel,
+			"source": rel.name + " (not in the repository)" if isinstance(rel, pathlib.Path)
+				else "NorsokChecker/reference/verification_scripts/" + rel,
 			"serviceVersion": version,
 			"recorded": date,
 			"entries": entries,

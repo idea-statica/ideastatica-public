@@ -20,6 +20,12 @@ namespace UT_NorsokChecker.Recorded
 		public const string TYUnitTest = "TY_CONNECTION_UNIT_TEST";
 		public static readonly string[] All = { K, X, TY, TYUnitTest };
 
+		/// <summary>quick_test.ideaCon: one chord and one brace at 45 deg on top, chord loaded with a bending moment (load effect 2).</summary>
+		public const string QuickTest = "QUICK_TEST";
+
+		/// <summary>The same model twice, the loads stored as percentages (loadsInPercentage = true) and as absolute values.</summary>
+		public const string PctLoads = "PCT_LOADS", AbsLoads = "ABS_LOADS";
+
 		private readonly RecordedApiServer _server;
 		private readonly IConnectionApiClient _client;
 
