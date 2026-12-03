@@ -118,6 +118,11 @@ namespace NorsokChecker.Services.Norsok64
 		public JointSectionInfo Section { get; set; } = new();
 		public double ThetaDeg { get; set; }
 		public double? Beta { get; set; }
+
+		/// <summary>
+		/// The largest angle, in degrees, between this brace's plane (chord axis + brace axis) and the
+		/// plane of any other brace; 0 for a single brace. §6.4.2's ±15° is judged on this angle.
+		/// </summary>
 		public double CoplanarDevDeg { get; set; }
 
 		/// <summary>
@@ -140,6 +145,9 @@ namespace NorsokChecker.Services.Norsok64
 		/// <summary>+1 = +ey chord face, -1 = -ey face</summary>
 		public int Side { get; set; } = 1;
 	}
+
+	/// <summary>The angle in degrees between the planes (about the chord axis) of braces A and B.</summary>
+	public sealed record BracePlaneAngle(string A, string B, double Deg);
 
 	/// <summary>Toe-to-toe gap between two same-face braces (port of compute_gaps rows).</summary>
 	public sealed class BraceGap
@@ -349,6 +357,9 @@ namespace NorsokChecker.Services.Norsok64
 		public List<BraceGap> Gaps { get; set; } = new();
 		public TopologyVerdict Verdict { get; set; } = new();
 		public bool Coplanar { get; set; } = true;
+
+		/// <summary>The pair of braces whose planes are furthest apart, with that angle; null with fewer than two braces.</summary>
+		public BracePlaneAngle? WidestPlanePair { get; set; }
 		public List<string> PlaneOutliers { get; set; } = new();
 		public List<string> EvalOutliers { get; set; } = new();
 		public string? PlaneFitBasis { get; set; }

@@ -16,9 +16,9 @@ namespace NorsokChecker.Services.Norsok64
 		EccAlongChord,
 		/// <summary>Member's θ = Value degrees is below the parallel floor.</summary>
 		ThetaParallel,
-		/// <summary>Member is Value degrees off the plane, past Limit degrees — a hard error.</summary>
+		/// <summary>The planes of Member and Partner are Value degrees apart, past Limit degrees — a hard error.</summary>
 		OffPlaneError,
-		/// <summary>Member is Value degrees off the plane — above the tool's warning tolerance Limit, inside §6.4.2's ±15°.</summary>
+		/// <summary>The planes of Member and Partner are Value degrees apart — above the tool's warning tolerance Limit, inside §6.4.2's ±15°.</summary>
 		OffPlaneWarn,
 		/// <summary>Member's β = Value is outside 0.2–1.0.</summary>
 		BetaOutside,
@@ -112,11 +112,11 @@ namespace NorsokChecker.Services.Norsok64
 				// as one plane. The 5° below it is ours — a warning that the plane fit is getting
 				// loose, nothing the norm asks for. Saying which is which is the point of both lines.
 				GateKind.OffPlaneError =>
-					$"{Member}: {Ang(Value)}° off plane (>{Limit.ToString("F0", c)}°, the ±15° of §6.4.2) "
-					+ "— different plane / multiplanar.",
+					$"{Member}-{Partner}: angle between brace planes {Ang(Value)}° (>{Limit.ToString("F0", c)}°, "
+					+ "the ±15° of §6.4.2) — different planes / multiplanar.",
 				GateKind.OffPlaneWarn =>
-					$"{Member}: {Ang(Value)}° off plane — above this tool's internal warning tolerance "
-					+ $"({Limit.ToString("F0", c)}°), inside the ±15° of §6.4.2; treated as in-plane.",
+					$"{Member}-{Partner}: angle between brace planes {Ang(Value)}° — above this tool's internal "
+					+ $"warning tolerance ({Limit.ToString("F0", c)}°), inside the ±15° of §6.4.2; treated as in-plane.",
 				GateKind.BetaOutside => $"{Member}: β={Rat(Value)} outside 0.2–1.0.",
 				GateKind.ThetaOutside => $"{Member}: θ={Ang(Value)}° outside 30–90°.",
 				GateKind.GammaOutside => $"γ={Rat(Value)} outside 10–50.",

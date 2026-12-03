@@ -215,11 +215,6 @@ namespace NorsokChecker.Services.Norsok64
 				double ang = Math.Acos(Math.Clamp(Vec3.Dot(ex, bd), -1.0, 1.0)) * 180.0 / Math.PI;
 				return ang <= 90 ? ang : 180 - ang;
 			}
-			double CoplanarDev(JointMemberData m)
-			{
-				Vec3 bd = JointForceResolver.EffDir(m).Unit();
-				return Math.Asin(Math.Clamp(Math.Abs(Vec3.Dot(bd, nPlane)), 0.0, 1.0)) * 180.0 / Math.PI;
-			}
 			int BraceSide(JointMemberData m)
 			{
 				Vec3 d3 = JointForceResolver.EffDir(m).Unit();
@@ -274,6 +269,27 @@ namespace NorsokChecker.Services.Norsok64
 			double chordOffN = Vec3.Dot(JointForceResolver.EccVec(chord), nPlane);
 			topo.PlaneOffsetM = chordOffN;
 
+			// §6.4.2: brace planes within ±15° of each other count as one plane. The angle is taken between
+			// the PLANES of two braces about the chord axis, pairwise over every pair (opposite chord
+			// sides included — a plane has no sense, so 180° apart reads 0°). It is not the angle of a
+			// brace axis to the fitted plane, which is smaller than the plane angle by sin θ.
+			var planeNormals = topo.Braces
+				.Select(b => (Brace: b, N: Vec3.Cross(ex, JointForceResolver.EffDir(b).Unit())))
+				.Where(t => t.N.Norm > 1e-9)
+				.Select(t => (t.Brace, N: t.N.Unit()))
+				.ToList();
+			var planeDevById = topo.Braces.ToDictionary(b => b.Id, _ => 0.0);
+			for (int i = 0; i < planeNormals.Count; i++)
+				for (int j = i + 1; j < planeNormals.Count; j++)
+				{
+					double ang = PlaneAngleDeg(planeNormals[i].N, planeNormals[j].N);
+					var (bi, bj) = (planeNormals[i].Brace, planeNormals[j].Brace);
+					planeDevById[bi.Id] = Math.Max(planeDevById[bi.Id], ang);
+					planeDevById[bj.Id] = Math.Max(planeDevById[bj.Id], ang);
+					if (topo.WidestPlanePair == null || ang > topo.WidestPlanePair.Deg)
+						topo.WidestPlanePair = new BracePlaneAngle(bi.Name, bj.Name, ang);
+				}
+
 			// braces meta (β from chord D; ecc decomposed against the joint frame)
 			foreach (var b in topo.Braces)
 			{
@@ -283,7 +299,7 @@ namespace NorsokChecker.Services.Norsok64
 					Name = b.Name, Section = sb,
 					ThetaDeg = Theta(b),
 					Beta = (sb.D is > 0 && secC.D is > 0) ? sb.D / secC.D : null,
-					CoplanarDevDeg = CoplanarDev(b),
+					CoplanarDevDeg = planeDevById[b.Id],
 					OopOffsetM = Math.Abs(Vec3.Dot(JointForceResolver.EccVec(b), nPlane) - chordOffN),
 					EccAlongM = Vec3.Dot(JointForceResolver.EccVec(b), ex),
 					IsCHS = sb.IsCHS,
@@ -334,7 +350,8 @@ namespace NorsokChecker.Services.Norsok64
 			// null load effects mean "not supplied" and raise nothing; an EMPTY list means the
 			// connection genuinely has none, which is an error. The geometry gate tests pass null
 			// deliberately — they judge the member arrangement and have no load data to give.
-			topo.Verdict = ClassifyAssumptions(chord, secC, topo.Braces, topo.BracesMeta, rChord * 2.0, warns);
+			topo.Verdict = ClassifyAssumptions(chord, secC, topo.Braces, topo.BracesMeta, rChord * 2.0, warns,
+				topo.WidestPlanePair);
 			FinalizeVerdict(topo, loadEffects == null ? -1 : les.Count);
 
 			// coplanarity evaluation against the finished plane (decoupled 15° NORSOK tolerance)
@@ -404,6 +421,10 @@ namespace NorsokChecker.Services.Norsok64
 			return topo;
 		}
 
+		/// <summary>The angle between two planes given by their unit normals, in degrees, 0-90.</summary>
+		internal static double PlaneAngleDeg(Vec3 n1, Vec3 n2)
+			=> Math.Atan2(Vec3.Cross(n1, n2).Norm, Math.Abs(Vec3.Dot(n1, n2))) * 180.0 / Math.PI;
+
 		/// <summary>
 		/// Dominant direction of a set of (sign-aligned) unit vectors + the out-of-plane scatter —
 		/// equivalent of extract.py's SVD Vt[0] / S[1] over the inlier perp matrix. Computed as the
@@ -453,7 +474,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// <summary>Hard-ERROR vs soft-WARNING assumption gate. Port of classify_assumptions.</summary>
 		private TopologyVerdict ClassifyAssumptions(JointMemberData chord, JointSectionInfo secC,
 			IReadOnlyList<JointMemberData> braces, IReadOnlyList<BraceMeta> bracesMeta,
-			double dChordM, IReadOnlyList<string> chordWarns)
+			double dChordM, IReadOnlyList<string> chordWarns, BracePlaneAngle? widestPlanePair)
 		{
 			var errors = new List<GateMessage>();
 			var warnings = new List<GateMessage>();
@@ -515,11 +536,6 @@ namespace NorsokChecker.Services.Norsok64
 			{
 				if (bm.ThetaDeg < ParallelMinThetaDeg)
 					errors.Add(new GateMessage(GateKind.ThetaParallel, bm.Name, Value: bm.ThetaDeg));
-				double dev = bm.CoplanarDevDeg;
-				if (dev > CoplanarMaxDeg)
-					errors.Add(new GateMessage(GateKind.OffPlaneError, bm.Name, Value: dev, Limit: CoplanarMaxDeg));
-				else if (dev > CoplanarWarnDeg)
-					warnings.Add(new GateMessage(GateKind.OffPlaneWarn, bm.Name, Value: dev, Limit: CoplanarWarnDeg));
 				// Measured from the plane through the CHORD AXIS — the message (GateMessage.Render)
 				// says so. THE COMPARISON IS IN MILLIMETRES; the record carries metres and whoever
 				// shows it picks the unit.
@@ -540,6 +556,14 @@ namespace NorsokChecker.Services.Norsok64
 				double th = bm.ThetaDeg;
 				if (!RangeLimits.ThetaInRange(th) && th >= ParallelMinThetaDeg)
 					warnings.Add(new GateMessage(GateKind.ThetaOutside, bm.Name, Value: th));
+			}
+
+			if (widestPlanePair is { } wp)
+			{
+				if (wp.Deg > CoplanarMaxDeg)
+					errors.Add(new GateMessage(GateKind.OffPlaneError, wp.A, wp.B, Value: wp.Deg, Limit: CoplanarMaxDeg));
+				else if (wp.Deg > CoplanarWarnDeg)
+					warnings.Add(new GateMessage(GateKind.OffPlaneWarn, wp.A, wp.B, Value: wp.Deg, Limit: CoplanarWarnDeg));
 			}
 
 			if (secC.D is > 0 && secC.T is > 0)

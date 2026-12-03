@@ -107,5 +107,104 @@ namespace UT_NorsokChecker
 
 			Assert.That(RangeWarnings(topo), Is.EquivalentTo(RangeKinds));
 		}
+
+		// F4: the 15 deg rule of 6.4.2 is the angle between brace PLANES about the chord axis. For braces
+		// leaving along (lean cos t, sin t cos psi, sin t sin psi) the plane normal is (0, -sin psi, cos psi),
+		// so two braces' planes are |psi_i - psi_j| apart (folded to 0-90 deg, a plane has no sense).
+		private static JointTopology TwoBraces(double psiA, double psiB, double thetaDeg = 45.0)
+			=> SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 10),
+				SyntheticJoint.Brace(2, "A", thetaDeg, psiA, 100, lean: 1),
+				SyntheticJoint.Brace(3, "B", thetaDeg, psiB, 100, lean: -1),
+			});
+
+		private static GateMessage? PlaneMessage(TopologyVerdict v, GateKind kind)
+			=> v.Errors.Concat(v.Warnings).FirstOrDefault(m => m.Kind == kind);
+
+		[Test]
+		public void BracePlanesTenDegreesApartAreAssessedWithAWarning()
+		{
+			var topo = TwoBraces(-5.0, 5.0);
+			var warn = PlaneMessage(topo.Verdict, GateKind.OffPlaneWarn);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Verdict.Errors, Is.Empty, "assessed");
+				Assert.That(topo.Verdict.Status, Is.EqualTo("WARNING"));
+				Assert.That(warn, Is.Not.Null, "the 5 deg warning");
+				Assert.That(warn!.Value, Is.EqualTo(10.0).Within(1e-9));
+				Assert.That(new[] { warn.Member, warn.Partner }, Is.EquivalentTo(new[] { "A", "B" }));
+				Assert.That(warn.Render(), Does.Contain("angle between brace planes"));
+			});
+		}
+
+		[Test]
+		public void BracePlanesThirtyDegreesApartAreNotAssessed()
+		{
+			var topo = TwoBraces(-15.0, 15.0);
+			var err = PlaneMessage(topo.Verdict, GateKind.OffPlaneError);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Verdict.Status, Is.EqualTo("ERROR"));
+				Assert.That(err, Is.Not.Null, "the 15 deg gate");
+				Assert.That(err!.Value, Is.EqualTo(30.0).Within(1e-9));
+				Assert.That(new[] { err.Member, err.Partner }, Is.EquivalentTo(new[] { "A", "B" }));
+				Assert.That(err.Render(), Does.Contain("angle between brace planes").And.Contain("30.0"));
+			});
+		}
+
+		[Test]
+		public void BracesOnOppositeSidesInOnePlaneAreZeroApart()
+		{
+			// psi 0 and 180: opposite chord faces, the same plane
+			var topo = TwoBraces(0.0, 180.0);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.WidestPlanePair!.Deg, Is.EqualTo(0.0).Within(1e-6));
+				Assert.That(topo.BracesMeta.Select(b => b.CoplanarDevDeg), Has.All.EqualTo(0.0).Within(1e-6));
+				Assert.That(topo.Verdict.Status, Is.EqualTo("OK"));
+			});
+		}
+
+		[Test]
+		public void BracesOnOppositeSidesWithPlanesTenDegreesApartAreCounted()
+		{
+			// psi 0 and 170: the second brace points to the other chord face and its plane is 10 deg off
+			var topo = TwoBraces(0.0, 170.0);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.WidestPlanePair!.Deg, Is.EqualTo(10.0).Within(1e-9));
+				Assert.That(PlaneMessage(topo.Verdict, GateKind.OffPlaneWarn), Is.Not.Null);
+				Assert.That(topo.Verdict.Errors, Is.Empty);
+			});
+		}
+
+		[Test]
+		public void OnePairOverFifteenDegreesAmongThreeBracesIsNotAssessed()
+		{
+			// psi 0, 10, 20: A-B and B-C are 10 apart, only A-C (20) is over the limit
+			var topo = SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 10),
+				SyntheticJoint.Brace(2, "A", 45.0, 0.0, 100, originX: -1.0),
+				SyntheticJoint.Brace(3, "B", 45.0, 10.0, 100, originX: 0.0),
+				SyntheticJoint.Brace(4, "C", 45.0, 20.0, 100, originX: 1.0),
+			});
+			var err = PlaneMessage(topo.Verdict, GateKind.OffPlaneError);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Verdict.Errors.Select(e => e.Kind), Is.EqualTo(new[] { GateKind.OffPlaneError }),
+					"nothing else is wrong with this joint");
+				Assert.That(err!.Value, Is.EqualTo(20.0).Within(1e-9));
+				Assert.That(new[] { err.Member, err.Partner }, Is.EquivalentTo(new[] { "A", "C" }));
+				Assert.That(topo.BracesMeta.Select(b => b.CoplanarDevDeg),
+					Is.EqualTo(new[] { 20.0, 10.0, 20.0 }).Within(1e-9));
+			});
+		}
 	}
 }
