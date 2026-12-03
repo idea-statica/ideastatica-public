@@ -229,7 +229,7 @@
                     <TextBlock Grid.Row="1" Grid.Column="0" x:Name="LblApiPath" Text="IDEA StatiCa folder:"
                                VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtApiPath"
-                             Text="C:\Program Files\IDEA StatiCa\StatiCa 26.0"
+                             Text="C:\Program Files\IDEA StatiCa\StatiCa 26.1"
                              md:HintAssist.Hint="Path to installation or service URL"
                              Margin="0,0,8,0"/>
                     <Button Grid.Row="1" Grid.Column="2" x:Name="BtnBrowseApiPath" Content="Browse..."

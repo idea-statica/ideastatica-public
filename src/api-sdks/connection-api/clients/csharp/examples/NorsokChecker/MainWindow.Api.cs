@@ -22,7 +22,7 @@ namespace NorsokChecker
 			// A URL in the box means we are coming back from attach mode, and it must not stay in a
 			// box that now means a folder. Falls back to the conventional root, which ResolveSetupDir
 			// then reports properly if it holds no exe.
-			const string fallback = ServiceLocator.DefaultRoot + @"\StatiCa 26.0";
+			const string fallback = ServiceLocator.DefaultInstallDir;
 			bool boxHoldsUrl = TxtApiPath.Text.TrimStart()
 				.StartsWith("http", StringComparison.OrdinalIgnoreCase);
 
@@ -63,24 +63,14 @@ namespace NorsokChecker
 						+ "Either start one there, or switch to \"Spawn local API\" to have this app "
 						+ "start its own.");
 
-				// A hard stop, not a warning. A service outside the supported range answers every
-				// call, so the only symptom is that the IOM export comes back empty — and §6.4 then
-				// reports "feet overlap" for a joint whose feet are clear, which is a false
-				// statement about the user's model rather than a visible failure. Refusing to
-				// connect is the only way the user finds out at all. See ServiceLocator.MaxVersion.
+				// A hard stop, not a warning: a service outside the supported range answers the
+				// calls it has and 404s the rest (an earlier 26.1 build has no cross-section
+				// geometry), which the user cannot trace back to the version.
 				if (!ServiceLocator.IsSupported(version))
 					throw new InvalidOperationException(
-						$"The service at {url} reports version {version}, which this app cannot use.\n\n"
-						+ $"Supported: {ServiceLocator.MinVersion.Major}.{ServiceLocator.MinVersion.Minor}"
-						+ $" to {ServiceLocator.MaxVersion.Major}.{ServiceLocator.MaxVersion.Minor}.x.\n\n"
-						+ (ServiceLocator.VersionOf(version) is { } v && v > ServiceLocator.MaxVersion
-							? "This one is NEWER than the API client this app is built against. It "
-							+ "would answer every call, but the IOM export would come back empty, and "
-							+ "§6.4 would then reject sound joints for overlapping feet — a wrong "
-							+ "answer rather than an obvious failure, which is why this is refused "
-							+ "rather than warned about."
-							: "The /api/4 endpoints this app uses do not exist in versions before "
-							+ $"{ServiceLocator.MinVersion.Major}.{ServiceLocator.MinVersion.Minor}.")
+						$"The service at {url} reports version {version}, which this app cannot use: "
+						+ ServiceLocator.RefusalReason(ServiceLocator.VersionOf(version))
+						+ $"\n\nSupported: {ServiceLocator.SupportedText}."
 						+ "\n\nSwitch to \"Spawn local API\" to have this app start a supported one.");
 
 				Log($"Attached to the service at {url} (v{version})");
@@ -91,9 +81,7 @@ namespace NorsokChecker
 			// The two radio buttons mean two different things, and mixing them was a defect: with
 			// "Spawn local API" chosen the user asked for their own service, so probing port 5000
 			// belongs to "Attach to running service" and nowhere else. Reusing whatever happened to
-			// be listening also picked up a service NEWER than this app's API client, and the IOM
-			// export then deserialises to null — D/T unreadable, every gap negative, §6.4 rejecting
-			// a sound joint for "feet overlap". See ServiceLocator.MaxVersion.
+			// be listening could also pick up a version this app does not support.
 			var setupDir = ResolveSetupDir(TxtApiPath.Text.Trim());
 
 			// noted BEFORE the launch: the process is identified by having started after this moment,
@@ -131,30 +119,19 @@ namespace NorsokChecker
 			if (!string.IsNullOrWhiteSpace(typed)
 				&& File.Exists(Path.Combine(typed, ServiceLocator.ExeName)))
 			{
-				// A typed path outside the supported range is refused, not warned about. It used to
-				// log and start anyway ("the first call will say") — but on a NEWER service nothing
-				// fails: every call is answered and only the IOM comes back empty, so §6.4 quietly
-				// reports overlapping feet for a sound joint. And starting it takes a licence seat
-				// for a service that cannot be used.
-				var v = ServiceLocator.VersionOfFolder(typed);
-				if (v.Major > 0 && !ServiceLocator.IsUsableVersion(v))
+				// A typed path outside the supported range is refused, not warned about: starting it
+				// takes a licence seat for a service this app cannot use.
+				var v = ServiceLocator.VersionOfInstall(typed);
+				if (!ServiceLocator.IsUsableVersion(v))
 					throw new InvalidOperationException(
-						$"{typed} looks like version {v.Major}.{v.Minor}, which this app cannot use.\n\n"
-						+ $"Supported: {ServiceLocator.MinVersion.Major}.{ServiceLocator.MinVersion.Minor}"
-						+ $" to {ServiceLocator.MaxVersion.Major}.{ServiceLocator.MaxVersion.Minor}.x.\n\n"
-						+ (v > ServiceLocator.MaxVersion
-							? "A newer service answers every call, but this app's API client cannot "
-							+ "read the model from it — §6.4 would then reject sound joints for "
-							+ "overlapping feet instead of failing visibly."
-							: "The /api/4 endpoints this app uses do not exist in earlier versions.")
+						$"{typed} holds service version {(v.Major > 0 ? v.ToString() : "?")}, "
+						+ "which this app cannot use: " + ServiceLocator.RefusalReason(v)
+						+ $"\n\nSupported: {ServiceLocator.SupportedText}."
 						+ "\n\nClear the box to let the app pick an installed version itself.");
 				return typed;
 			}
 
 			var installs = ServiceLocator.FindInstalls();
-			// IsUsableVersion, not just MinVersion: a 26.1 install is present on developer
-			// machines and would otherwise be picked, and this app's API client cannot read the IOM
-			// from it (see ServiceLocator.MaxVersion).
 			var usable = installs.Where(i => ServiceLocator.IsUsableVersion(i.Version)).ToList();
 
 			if (usable.Count == 0)
@@ -163,15 +140,10 @@ namespace NorsokChecker
 					? $"No {ServiceLocator.ExeName} was found under {ServiceLocator.DefaultRoot}"
 					  + (ServiceLocator.RegistryInstallDir() is { } r ? $" or {r}" : "") + "."
 					// naming what IS installed matters: "nothing found" sends the user looking for a
-					// missing install when the real problem is the version. And the range has TWO
-					// ends — on a machine with only 26.1 the answer is "too new", and saying "too
-					// old" there would send them to install something even newer.
+					// missing install when the real problem is the version
 					: "None of the installed versions can be used by this app: "
 					  + string.Join(", ", installs.Select(i => i.Label))
-					  + $". Supported: {ServiceLocator.MinVersion.Major}.{ServiceLocator.MinVersion.Minor}"
-					  + $" to {ServiceLocator.MaxVersion.Major}.{ServiceLocator.MaxVersion.Minor}.x"
-					  + " — /api/4 does not exist before that, and this app's API client cannot read"
-					  + " the model from a newer service.";
+					  + $". Supported: {ServiceLocator.SupportedText}.";
 				throw new InvalidOperationException(
 					$"Cannot start the Connection REST API.\n\n{detail}\n\n"
 					+ $"You can also set {ServiceLocator.OverrideVariable} to the exe, or point the "

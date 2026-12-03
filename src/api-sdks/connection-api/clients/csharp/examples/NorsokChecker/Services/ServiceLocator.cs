@@ -10,8 +10,8 @@ namespace NorsokChecker.Services
 	/// </summary>
 	public sealed record ServiceInstall(Version Version, string Directory, string ExePath)
 	{
-		/// <summary>"26.0" / "26.1", or the folder name when the version could not be read.</summary>
-		public string Label => Version.Major > 0 ? $"{Version.Major}.{Version.Minor}"
+		/// <summary>The version ("26.1.2.3610"), or the folder name when it could not be read.</summary>
+		public string Label => Version.Major > 0 ? Version.ToString()
 			: Path.GetFileName(Directory);
 
 		public override string ToString() => $"{Label}  ({Directory})";
@@ -28,44 +28,54 @@ namespace NorsokChecker.Services
 	///
 	///   - Starting a second service takes a second IDEA StatiCa LICENCE SEAT. The python
 	///     reference records the same finding and reuses a running instance for exactly this reason.
-	///   - A path pointing at 25.1 launches a service with no /api/4 at all, and the failure only
-	///     surfaces on the first call, as a 404 with nothing to explain it. 26.0 is the floor.
+	///   - A path pointing at an earlier version launches a service without the endpoints this app
+	///     reads, and the failure only surfaces on the first call, as a 404 with nothing to explain it.
 	/// </summary>
 	public static class ServiceLocator
 	{
 		public const string ExeName = "IdeaStatiCa.ConnectionRestApi.exe";
 
-		/// <summary>/api/4 does not exist before 26.0 — a 25.1 service answers UnsupportedApiVersion.</summary>
-		public static readonly Version MinVersion = new(26, 0);
+		/// <summary>
+		/// The first release of 26.1. Earlier 26.1 pre-release builds lack the cross-section geometry
+		/// endpoint (materials/cross-sections/{cssId}/geometry), which is where D and T come from.
+		/// </summary>
+		public static readonly Version MinVersion = new(26, 1, 0, 5973);
 
-		/// <summary>The version this app was developed and verified against; preferred when present.</summary>
-		public static readonly Version PreferredVersion = new(26, 0);
+		/// <summary>Any later patch of 26.1 is supported; 26.2 and later are not.</summary>
+		public const int SupportedMajor = 26, SupportedMinor = 1;
+
+		/// <summary>The supported versions, worded for a message.</summary>
+		public const string SupportedText = "26.1.0.5973 and any later 26.1 patch (26.1.x)";
+
+		/// <summary>Is this version one the app supports: 26.1.0.5973 or later within 26.1?</summary>
+		public static bool IsUsableVersion(Version v) =>
+			v.Major == SupportedMajor && v.Minor == SupportedMinor && v >= MinVersion;
 
 		/// <summary>
-		/// The newest service this app may use — pinned to 26.0.x, and not for caution.
-		///
-		/// Measured 2026-08-27 against 26.1.0.2007: the IOM export works — the endpoint returns
-		/// HTTP 200 with 418 389 characters and all six beams over raw HTTP — but the
-		/// `IdeaStatiCa.ConnectionApi` 26.0.4.1707 client this app references deserialises that same
-		/// response to NULL. The payloads from 26.0 and 26.1 are structurally identical, so the
-		/// break is inside the generated client: it is older than the service.
-		///
-		/// The consequence is not a missing picture. Without the IOM, D/T cannot be read for any
-		/// tube whose section name does not spell out its dimensions, and because the gaps are
-		/// computed from the diameters, every gap goes negative and §6.4 rejects the whole joint for
-		/// "feet overlap" — a false statement about the user's model. CON1 of test_cs goes from a
-		/// clean check to four unmet conditions.
-		///
-		/// So a 26.1 service must not be used, however convenient it is that one is already running.
-		/// Lift this the day the client is upgraded, not before, and re-run IomExportVersionTests.
+		/// Why a version is refused, as a sentence for a message; null when it is supported. A version
+		/// that could not be read is refused too: nothing says it has the geometry endpoint.
 		/// </summary>
-		public static readonly Version MaxVersion = new(26, 0);
-
-		/// <summary>Is this major.minor within the range the referenced client can talk to?</summary>
-		public static bool IsUsableVersion(Version v) =>
-			v.Major == 0 || (v >= MinVersion && v.Major == MaxVersion.Major && v.Minor <= MaxVersion.Minor);
+		public static string? RefusalReason(Version? v)
+		{
+			if (v == null || v.Major == 0)
+				return "its version could not be read.";
+			if (IsUsableVersion(v))
+				return null;
+			if (v.Major == SupportedMajor && v.Minor == SupportedMinor && v.Build < 0)
+				return "its build number could not be read.";
+			if (v.Major == SupportedMajor && v.Minor == SupportedMinor)
+				return "this is an earlier 26.1 pre-release build, which lacks the cross-section "
+					+ "geometry endpoint the app reads.";
+			if (v < new Version(SupportedMajor, SupportedMinor))
+				return "this app reads API v5 (cross-section geometry, steel materials), "
+					+ "which that version does not provide.";
+			return "this app is built for the 26.1 API and has not been verified against newer versions.";
+		}
 
 		public const string DefaultRoot = @"C:\Program Files\IDEA StatiCa";
+
+		/// <summary>The conventional install folder of 26.1, shown when no supported install is found.</summary>
+		public const string DefaultInstallDir = DefaultRoot + @"\StatiCa 26.1";
 
 		/// <summary>The port a service nobody configured listens on — the one to probe for a reuse.</summary>
 		public const int DefaultPort = 5000;
@@ -161,7 +171,7 @@ namespace NorsokChecker.Services
 				string exe = Path.Combine(dir, ExeName);
 				// the registry can name an install whose files are gone, or one without the service
 				if (!File.Exists(exe) || !seen.Add(exe)) return;
-				found.Add(new ServiceInstall(ParseVersion(versionText) ?? VersionOfFolder(dir), dir, exe));
+				found.Add(new ServiceInstall(VersionOfExe(exe) ?? VersionOf(versionText) ?? VersionOfFolder(dir), dir, exe));
 			}
 
 			return found;
@@ -179,21 +189,10 @@ namespace NorsokChecker.Services
 			catch (Exception) { return null; }
 		}
 
-		/// <summary>Major.minor out of a full version string ("26.0.6.0235"), or null.</summary>
-		private static Version? ParseVersion(string? text)
-		{
-			if (string.IsNullOrWhiteSpace(text)) return null;
-			var m = Regex.Match(text, @"(\d+)\.(\d+)", RegexOptions.None, TimeSpan.FromSeconds(1));
-			return m.Success
-				? new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))
-				: null;
-		}
-
 		/// <summary>
-		/// Every installed service, best first: the preferred version, then newest to oldest.
-		/// Versions below <see cref="MinVersion"/> are listed too — the caller has to be able to say
-		/// "25.1 is installed but too old" rather than "nothing found", which sends the user looking
-		/// for a missing install.
+		/// Every installed service, newest first. Unsupported versions are listed too — the caller has
+		/// to be able to say "26.0 is installed but not supported" rather than "nothing found", which
+		/// sends the user looking for a missing install.
 		/// </summary>
 		public static List<ServiceInstall> FindInstalls(string? root = null)
 		{
@@ -223,7 +222,7 @@ namespace NorsokChecker.Services
 			{
 				string exe = Path.Combine(dir, ExeName);
 				if (!File.Exists(exe) || !seen.Add(exe)) return;
-				found.Add(new ServiceInstall(VersionOfFolder(dir), dir, exe));
+				found.Add(new ServiceInstall(VersionOfExe(exe) ?? VersionOfFolder(dir), dir, exe));
 			}
 
 			foreach (string r in roots)
@@ -239,31 +238,41 @@ namespace NorsokChecker.Services
 				}
 			}
 
-			// preferred first, then newest down. A folder whose version could not be read sorts
-			// last rather than being dropped: it has the exe, so it is a real candidate.
-			found.Sort((a, b) =>
-			{
-				bool pa = a.Version == PreferredVersion, pb = b.Version == PreferredVersion;
-				if (pa != pb) return pa ? -1 : 1;
-				return b.Version.CompareTo(a.Version);
-			});
+			// newest first. A folder whose version could not be read sorts last rather than being
+			// dropped, so the caller can still name it.
+			found.Sort((a, b) => b.Version.CompareTo(a.Version));
 			return found;
 		}
 
 		/// <summary>
-		/// The version a folder name states, or 0.0 when it states none.
-		///
-		/// Two shapes are accepted, both measured on this machine: "StatiCa 26.0" (the full install)
-		/// and "Connection API 26.1" (the service on its own). The python reference matches only the
-		/// first, so it would miss a machine that has just the API installed.
+		/// The version a folder name states, or 0.0 when it states none. Two shapes are accepted:
+		/// "StatiCa 26.1" (the full install) and "Connection API 26.1" (the service on its own),
+		/// either with a build number ("StatiCa 26.1.0.5973").
 		/// </summary>
-		public static Version VersionOfFolder(string directory)
+		public static Version VersionOfFolder(string directory) =>
+			VersionOf(Path.GetFileName(directory.TrimEnd('\\', '/'))) ?? new Version(0, 0);
+
+		/// <summary>The file version of the service exe ("26.1.0.5973"), or null when it cannot be read.</summary>
+		public static Version? VersionOfExe(string exePath)
 		{
-			var m = Regex.Match(Path.GetFileName(directory.TrimEnd('\\', '/')) ?? "",
-				@"(\d+)\.(\d+)", RegexOptions.None, TimeSpan.FromSeconds(1));
-			return m.Success ? new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))
-				: new Version(0, 0);
+			try
+			{
+				return File.Exists(exePath)
+					? VersionOf(System.Diagnostics.FileVersionInfo.GetVersionInfo(exePath).FileVersion)
+					: null;
+			}
+			catch (Exception)
+			{
+				return null;
+			}
 		}
+
+		/// <summary>
+		/// The version of an install folder: the file version of the service exe in it, which carries
+		/// the build, else the version the folder name states, else 0.0.
+		/// </summary>
+		public static Version VersionOfInstall(string directory) =>
+			VersionOfExe(Path.Combine(directory, ExeName)) ?? VersionOfFolder(directory);
 
 		/// <summary>
 		/// The version string a service at this base URL reports, or null when nothing answers.
@@ -274,10 +283,16 @@ namespace NorsokChecker.Services
 			try
 			{
 				using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(timeoutSeconds) };
-				var response = await http.GetAsync($"{baseUrl.TrimEnd('/')}/api/4/clients/idea-service-version");
-				if (!response.IsSuccessStatusCode) return null;
-				string text = (await response.Content.ReadAsStringAsync()).Trim().Trim('"');
-				return string.IsNullOrWhiteSpace(text) ? null : text;
+				// v5 first (26.1 and later), then v4, which is all a 26.0 service has: a refusal can then
+				// name the version instead of reporting that nothing answers
+				foreach (string api in new[] { "5", "4" })
+				{
+					var response = await http.GetAsync($"{baseUrl.TrimEnd('/')}/api/{api}/clients/idea-service-version");
+					if (!response.IsSuccessStatusCode) continue;
+					string text = (await response.Content.ReadAsStringAsync()).Trim().Trim('"');
+					if (!string.IsNullOrWhiteSpace(text)) return text;
+				}
+				return null;
 			}
 			catch (Exception)
 			{
@@ -295,27 +310,26 @@ namespace NorsokChecker.Services
 			=> RunningVersionAsync($"http://localhost:{DefaultPort}");
 
 		/// <summary>
-		/// Whether a reported version string ("26.0.5.1259") is one this app can use — at or above
-		/// <see cref="MinVersion"/> AND at or below <see cref="MaxVersion"/>.
-		///
-		/// Too NEW is a real failure mode here, not a theoretical one: see MaxVersion. It is also
-		/// the harder one to notice, because a too-new service answers every call and only the IOM
-		/// comes back empty.
-		///
-		/// An unparseable string is accepted: refusing to run over a version format nobody has seen
-		/// would be worse than trying and reporting whatever the service then says.
+		/// Whether a reported version string ("26.1.2.3610") is one this app supports: 26.1.0.5973 or
+		/// later within 26.1. A string that cannot be read is NOT supported.
 		/// </summary>
-		public static bool IsSupported(string? versionText) => VersionOf(versionText) is not { } v
-			|| IsUsableVersion(v);
+		public static bool IsSupported(string? versionText) => VersionOf(versionText) is { } v
+			&& IsUsableVersion(v);
 
-		/// <summary>major.minor out of a reported version string, or null when it says none.</summary>
+		/// <summary>
+		/// The version a string states: "26.1.0.5973" in full, or as many of the four parts as it has
+		/// ("26.1"); null when it says none.
+		/// </summary>
 		public static Version? VersionOf(string? versionText)
 		{
 			if (string.IsNullOrWhiteSpace(versionText)) return null;
-			var m = Regex.Match(versionText, @"(\d+)\.(\d+)", RegexOptions.None, TimeSpan.FromSeconds(1));
-			return m.Success
-				? new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))
-				: null;
+			var m = Regex.Match(versionText,
+				@"(\d{1,9})\.(\d{1,9})(?:\.(\d{1,9}))?(?:\.(\d{1,9}))?", RegexOptions.None, TimeSpan.FromSeconds(1));
+			if (!m.Success) return null;
+			int Part(int i) => int.Parse(m.Groups[i].Value);
+			return !m.Groups[3].Success ? new Version(Part(1), Part(2))
+				: !m.Groups[4].Success ? new Version(Part(1), Part(2), Part(3))
+				: new Version(Part(1), Part(2), Part(3), Part(4));
 		}
 	}
 }

@@ -150,13 +150,13 @@ namespace NorsokChecker
 		///
 		/// The box used to hold a hardcoded "…\StatiCa 26.0". That was a guess, and the app already
 		/// knows better: ServiceLocator resolves the same rule against the registry. On a machine
-		/// without 26.0 the hardcoded path pointed at a folder that does not exist, and the app only
+		/// without that version the hardcoded path pointed at a folder that does not exist, and the app only
 		/// recovered by failing the File.Exists test in ResolveSetupDir and searching then — so the
 		/// box showed a path that was never going to be used, and the user had no way to see which
 		/// version would be.
 		///
-		/// Preferred version first, otherwise newest — the same order ResolveSetupDir applies, so
-		/// what is shown is what will run. The hardcoded value in the XAML stays as the last resort
+		/// Newest supported version first — the same order ResolveSetupDir applies, so what is shown
+		/// is what will run. The hardcoded value in the XAML stays as the last resort
 		/// for a machine where nothing is found: an empty box would say less than a wrong path does.
 		///
 		/// <param name="rootOverride">
