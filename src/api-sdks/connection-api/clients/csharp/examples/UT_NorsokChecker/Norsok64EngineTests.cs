@@ -811,5 +811,82 @@ namespace UT_NorsokChecker
 				Assert.That(r.Passed, Is.False);
 			});
 		}
+
+		// ── Decision d: the limiting pass keeps the actual d, D, T and t, and sin theta uses the limited theta ──
+
+		/// <summary>
+		/// Y brace in tension on D 500 x 20, d 200 x 10 (beta 0.4, gamma 12.5), theta 25 deg, no chord stress,
+		/// f_y 355 MPa. Only theta is out of range, so the limiting pass differs from the actual one in sin theta alone:
+		/// sin 30 = 0.5 against sin 25 = 0.42262, i.e. every resistance is sin 25 / sin 30 = 0.84524 times the actual one.
+		///   Q_u,Y(tension) = 30 beta = 12;  Q_u,ipb = (5 + 0.7 * 12.5) * 0.4^1.2 = 4.57904;  Q_u,opb = 2.5 + (4.5 + 0.2 * 12.5) * 0.4^2.6 = 3.14633
+		///   N_Rd  = f_y T^2 / (gamma_M sin theta) * Q_u            = 3506.09 kN (25 deg), 2963.48 kN (30 deg)
+		///   M_Rd,ip = f_y T^2 d / (gamma_M sin theta) * Q_u,ipb   = 267.576 kNm,        226.165 kNm
+		///   M_Rd,op = f_y T^2 d / (gamma_M sin theta) * Q_u,opb   = 183.855 kNm,        155.401 kNm
+		/// </summary>
+		[Test]
+		public void LimitingPass_BelowThirtyDegrees_UsesTheLimitedSinTheta_AndTheActualDimensions()
+		{
+			var inp = Joint64Input.FromKn(
+				D: 500, T: 20, fyChord: 355, d: 200, t: 10, fyBrace: 355, thetaDeg: 25, g: 0,
+				frK: 0.0, frY: 1.0, frX: 0.0,
+				nSdKn: 100, mipSdKnm: 10, mopSdKnm: 5);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.LimitingPassApplied, Is.True);
+				Assert.That(r.ThetaLimitingDeg, Is.EqualTo(30.0));
+				Assert.That(r.BetaLimiting, Is.EqualTo(0.4).Within(1e-12), "beta is inside its range and stays");
+				Assert.That(r.GammaLimiting, Is.EqualTo(12.5).Within(1e-12), "gamma is inside its range and stays");
+				Assert.That(r.SinTheta, Is.EqualTo(Math.Sin(25.0 * Math.PI / 180.0)).Within(1e-12), "the report shows the actual theta");
+
+				Assert.That(Kn(r.NRdActual), Is.EqualTo(3506.09).Within(0.01), "N_Rd at 25 deg");
+				Assert.That(Kn(r.NRdLimiting), Is.EqualTo(2963.48).Within(0.01), "N_Rd at 30 deg");
+				Assert.That(r.NRdLimiting / r.NRdActual, Is.EqualTo(0.84524).Within(1e-5), "sin 25 / sin 30");
+				Assert.That(Knm(r.MRdIpActual), Is.EqualTo(267.576).Within(0.001));
+				Assert.That(Knm(r.MRdIpLimiting), Is.EqualTo(226.165).Within(0.001));
+				Assert.That(Knm(r.MRdOpActual), Is.EqualTo(183.855).Within(0.001));
+				Assert.That(Knm(r.MRdOpLimiting), Is.EqualTo(155.401).Within(0.001));
+
+				Assert.That(Kn(r.NRdWeighted), Is.EqualTo(2963.48).Within(0.01), "the lesser of the two");
+				Assert.That(Knm(r.MRdIp), Is.EqualTo(226.165).Within(0.001));
+				Assert.That(Knm(r.MRdOp), Is.EqualTo(155.401).Within(0.001));
+				// 100 / 2963.478 + (10 / 226.165)^2 + 5 / 155.401
+				Assert.That(r.UtilWeighted, Is.EqualTo(0.06787).Within(1e-5));
+			});
+		}
+
+		/// <summary>
+		/// Y brace in tension on D 1200 x 10 (gamma 60 > 50), d 400 x 10 (beta 0.3333), theta 45 deg, no chord stress.
+		/// The limiting pass sets gamma = 50 but keeps T = 10 mm: Q_u,Y(tension) = 30 beta does not depend on gamma,
+		/// so N_Rd is the same in both passes (436.56 kN); Q_u,ipb = (5 + 0.7 gamma) beta^1.2 falls by
+		/// (5 + 0.7 * 50) / (5 + 0.7 * 60) = 40 / 47 = 0.85106 and Q_u,opb = 2.5 + (4.5 + 0.2 gamma) beta^2.6 by 0.96666.
+		/// Recomputing T = D / (2 * 50) = 12 mm would raise N_Rd of the limiting pass by 1.44.
+		/// </summary>
+		[Test]
+		public void LimitingPass_AboveGamma50_KeepsTheActualWallThickness()
+		{
+			var inp = Joint64Input.FromKn(
+				D: 1200, T: 10, fyChord: 355, d: 400, t: 10, fyBrace: 355, thetaDeg: 45, g: 0,
+				frK: 0.0, frY: 1.0, frX: 0.0,
+				nSdKn: 100, mipSdKnm: 10, mopSdKnm: 5);
+			var r = Norsok64Engine.CheckJoint(inp);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(r.LimitingPassApplied, Is.True);
+				Assert.That(r.GammaLimiting, Is.EqualTo(50.0));
+				Assert.That(r.ThetaLimitingDeg, Is.EqualTo(45.0), "theta is inside its range and stays");
+				Assert.That(Kn(r.NRdActual), Is.EqualTo(436.56).Within(0.01));
+				Assert.That(Kn(r.NRdLimiting), Is.EqualTo(436.56).Within(0.01), "T is not recomputed");
+				Assert.That(Knm(r.MRdIpActual), Is.EqualTo(219.613).Within(0.001));
+				Assert.That(Knm(r.MRdIpLimiting), Is.EqualTo(186.905).Within(0.001));
+				Assert.That(r.MRdIpLimiting / r.MRdIpActual, Is.EqualTo(40.0 / 47.0).Within(1e-9));
+				Assert.That(Knm(r.MRdOpActual), Is.EqualTo(60.217).Within(0.001));
+				Assert.That(Knm(r.MRdOpLimiting), Is.EqualTo(58.209).Within(0.001));
+				Assert.That(r.MRdIp, Is.EqualTo(r.MRdIpLimiting), "the lesser of the two");
+				Assert.That(r.MRdOp, Is.EqualTo(r.MRdOpLimiting));
+			});
+		}
 	}
 }
