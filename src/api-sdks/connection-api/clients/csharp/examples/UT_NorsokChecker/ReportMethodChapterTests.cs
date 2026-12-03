@@ -36,6 +36,20 @@ namespace UT_NorsokChecker
 		}
 
 		[Test]
+		public void TheReportPrintsTable61WithoutClaimingToWriteIntoTheProject()
+		{
+			Assert.Multiple(() =>
+			{
+				Assert.That(Html, Does.Contain("Table 6-1 &mdash; Material Factors</h3>"));
+				Assert.That(Html, Does.Contain("the &sect;6.4 checks in this report use &gamma;<sub>M</sub> = 1.15").IgnoreCase);
+				Assert.That(Html, Does.Not.Contain("writes these factors"));
+				Assert.That(Html, Does.Not.Contain("The model is modified"));
+				Assert.That(Html, Does.Not.Contain("writes into the project"));
+				Assert.That(Html, Does.Not.Contain("Applied to Project"));
+			});
+		}
+
+		[Test]
 		public void TheLimitingPassKeepsTheActualDimensionsAndTakesTheLesserResistance()
 		{
 			Assert.Multiple(() =>

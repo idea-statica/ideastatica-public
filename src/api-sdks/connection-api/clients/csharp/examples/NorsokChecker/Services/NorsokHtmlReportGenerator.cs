@@ -233,7 +233,7 @@ namespace NorsokChecker.Services
 
 			// Table 6-1 Material factors
 			sb.AppendLine("<div class='settings-card'>");
-			sb.AppendLine("  <h3 class='settings-title'>Table 6-1 &mdash; Material Factors Applied to Project</h3>");
+			sb.AppendLine("  <h3 class='settings-title'>Table 6-1 &mdash; Material Factors</h3>");
 			// FIXED layout with declared widths. Left to auto-size, the browser gave the description
 			// column everything and squeezed the rest, so "not applied" and the header "EC3 Default"
 			// each wrapped onto two lines while the row heights ran 1, 1, 2, 1, 3 — the table read as
@@ -260,8 +260,7 @@ namespace NorsokChecker.Services
 			// Table 6-1 lists γM0, γM1 and γM2 and NOTHING else. A γM3 = 1.30 "Slip-resistant
 			// connections" row was printed here under the standard's table caption; "slip" does not
 			// occur anywhere in N-004 and neither does M3, so the document attributed to the norm a
-			// factor the norm does not contain. That is worse than a typo in a report which states,
-			// three lines below, that it WRITES these factors into the shared project.
+			// factor the norm does not contain.
 			//
 			// The standard's own six lines collapse onto three factors; its bolted-connections line
 			// under γM2 was missing and is restored.
@@ -291,12 +290,6 @@ namespace NorsokChecker.Services
 			sb.AppendLine("  <p class='settings-note'>&gamma;<sub>BC</sub> is required only where "
 				+ "factors <em>other</em> than Table 6-1 are used; the factors above <em>are</em> "
 				+ "Table 6-1, so it does not apply on top of them.</p>");
-			// TWO statements, and they used to be one grey italic paragraph. The first is the
-			// STANDARD speaking; the second is this tool disclosing that it MODIFIES the input model.
-			// Running them together made the disclosure read as part of the quotation — the reviewer
-			// asked for them split and for the second to be prominent, and both requests are right:
-			// nothing else in the document tells a reader that opening their project afterwards will
-			// find different material factors in it.
 			// VERBATIM. Inside quotation marks the words are the standard's, not ours: this read
 			// "γM0 ... for ULS" where N-004 page 13 has "γM ... for ULSs". Silently tightening a
 			// quotation is how a reader ends up unable to find the sentence in their own copy — and
@@ -305,16 +298,10 @@ namespace NorsokChecker.Services
 				+ "factor &gamma;<sub>M</sub> is 1.15 for ULSs unless noted otherwise. The material "
 				+ "factors according to Table 6-1 shall be used if NS-EN 1993-1-1 and "
 				+ "NS-EN 1993-1-8 are used for calculation of structural resistance.&rdquo;</p>");
-			sb.AppendLine("  <p class='settings-disclosure'><strong>This tool writes these factors "
-				+ "into the project.</strong> They are stored in the IDEA StatiCa Connection "
-				+ "project's own settings, so any calculation run there afterwards &mdash; by this "
-				+ "app or by anyone opening the file &mdash; uses them instead of whatever was set "
-				+ "before. The model is modified, not only read.</p>");
 			// Table 6-1 lists three factors and the §6.4 checks use one. Without this sentence a
 			// reader could look for γM1 or γM2 in the derivations and not find them.
 			sb.AppendLine("  <p class='settings-note'>The &sect;6.4 checks in this report use "
-				+ "&gamma;<sub>M</sub> = 1.15 (&sect;6.4.3.2); the table records what this tool "
-				+ "writes into the project for any check run there.</p>");
+				+ "&gamma;<sub>M</sub> = 1.15 (&sect;6.4.3.2).</p>");
 			sb.AppendLine("</div>");
 
 			// ── Contents, then the summary, then the table the contents indexes ──
@@ -3097,17 +3084,6 @@ body {
 }
 /* A quotation from the standard: italic, quiet, clearly not ours. */
 .settings-quote { border-left: 3px solid #CFD8DC; padding-left: 10px; }
-/* A disclosure about what the TOOL does to the model — upright, not italic, and framed, because it
-   must not read as part of the quotation above it. The one thing in the front matter that tells a
-   reader their project file is changed. */
-.settings-disclosure {
-  font-size: 12px;
-  color: #37474F;
-  margin-top: 10px;
-  padding: 8px 10px;
-  background: #FFF8E1;
-  border-left: 3px solid #FFA726;
-}
 /* .connection-header shares .section-header's rule below — a connection heading IS a section
    heading, and two copies of the same declarations drift. */
 .chapter-group { margin-bottom: 20px; }

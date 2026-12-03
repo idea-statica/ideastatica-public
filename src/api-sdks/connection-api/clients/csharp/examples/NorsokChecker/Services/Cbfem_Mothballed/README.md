@@ -28,9 +28,10 @@ What it needs to run at all:
   chapter gone the app no longer calls `CalculateAsync` at all. That call, and the raw-results
   fetch, would have to come back.
 - `RawResultsParser` (in this folder) to turn the raw JSON into plates, welds and bolts.
-- The material factors written into the project before the run — still done, by
-  `Services/ProjectSettingsService`, which keeps the project consistent with Table 6-1. §6.4 does
-  not read them (it uses its own γM = 1.15), so a CBFEM run is the only thing that would use them.
+- The material factors written into the project before the run. When the CBFEM chapter returns, the
+  Table 6-1 factors (γ_M0 = γ_M1 = 1.15, γ_M2 = 1.30) must be written into the project settings
+  again: `ProjectSettingsService` was removed, together with its call after opening a project, when the
+  app stopped modifying the model. §6.4 does not read them (it uses its own γM = 1.15), so only a CBFEM run needs them.
 
 Removed along with the chapter, and worth knowing about:
 - **`ActivateAllLoadEffectsAsync`** switched every load effect on before calculating, because the

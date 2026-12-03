@@ -13,7 +13,7 @@
 
 A WPF desktop application that evaluates steel connection designs against **NORSOK N-004 Rev. 3** (Design of Steel Structures) requirements using the IDEA StatiCa Connection API. The tool:
 
-1. **Adjusts project settings** (code factors γM) to match Norsok Table 6-1
+1. ~~**Adjusts project settings** (code factors γM) to match Norsok Table 6-1~~ — removed; the app no longer writes into the project
 2. **Runs CBFEM calculation** via Connection API
 3. **Retrieves raw results** (`GetRawJsonResultsAsync`) — plates, welds, bolts
 4. **Evaluates Norsok formulas** from Chapter 6.3 on top of CBFEM output
@@ -24,9 +24,12 @@ Test project: `norsok.ideaCon`
 
 ---
 
-## Step 0: Project Settings — Code Factors (Table 6-1)
+## Step 0: Project Settings — Code Factors (Table 6-1) — removed
 
-Before any calculation, the app must set the correct material factors via `Settings.UpdateSettingsAsync()`.
+The app no longer writes anything into the project: `ProjectSettingsService` and its call after opening
+a project were removed, so the model is only read. The factors below are the standard's Table 6-1 and
+are what a CBFEM calculation would need in the project settings (via `Settings.UpdateSettingsAsync()`);
+see `Services/Cbfem_Mothballed/README.md`.
 
 **NORSOK N-004 material factor (§6.3.7):**
 
@@ -41,16 +44,15 @@ Before any calculation, the app must set the correct material factors via `Setti
 > page 14: Table 6-1 lists γM0, γM1 and γM2 only, and neither "M3" nor "slip" appears anywhere in
 > the standard. This table used to carry `γM3 | 1.30 | 1.25 | Slip-resistant connections`, the
 > report printed that row under the standard's own caption, and `ProjectSettingsService` wrote the
-> value into the engineer's project — a factor with no basis, in a tool that discloses it modifies
-> the input model. γM3 is a real EN 1993-1-8 factor; where N-004 is silent the project's own value
-> stands, so the app now leaves it untouched and logs that it did.
+> value into the engineer's project — a factor with no basis. γM3 is a real EN 1993-1-8 factor; where
+> N-004 is silent the project's own value stands, so a future writer must leave it untouched.
 
 > **Note**: γM is not constant for class 4 cross-sections — see §6.3.7 Equation (6.22).
 > For λs < 0.5: γM = 1.15
 > For 0.5 ≤ λs ≤ 1.0: γM = 0.85 + 0.60·λs
 > For λs > 1.0: γM = 1.45
 
-The app reads current settings, adjusts γM values and logs the change. No calculation is run afterwards, and the §6.4 check does not read these values (it uses its own γM = 1.15).
+The §6.4 check does not read these values (it uses its own γM = 1.15); the report prints Table 6-1 for reference.
 
 ---
 
@@ -361,7 +363,6 @@ NorsokChecker/
 │   ├── NorsokCheckRunner.cs             # orchestrator: §6.4 only (no calculation is run)
 │   ├── CheckWorkflow.cs                 # the verdict roll-up
 │   ├── Chapters/                        # IChapter, ChapterRegistry, Chapter64: the run loop iterates the registry
-│   ├── ProjectSettingsService.cs        # NORSOK Table 6-1 γM into the project
 │   ├── ServiceLocator.cs                # find/version-check the REST service (26.1.0.5973 or a later 26.1.x)
 │   ├── ServiceReaper.cs                 # Job Object: our service dies with us
 │   ├── CrossSectionDetector.cs          # the Members grid's sections, before any check runs
@@ -421,8 +422,8 @@ change.
 |---|---|
 | `Project.OpenProjectAsync(path)` | Load .ideaCon file, returns ConProject with connections |
 | `Project.CloseProjectAsync(id)` | Clean shutdown |
-| `Settings.GetSettingsAsync(projectId)` | Read current code factors |
-| `Settings.UpdateSettingsAsync(projectId, dict)` | Set γM factors to Norsok values |
+| `Settings.GetSettingsAsync(projectId)` | Read current code factors (not called any more) |
+| `Settings.UpdateSettingsAsync(projectId, dict)` | Set γM factors to Norsok values (not called any more; the CBFEM chapter would need it) |
 | `Calculation.CalculateAsync(projectId, ids)` | Run CBFEM analysis (mothballed CBFEM chapter only; §6.4 needs none) |
 | `Calculation.GetRawJsonResultsAsync(projectId, ids)` | Get raw CBFEM results (mothballed CBFEM chapter only) |
 | `Calculation.GetResultsAsync(projectId, ids)` | Get structured plate/weld/bolt results (mothballed CBFEM chapter only) |
@@ -435,7 +436,7 @@ change.
 
 We go **formula by formula**, verifying each one is correctly populated before moving to the next:
 
-1. **Infrastructure**: Result caching + settings update + raw result parsing
+1. **Infrastructure**: Result caching + raw result parsing
 2. **§6.3.2**: Axial Tension (simplest formula — proves the pipeline works)
 3. **§6.3.3**: Axial Compression (introduces local buckling, Euler buckling)
 4. **§6.3.4**: Bending (introduces section moduli W, Z)

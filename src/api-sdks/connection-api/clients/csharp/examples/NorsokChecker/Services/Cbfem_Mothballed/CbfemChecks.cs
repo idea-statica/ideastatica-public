@@ -14,9 +14,9 @@ namespace NorsokChecker.Services.Cbfem_Mothballed
 	internal static class CbfemChecks
 	{
 		/// <summary>
-		/// All three groups. The caller supplies the factors, which
-		/// <see cref="ProjectSettingsService"/> also writes into the project before the calculation —
-		/// the engine's own resistances then already reflect them.
+		/// All three groups. The caller supplies the factors, which must also be written into the
+		/// project before the calculation (see README.md) — the engine's own resistances then
+		/// already reflect them.
 		/// </summary>
 		internal static void EvaluateAll(ParsedRawResults parsed, double gammaM0, double gammaM2,
 			List<NorsokFormulaResult> results)

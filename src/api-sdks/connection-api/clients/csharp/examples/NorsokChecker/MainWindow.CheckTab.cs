@@ -137,10 +137,6 @@ namespace NorsokChecker
 				_projectId = project.ProjectId;
 				Log($"Project opened. ID = {_projectId}");
 
-				// Apply Norsok code factors
-				var settingsService = new ProjectSettingsService(_apiClient, Log);
-				await settingsService.ApplyNorsokFactorsAsync(_projectId);
-
 				var connections = project.Connections ?? new();
 				_connections.Clear();
 				_formulaResults.Clear();

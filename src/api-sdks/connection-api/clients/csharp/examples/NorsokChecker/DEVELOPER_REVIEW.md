@@ -78,9 +78,8 @@ Listed so you do not have to discover them; each is a question, not a defence.
   (`Services/WebViewEnvironment.cs`), with a fallback to WebView2's default when it cannot be used.
   There is **no single-instance guard** in the C# app (the python stopgap has one); two instances
   spawning two services is possible.
-- `ProjectSettingsService` **writes γ_M0/M1 = 1.15 and γ_M2 = 1.30 into the user's project settings**
-  before a run (the report discloses it on its first page). The app modifies the model it reads.
-  Is that acceptable behaviour for a tool, or should it be opt-in?
+- The app no longer writes into the user's project: `ProjectSettingsService` (γ_M0/M1 = 1.15 and
+  γ_M2 = 1.30) was removed, so the model is only read.
 
 **Threading and state**
 
