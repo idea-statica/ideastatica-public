@@ -243,12 +243,22 @@ namespace UT_NorsokChecker
 			var topo = TwoParallelBraces(30.0, 100e3, -100e3);
 			var runner = new NorsokChecker.Services.NorsokCheckRunner(null!, Guid.Empty, _ => { });
 			var results = new List<NorsokChecker.Models.NorsokFormulaResult>();
+			JointTopology? built = null;
 
-			runner.EvaluateJointChecksFromTopology(topo.Chord == null ? new List<JointMemberData>()
+			bool assessed = runner.EvaluateJointChecksFromTopology(topo.Chord == null ? new List<JointMemberData>()
 				: new[] { topo.Chord }.Concat(topo.Braces).ToList(),
-				new List<ConLoadEffect> { SyntheticJoint.Load(1, (2, 100e3), (3, -100e3)) }, results);
+				new List<ConLoadEffect> { SyntheticJoint.Load(1, (2, 100e3), (3, -100e3)) }, results,
+				topology: t => built = t);
 
-			Assert.That(results.Where(r => r.Gate is { Kind: GateKind.KGapSmall or GateKind.KGapLarge }), Is.Empty);
+			Assert.Multiple(() =>
+			{
+				Assert.That(assessed, Is.True, "rig: the joint was checked");
+				Assert.That(built!.Verdict.Notes.Select(n => n.Kind), Is.EqualTo(new[] { GateKind.KGapSmall }),
+					"rig: the topology the runner built carries the note");
+				Assert.That(results.Select(r => r.Subject), Is.EquivalentTo(new[] { "Tubular Joint — A", "Tubular Joint — B" }),
+					"rig: the runner published the brace cards");
+				Assert.That(results.Where(r => r.Gate is { Kind: GateKind.KGapSmall or GateKind.KGapLarge }), Is.Empty);
+			});
 		}
 
 		[Test]
