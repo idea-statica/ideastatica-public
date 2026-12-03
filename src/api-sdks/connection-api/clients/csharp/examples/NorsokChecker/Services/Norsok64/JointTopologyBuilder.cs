@@ -18,7 +18,6 @@ namespace NorsokChecker.Services.Norsok64
 		public const double CoplanarMaxDeg = 15.0;
 		public const double ParallelMinThetaDeg = 5.0;
 		public const double OutOfPlaneOffsetMm = 5.0;
-		public const double EccAlongChordFrac = 0.25;
 		public const double PlaneFitTolDeg = 2.0;
 		public const double CoplanarEvalDeg = 15.0;
 
@@ -301,7 +300,6 @@ namespace NorsokChecker.Services.Norsok64
 					Beta = (sb.D is > 0 && secC.D is > 0) ? sb.D / secC.D : null,
 					CoplanarDevDeg = planeDevById[b.Id],
 					OopOffsetM = Math.Abs(Vec3.Dot(JointForceResolver.EccVec(b), nPlane) - chordOffN),
-					EccAlongM = Vec3.Dot(JointForceResolver.EccVec(b), ex),
 					IsCHS = sb.IsCHS,
 					Side = BraceSide(b),
 				});
@@ -350,7 +348,7 @@ namespace NorsokChecker.Services.Norsok64
 			// null load effects mean "not supplied" and raise nothing; an EMPTY list means the
 			// connection genuinely has none, which is an error. The geometry gate tests pass null
 			// deliberately — they judge the member arrangement and have no load data to give.
-			topo.Verdict = ClassifyAssumptions(chord, secC, topo.Braces, topo.BracesMeta, rChord * 2.0, warns,
+			topo.Verdict = ClassifyAssumptions(chord, secC, topo.Braces, topo.BracesMeta, warns,
 				topo.WidestPlanePair);
 			FinalizeVerdict(topo, loadEffects == null ? -1 : les.Count);
 
@@ -506,7 +504,7 @@ namespace NorsokChecker.Services.Norsok64
 		/// <summary>Hard-ERROR vs soft-WARNING assumption gate.</summary>
 		private TopologyVerdict ClassifyAssumptions(JointMemberData chord, JointSectionInfo secC,
 			IReadOnlyList<JointMemberData> braces, IReadOnlyList<BraceMeta> bracesMeta,
-			double dChordM, IReadOnlyList<string> chordWarns, BracePlaneAngle? widestPlanePair)
+			IReadOnlyList<string> chordWarns, BracePlaneAngle? widestPlanePair)
 		{
 			var errors = new List<GateMessage>();
 			var warnings = new List<GateMessage>();
@@ -571,14 +569,6 @@ namespace NorsokChecker.Services.Norsok64
 				if (oopMm > _oopTolMm)
 					errors.Add(new GateMessage(GateKind.OutOfPlane, bm.Name,
 						Value: bm.OopOffsetM, Limit: _oopTolMm / 1000.0));
-				if (dChordM > 0)
-				{
-					double e = Math.Abs(bm.EccAlongM);
-					// D/4 from Figure 6-1 — a tool tolerance, not a §6.4 limit; the message says so.
-					if (e > EccAlongChordFrac * dChordM)
-						warnings.Add(new GateMessage(GateKind.EccAlongChord, bm.Name,
-							Value: e, Limit: EccAlongChordFrac * dChordM));
-				}
 				if (bm.Beta is double beta && !RangeLimits.BetaInRange(beta))
 					warnings.Add(new GateMessage(GateKind.BetaOutside, bm.Name, Value: beta));
 				double th = bm.ThetaDeg;

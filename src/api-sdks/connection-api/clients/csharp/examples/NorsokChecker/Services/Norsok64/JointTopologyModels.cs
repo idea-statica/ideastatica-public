@@ -139,7 +139,6 @@ namespace NorsokChecker.Services.Norsok64
 		/// <see cref="JointTopology.PlaneOffsetM"/> and is reported, not judged.
 		/// </summary>
 		public double OopOffsetM { get; set; }
-		public double EccAlongM { get; set; }
 		public bool IsCHS { get; set; }
 		/// <summary>+1 = +ey chord face, -1 = -ey face</summary>
 		public int Side { get; set; } = 1;

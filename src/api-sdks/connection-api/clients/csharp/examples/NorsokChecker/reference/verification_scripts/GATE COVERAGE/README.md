@@ -26,7 +26,7 @@ way. Keep this file for exactly that reason.
 | **CON9** | the chord is an **I-section** (`IPE100`) | ERROR naming `RolledI` — §6.4 is for tubular sections |
 | **CON10** | the **chord alone**, every brace deleted | ERROR: "No brace (chord only)" |
 | **CON11** | a brace at **θ = 20°** — above the 5° error floor, below the 30° warning floor | OK with a warning: θ outside 30–90° |
-| **CON12** | a brace **60 mm eccentric along the chord** (D/4 = 35 mm on `PIPE127STD`) | OK with a warning: eccentricity along the chord |
+| **CON12** | a brace **60 mm eccentric along the chord** | OK, no warning: §6.4 sets no limit on the eccentricity along the chord |
 | **CON13** | one brace **8° out of plane**, the other four coplanar | OK with a warning: borderline off plane. Written before the pairwise brace-plane angle — see *Expectations written before 2026-12-03* |
 | **CON14** | brace tilts for which the plane cannot be found, only **fitted** | OK with the plane-fit warning; basis "closest pair". Written before the pairwise brace-plane angle — see *Expectations written before 2026-12-03* |
 

@@ -12,8 +12,6 @@ namespace NorsokChecker.Services.Norsok64
 		Overlap,
 		/// <summary>Member sits Value metres out of the joint plane through the chord; Limit = the tolerance.</summary>
 		OutOfPlane,
-		/// <summary>Member's eccentricity along the chord, Value metres, over Limit = D/4 metres.</summary>
-		EccAlongChord,
 		/// <summary>Member's θ = Value degrees is below the parallel floor.</summary>
 		ThetaParallel,
 		/// <summary>The planes of Member and Partner are Value degrees apart, past Limit degrees — a hard error.</summary>
@@ -102,14 +100,6 @@ namespace NorsokChecker.Services.Norsok64
 				GateKind.OutOfPlane =>
 					$"{Member}: {Len(Value)} out of the joint plane through the chord (>{Len(Limit)}, "
 					+ "an internal tolerance of this tool — §6.4 gives no value).",
-
-				// D/4 comes from Figure 6-1, which dimensions the heavy-wall chord section as "D/4 or
-				// Min.300mm" either side of the ECCENTRICITY it labels. The figure dimensions a joint
-				// CAN, not an admissible eccentricity, so reading it as a limit on the offset is our
-				// choice and the message says which part is which.
-				GateKind.EccAlongChord =>
-					$"{Member}: ecc. along chord e={Len(Value)} (>D/4={Len(Limit)} — tool tolerance, "
-					+ "from the joint-can dimension in Figure 6-1, not a §6.4 limit).",
 
 				GateKind.ThetaParallel => $"{Member}: θ={Ang(Value)}° — parallel to chord (degenerate).",
 				// The ±15° IS the standard's: §6.4.2 lets brace planes within ±15° of each other count

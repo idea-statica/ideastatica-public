@@ -2525,11 +2525,7 @@ namespace NorsokChecker.Services
 					+ "<th colspan='3'>used by the check</th>"
 					+ "<th colspan='2'>checks (not inputs to the resistance)</th></tr>");
 				// The last column holds BraceMeta.OopOffsetM — the brace's distance FROM the joint
-				// plane through the chord — and was headed "ecc. along chord", which is a different
-				// quantity (the offset measured ALONG the chord axis, the one the D/4 warning is
-				// about). So the table and its own rejection message disagreed: a reader saw 40 mm
-				// under "along chord" beside a condition reading "40 mm out of the joint plane
-				// through the chord", with no way to tell they were the same number.
+				// plane through the chord, the number the out-of-plane rejection message quotes.
 				sb.AppendLine("    <tr><th>&theta; [&deg;]</th><th>&beta;</th><th>chord face</th>"
 					+ $"<th>largest angle to another brace plane [&deg;]</th><th>offset from joint plane [{lu}]</th></tr>");
 				foreach (var b in topo.BracesMeta)
