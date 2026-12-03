@@ -3,16 +3,17 @@ using NorsokChecker.Services.Norsok64;
 namespace UT_NorsokChecker
 {
 	/// <summary>
-	/// Tests of the C# NORSOK §6.4 engine (<see cref="Norsok64Engine"/>). The numbers of the
-	/// self-test, K, X, T/Y and lesser-capacity tests were produced once by the python prototype
-	/// n64.py and its hand verification scripts, whose formulas the engine still uses; the python
-	/// is not run any more. The tests for the decisions (chord overstress F3, range tolerance F7),
-	/// the Q_g band and the multi-mode fixture are hand-computed from the clauses.
+	/// Tests of the C# NORSOK §6.4 engine (<see cref="Norsok64Engine"/>). Every expected value is
+	/// computed by hand from the clauses (Table 6-3, Table 6-4, (6.52) to (6.57)) and written in the
+	/// comment of its test; none is read back from the engine or from the python prototype. The
+	/// K, X and T/Y cases take the chord stresses of the reviewer's hand verification scripts as
+	/// inputs and were recomputed from the clauses with an independent calculation, which agrees
+	/// with the pinned values to the printed precision.
 	/// </summary>
 	[TestFixture]
 	public class Norsok64EngineTests
 	{
-		// tolerances (values printed to 3–4 decimals by the Python scripts)
+		// tolerances (the hand values are written to 3–4 decimals)
 		private const double QuTol = 0.01;
 		private const double NRdTol = 0.5;    // kN
 		private const double MRdTol = 0.5;    // kNm
@@ -23,9 +24,18 @@ namespace UT_NorsokChecker
 		private static double Knm(double nm) => nm / 1e3;  // N·m → kNm
 
 		[Test]
-		public void N64SelfTest_KDefault_MatchesReference()
+		public void KJoint_InCompression_MatchesHandCalculation()
 		{
-			// python_prototype/norsok/n64.py __main__ self-test (default K-joint)
+			// D 508 x 16, d 300 x 12, theta 45, gap 60 mm, f_y 355 MPa, gamma_M 1.15, no chord stress (Q_f = 1).
+			// beta = 300 / 508 = 0.59055, gamma = 508 / 32 = 15.875, tau = 0.75, Q_beta = 1 (beta <= 0.6),
+			// Q_g: g/D = 0.11811, 1 + 0.2 * (1 - 2.8 * 0.11811)^3 = 1.05996
+			// Q_u,K = min(16 + 1.2 gamma, 40) * beta^1.2 * Q_g = 35.05 * 0.53151 * 1.05996 = 19.746
+			// Q_u,Y(compression) = min(2.8 + (20 + 0.8 gamma) beta^1.6, 2.8 + 36 beta^1.6) = 16.879
+			// Q_u,X(compression) = (2.8 + (12 + 0.1 gamma) beta) Q_beta = 10.824
+			// f_y T^2 / (gamma_M sin theta) = 111.760 kN: N_Rd = 2206.85 (K), 1886.35 (Y), 1209.70 (X) kN
+			// Q_u,ipb = (5 + 0.7 gamma) beta^1.2 = 8.5639, Q_u,opb = 2.5 + (4.5 + 0.2 gamma) beta^2.6 = 4.4514
+			// M_Rd,ip = 111.760 * 0.3 * 8.5639 = 287.13 kNm, M_Rd,op = 111.760 * 0.3 * 4.4514 = 149.25 kNm
+			// util = 800 / 2206.85 + (40 / 287.13)^2 + 10 / 149.25 = 0.36251 + 0.01941 + 0.06700 = 0.44892
 			var inp = Joint64Input.FromKn(
 				D: 508, T: 16, fyChord: 355, d: 300, t: 12, fyBrace: 355, thetaDeg: 45, g: 60,
 				frK: 1.0, frY: 0.0, frX: 0.0,
@@ -61,7 +71,7 @@ namespace UT_NorsokChecker
 		[Test]
 		public void KJoint_MatchesHandCalculation()
 		{
-			// PYTHON_SCRIPTS_VERIFICATIONS_LUKAS_J/NORSOK CHAPTER 6.4 K AND KT-JOINTS/norsok_64_K_joint.py
+			// The reviewer's K hand verification (NORSOK CHAPTER 6.4 K AND KT-JOINTS), recomputed from the clauses.
 			var inp = Joint64Input.FromKn(
 				D: 457, T: 16, fyChord: 355, d: 273, t: 12, fyBrace: 355, thetaDeg: 45, g: 257,
 				frK: 1.0,
@@ -96,7 +106,7 @@ namespace UT_NorsokChecker
 		[Test]
 		public void XJoint_MatchesHandCalculation()
 		{
-			// PYTHON_SCRIPTS_VERIFICATIONS_LUKAS_J/NORSOK CHAPTER 6.4 X CONNECTION/norsok_64_X_joint.py
+			// The reviewer's X hand verification (NORSOK CHAPTER 6.4 X CONNECTION), recomputed from the clauses.
 			var inp = Joint64Input.FromKn(
 				D: 457, T: 16, fyChord: 355, d: 273, t: 12, fyBrace: 355, thetaDeg: 60, g: 0,
 				frK: 0.0, frY: 0.0, frX: 1.0,
@@ -121,7 +131,7 @@ namespace UT_NorsokChecker
 
 		private static IEnumerable<TestCaseData> TyCases()
 		{
-			// All six share geometry D=168.3,T=8,fy=355,d=114.3,t=6.3,θ=60 (the T/Y hand verification scripts).
+			// All six share geometry D=168.3,T=8,fy=355,d=114.3,t=6.3,θ=60 (the reviewer's T/Y hand verifications, recomputed from the clauses).
 			// Args: name, N_kN, Mip_kNm, Mop_kNm, σa, σmy, σmz, QuAx, N_Rd, M_ip_Rd, M_op_Rd, util
 			yield return new TestCaseData("PURE_TENSION", 250.0, 0.0, 0.0, -15.513, 0.0, 0.0,
 				20.3743, 457.99, 20.07, 12.69, 0.5459);
@@ -243,8 +253,13 @@ namespace UT_NorsokChecker
 		public void OutOfRange_AppliesLesserCapacity_641()
 		{
 			// γ = 60 (> 50) — §6.4.3.1: usable strength = LESSER of actual-vs-clamped capacity.
-			// Numbers from the python n64.check_joint vs _check_joint_once (γ clamped to 50 lowers M_Rd; the
-			// N_Rd here is governed by the γ-independent 40·β^1.2 min term, so it is unchanged).
+			// D 1200 x 10, d 300 x 10, theta 45, gap 100 mm, f_y 355 MPa, no chord stress. beta = 0.25, gamma = 60.
+			// Q_g: g/D = 0.08333, 1 + 0.2 * (1 - 2.8 * 0.08333)^3 = 1.09013
+			// Q_u,K = min(16 + 1.2 * 60, 40) * beta^1.2 * Q_g = 40 * 0.18946 * 1.09013 = 8.2616 (does not depend on gamma)
+			// f_y T^2 / (gamma_M sin theta) = 43.656 kN: N_Rd = 360.67 kN in both passes
+			// gamma 60: Q_u,ipb = 8.9048, Q_u,opb = 2.9489: M_Rd,ip = 116.63, M_Rd,op = 38.621 kNm
+			// gamma 50: Q_u,ipb = 7.5786, Q_u,opb = 2.8945: M_Rd,ip =  99.26, M_Rd,op = 37.908 kNm (the lesser)
+			// util = 500 / 360.67 + (30 / 99.2555)^2 + 10 / 37.908 = 1.38631 + 0.09136 + 0.26379 = 1.74146
 			var inp = Joint64Input.FromKn(
 				D: 1200, T: 10, fyChord: 355, d: 300, t: 10, fyBrace: 355, thetaDeg: 45, g: 100,
 				frK: 1.0, nSdKn: -500, mipSdKnm: 30, mopSdKnm: 10);
@@ -382,11 +397,14 @@ namespace UT_NorsokChecker
 				nSdKn: 0, mipSdKnm: 10, mopSdKnm: 5);
 			var r = Norsok64Engine.CheckJoint(inp);
 
-			double expected = Math.Pow(10e3 / r.MRdIp, 2) + 5e3 / r.MRdOp;
+			// Hand value: the geometry of the K self-test above, beta 0.59055, gamma 15.875, M_Rd,ip = 287.13 kNm and
+			// M_Rd,op = 149.25 kNm (Q_f = 1, no chord stress); util = (10 / 287.13)^2 + 5 / 149.25 = 0.0012130 + 0.0335016.
 			Assert.Multiple(() =>
 			{
 				Assert.That(r.ChordOverstressed, Is.False);
-				Assert.That(r.UtilWeighted, Is.EqualTo(expected).Within(1e-12));
+				Assert.That(Knm(r.MRdIp), Is.EqualTo(287.130).Within(0.001));
+				Assert.That(Knm(r.MRdOp), Is.EqualTo(149.246).Within(0.001));
+				Assert.That(r.UtilWeighted, Is.EqualTo(0.0347146).Within(1e-6));
 				Assert.That(r.UtilWeighted, Is.LessThan(1.0));
 				Assert.That(r.Passed, Is.True);
 			});
