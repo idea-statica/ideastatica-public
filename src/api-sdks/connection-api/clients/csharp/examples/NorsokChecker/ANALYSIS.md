@@ -4,8 +4,10 @@
 > §6.3 (tubular members) has been disconnected from the UI and the check pipeline, and chapter 5
 > (design classification) has been removed. The §6.3 formula analysis below stays valid and is the
 > starting point for whoever re-enables it — see `CHAPTER_63_FINDINGS.md` for why it was
-> mothballed and what re-enabling requires. What the app checks today: the CBFEM plate/weld/bolt
-> group (optional) and §6.4 tubular joints.
+> mothballed and what re-enabling requires. What the app checks today: §6.4 tubular joints only.
+> The CBFEM plate/weld/bolt group was mothballed on 2026-09-01 as well (`Services/Cbfem_Mothballed/`);
+> the app no longer runs a calculation. Steps 2-4 of the overview, the Step 1 section and the `Calculation.*` rows
+> of the endpoint table below describe that original pipeline, not the app as it runs.
 
 ## Overview
 
@@ -356,14 +358,17 @@ NorsokChecker/
 │   └── NorsokFormulaResult.cs           # THE check-result DTO: Passed / NotAssessed / IsNote
 ├── Resources/                           # embedded KaTeX (offline formulas) + its licence
 ├── Services/
-│   ├── NorsokCheckRunner.cs             # orchestrator: CBFEM plates/welds/bolts + §6.4
+│   ├── NorsokCheckRunner.cs             # orchestrator: §6.4 only (no calculation is run)
+│   ├── CheckWorkflow.cs                 # the verdict roll-up
+│   ├── Chapters/                        # IChapter, ChapterRegistry, Chapter64: the run loop iterates the registry
 │   ├── ProjectSettingsService.cs        # NORSOK Table 6-1 γM into the project
-│   ├── ServiceLocator.cs                # find/version-check the REST service (26.0.x)
+│   ├── ServiceLocator.cs                # find/version-check the REST service (26.1.0.5973 or a later 26.1.x)
 │   ├── ServiceReaper.cs                 # Job Object: our service dies with us
-│   ├── CrossSectionDetector.cs          # section types from the Material API
+│   ├── CrossSectionDetector.cs          # the Members grid's sections, before any check runs
+│   ├── ProjectSectionReader.cs          # cross-sections, geometry and steel materials from the Material API
 │   ├── MemberGeometryReader.cs          # member geometry from the Member API
 │   ├── JointPresentationReader.cs       # presentations/text → member meshes
-│   ├── RawResultsParser.cs              # rawresults-text → plates/welds/bolts
+│   ├── Cbfem_Mothballed/                # CBFEM plates/welds/bolts and RawResultsParser — NOT CALLED (see its README)
 │   ├── NorsokHtmlReportGenerator.cs     # the report AND the §6.4 derivation sheet
 │   ├── Telemetry.cs, AppLog.cs
 │   │
@@ -376,8 +381,9 @@ NorsokChecker/
 │   │   ├── JointForceResolver.cs        #   forces into the joint plane; chord stresses
 │   │   ├── JointCheckOrchestrator.cs    #   per load effect, per brace
 │   │   ├── JointEnvelope.cs             #   the governing state per brace
-│   │   ├── JointSectionMap.cs           #   cross-section id → D/T/fy
-│   │   ├── TubeFromIom.cs               #   D/T from the IOM facet ring, not the name
+│   │   ├── JointSectionMap.cs           #   cross-section id → D/T/f_y (no name parsing, no default f_y)
+│   │   ├── TubeFromGeometry.cs          #   D/T from the cross-section geometry outline, not the name
+│   │   ├── RangeLimits.cs               #   the §6.4.3.1 validity ranges
 │   │   ├── Joint64ReportAdapter.cs      #   a check row → a report card
 │   │   └── Vec3.cs
 │   │
@@ -416,11 +422,13 @@ change.
 | `Project.CloseProjectAsync(id)` | Clean shutdown |
 | `Settings.GetSettingsAsync(projectId)` | Read current code factors |
 | `Settings.UpdateSettingsAsync(projectId, dict)` | Set γM factors to Norsok values |
-| `Calculation.CalculateAsync(projectId, ids)` | Run CBFEM analysis |
-| `Calculation.GetRawJsonResultsAsync(projectId, ids)` | Get raw CBFEM results (CheckResultsData JSON) |
-| `Calculation.GetResultsAsync(projectId, ids)` | Get structured plate/weld/bolt results |
+| `Calculation.CalculateAsync(projectId, ids)` | Run CBFEM analysis (mothballed CBFEM chapter only; §6.4 needs none) |
+| `Calculation.GetRawJsonResultsAsync(projectId, ids)` | Get raw CBFEM results (mothballed CBFEM chapter only) |
+| `Calculation.GetResultsAsync(projectId, ids)` | Get structured plate/weld/bolt results (mothballed CBFEM chapter only) |
 | `Parameter.GetParametersAsync(projectId, id)` | Read connection parameters (geometry) |
 | `Member.GetMembersAsync(projectId, id)` | Get member cross-section data |
+| `Material.GetCrossSectionsAsync`, `GetCrossSectionGeometryAsync`, `GetSteelMaterialsAsync` | §6.4: D and t from the geometry outline, f_y from the section's steel material |
+| `LoadEffect.GetLoadEffectsAsync(…, isPercentage: false)` | §6.4: member forces per load effect |
 
 ## Implementation Order
 
