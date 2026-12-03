@@ -1,12 +1,16 @@
 namespace NorsokChecker.Services.Norsok64
 {
 	/// <summary>
-	/// K/Y/X joint classification per NORSOK Comm. 6.4.2 — faithful port of extract.py classify_kyx.
+	/// K/Y/X joint classification per NORSOK Comm. 6.4.2 (port of extract.py classify_kyx, with the
+	/// allocation of decision C4).
 	///
 	/// Per brace: transverse force q = N_Sd·sinθ·side (+ = points away from the chord on that face).
-	/// K = part of |q| cancelled by SAME-side OPPOSITE-sign partners, nearest gap first (greedy) —
-	/// each pairing carries its own gap (→ its own Q_g downstream). X = remainder balanced by ANY
-	/// opposite-side brace (through-chord, no coaxiality). Y = leftover (beam shear in the chord).
+	/// K: per chord side, the tension forces and the compression forces balance each other, K_bal =
+	/// min(Σ tension |q|, Σ compression |q|). Each tension brace i and compression brace j exchange
+	/// f_ij = K_bal·(|q_i|/Σ tension)·(|q_j|/Σ compression) — one number, used at both ends, so every
+	/// brace force is used once. Brace i takes the K share f_ij/|q_i| with the gap of that pair (→ its
+	/// own Q_g downstream); gaps do not enter the allocation. The rest of |q| is X, then Y (beam shear
+	/// in the chord, so Σ(Y·q) = Σq).
 	/// Optional gate: leftover ≤ gate·|q| → treat as 100 % K (NORSOK "within 10 %" wording — "should",
 	/// not "shall"; default 0 = honest continuous breakdown).
 	/// </summary>
@@ -38,6 +42,31 @@ namespace NorsokChecker.Services.Norsok64
 				gapOf[(g.B, g.A)] = g.GapM;
 			}
 
+			// --- K: per chord side, tension braces against compression braces, each force used once ---
+			var kComponents = bracesGeom.ToDictionary(b => b.Name, _ => new List<KComponent>());
+			foreach (var sideGroup in bracesGeom.Where(b => Math.Abs(info[b.Name].Q) >= Eps)
+				.GroupBy(b => b.Side >= 0))
+			{
+				var pos = sideGroup.Where(b => info[b.Name].Q > 0).ToList();
+				var neg = sideGroup.Where(b => info[b.Name].Q < 0).ToList();
+				double sumP = pos.Sum(b => info[b.Name].Q);
+				double sumN = neg.Sum(b => -info[b.Name].Q);
+				if (sumP <= Eps || sumN <= Eps) continue;
+				double kBal = Math.Min(sumP, sumN);
+
+				foreach (var i in pos)
+					foreach (var j in neg)
+					{
+						double qi = info[i.Name].Q, qj = -info[j.Name].Q;
+						double f = kBal * (qi / sumP) * (qj / sumN);
+						double? gm = gapOf.TryGetValue((i.Name, j.Name), out var g) ? g : null;
+						kComponents[i.Name].Add(new KComponent { Partner = j.Name, GapM = gm, Q = f, Frac = f / qi });
+						kComponents[j.Name].Add(new KComponent { Partner = i.Name, GapM = gm, Q = f, Frac = f / qj });
+					}
+			}
+			foreach (var list in kComponents.Values)
+				list.Sort((x, y) => (x.GapM ?? double.PositiveInfinity).CompareTo(y.GapM ?? double.PositiveInfinity));
+
 			var result = new List<KyxClass>();
 			foreach (var b in bracesGeom)
 			{
@@ -54,46 +83,19 @@ namespace NorsokChecker.Services.Norsok64
 					continue;
 				}
 
-				// --- 1+2: K = same-side, opposite-sign partners, nearest gap first ---
-				var sameSideOpp = new List<(double Gap, string Partner, double Avail)>();
-				foreach (var other in bracesGeom)
-				{
-					if (other.Name == b.Name) continue;
-					var o = info[other.Name];
-					if (o.Side != me.Side) continue;               // K requires SAME side
-					if (o.Q * qB >= 0) continue;                   // K requires OPPOSITE sign
-					double gm = gapOf.TryGetValue((b.Name, other.Name), out var g) ? g : double.PositiveInfinity;
-					sameSideOpp.Add((gm, other.Name, Math.Abs(o.Q)));
-				}
-				sameSideOpp.Sort((x, y) => x.Gap.CompareTo(y.Gap));    // nearest (smallest gap) first
+				var comps = kComponents[b.Name];
+				double balancedK = comps.Sum(k => k.Q);
+				double leftover = Math.Max(absQ - balancedK, 0.0);
 
-				double remaining = absQ;
-				var kComponents = new List<KComponent>();
-				foreach (var (gm, partner, avail) in sameSideOpp)
-				{
-					if (remaining <= Eps) break;
-					double take = Math.Min(remaining, avail);
-					if (take <= Eps) continue;
-					kComponents.Add(new KComponent
-					{
-						Partner = partner,
-						GapM = double.IsPositiveInfinity(gm) ? null : gm,
-						Q = take, Frac = take / absQ,
-					});
-					remaining -= take;
-				}
-				double balancedK = absQ - remaining;
-				double leftover = remaining;
-
-				// --- 5: gate shortcut → treat as pure K ---
+				// --- gate shortcut → treat as pure K ---
 				if (leftover <= gate * absQ + Eps && balancedK > Eps)
 				{
 					double scale = absQ / balancedK;
-					foreach (var kc in kComponents) kc.Frac *= scale;   // rescale so frK sums to 1
+					foreach (var kc in comps) kc.Frac *= scale;   // rescale so frK sums to 1
 					result.Add(new KyxClass
 					{
 						Name = b.Name, NSd = me.NSd, MipSd = me.MipSd, MopSd = me.MopSd,
-						QTrans = qB, FrK = 1.0, FrX = 0, FrY = 0, KComponents = kComponents,
+						QTrans = qB, FrK = 1.0, FrX = 0, FrY = 0, KComponents = comps,
 						// Two percentages, so a record rather than a sentence: whoever shows it writes
 						// them in the reader's precision. (Its first form was `$"{x:P1}"` — a comma
 						// decimal in a comma locale and a fixed one decimal everywhere.)
@@ -103,22 +105,22 @@ namespace NorsokChecker.Services.Norsok64
 					continue;
 				}
 
-				// --- 3: X = remainder balanced by OPPOSITE-side braces (through the chord) ---
+				// --- X = leftover balanced by OPPOSITE-side braces (through the chord) ---
 				double oppCapacity = bracesGeom
 					.Where(o => o.Name != b.Name && info[o.Name].Side != me.Side)
 					.Sum(o => Math.Abs(info[o.Name].Q));
 				double x = Math.Min(leftover, oppCapacity);
-				double y = leftover - x;                            // 4: leftover → beam shear
+				double y = leftover - x;                            // leftover → beam shear
 
 				var notes = new List<string>();
-				if (balancedK / absQ > Eps && kComponents.Count == 0)
+				if (balancedK / absQ > Eps && comps.Count == 0)
 					notes.Add("K with no gap data");
 				result.Add(new KyxClass
 				{
 					Name = b.Name, NSd = me.NSd, MipSd = me.MipSd, MopSd = me.MopSd,
 					QTrans = qB,
 					FrK = balancedK / absQ, FrX = x / absQ, FrY = y / absQ,
-					KComponents = kComponents, Note = string.Join("; ", notes),
+					KComponents = comps, Note = string.Join("; ", notes),
 				});
 			}
 			return result;
