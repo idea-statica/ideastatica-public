@@ -548,11 +548,10 @@
                                         <!-- Read-only, like every other column here. These three were
                                              editable from the days before the app could read them
                                              from the model and the user had to type them in. They now
-                                             come from the connection itself - D/t from the IOM facet
-                                             ring, f_y from the section's material - and
-                                             EnrichSectionsFromIomAsync overwrites D and t on every
-                                             run, so an edit looked accepted and was then silently
-                                             discarded. -->
+                                             come from the connection itself - D/t from the section's
+                                             cross-section geometry, f_y from its steel material - and
+                                             are read again on every run, so an edit looked accepted
+                                             and was then silently discarded. -->
                                         <!-- Bound to the FORMATTED text and the header filled from
                                              code (SyncMemberHeaders), because neither a StringFormat
                                              nor a header written here can follow the units setting.
