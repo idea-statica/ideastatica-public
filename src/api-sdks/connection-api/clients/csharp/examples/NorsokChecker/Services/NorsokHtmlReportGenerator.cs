@@ -694,7 +694,8 @@ namespace NorsokChecker.Services
 			// The closing sentence used to announce the per-connection runner-up column. That column
 			// introduces itself, in its own note, where the reader is looking at it.
 			sb.AppendLine("  <p><strong>The governing load effect is chosen per brace.</strong> "
-				+ "Every active load effect is evaluated on every brace, and the state with the "
+				+ "Every active load effect is evaluated on every brace. A failing state governs over "
+				+ "any passing one, whatever the utilisations; otherwise the state with the "
 				+ "highest utilisation governs &mdash; which need not be the same state for two "
 				+ "braces of one joint. Note that it is NOT the state with the largest force: "
 				+ "N<sub>Rd</sub> depends on Q<sub>f</sub>, Q<sub>f</sub> on the chord stresses, and "

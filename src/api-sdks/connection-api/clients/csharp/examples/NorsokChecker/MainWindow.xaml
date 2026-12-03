@@ -615,7 +615,7 @@
                             <RadioButton x:Name="Rb64Envelope" Content="Envelope" IsChecked="True"
                                          GroupName="Le64Mode" Margin="0,0,10,0"
                                          Checked="Joint64Selection_Changed"
-                                         ToolTip="Per brace, the load effect with the highest utilisation"/>
+                                         ToolTip="Per brace, the load effect that governs: a failing one over any passing one, otherwise the highest utilisation"/>
                             <RadioButton x:Name="Rb64PerLe" Content="per LC" GroupName="Le64Mode"
                                          Checked="Joint64Selection_Changed"
                                          ToolTip="Show one selected load effect"/>
@@ -845,7 +845,7 @@
                                             <TextBlock Text="Envelope" FontWeight="Medium" FontSize="12"
                                                        Margin="0,0,0,4"/>
                                             <TextBlock TextWrapping="Wrap" Foreground="#546E7A" FontSize="11.5"
-                                                       Text="Each brace shows its governing load effect — the one with the highest utilisation. The node-equilibrium and in-plane brace-force tables are per load effect, so switch to &quot;per LC&quot; to inspect a single one."/>
+                                                       Text="Each brace shows its governing load effect — a failing one governs over any passing one, otherwise the one with the highest utilisation. The node-equilibrium and in-plane brace-force tables are per load effect, so switch to &quot;per LC&quot; to inspect a single one."/>
                                         </StackPanel>
                                     </Border>
 

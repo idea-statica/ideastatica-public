@@ -69,5 +69,16 @@ namespace UT_NorsokChecker
 				Assert.That(Html, Does.Not.Contain("terms unsigned"));
 			});
 		}
+
+		[Test]
+		public void TheGoverningStateRuleSaysAFailingStateBeatsAPassingOne()
+		{
+			Assert.Multiple(() =>
+			{
+				Assert.That(Html, Does.Contain("A failing state governs over any passing one, whatever the utilisations; "
+					+ "otherwise the state with the highest utilisation governs"));
+				Assert.That(Html, Does.Not.Contain("and the state with the highest utilisation governs"));
+			});
+		}
 	}
 }
