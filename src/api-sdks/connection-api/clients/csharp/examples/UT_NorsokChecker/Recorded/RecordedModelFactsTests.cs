@@ -84,6 +84,8 @@ namespace UT_NorsokChecker.Recorded
 			using var m = await RecordedModel.OpenAsync(model);
 			var sections = (JArray)Json(model, "materials_cross-sections.json");
 
+			var steel = (JArray)Json(model, "materials_steel.json");
+
 			Assert.That(m.SectionMap.Count, Is.EqualTo(sections.Count));
 			Assert.Multiple(() =>
 			{
@@ -96,6 +98,15 @@ namespace UT_NorsokChecker.Recorded
 					Assert.That(info.IsCHS, Is.True, $"{model}/{name} is a tube");
 					Assert.That(info.D, Is.EqualTo(d).Within(1e-4), $"{model}/{name} D [mm]");
 					Assert.That(info.T, Is.EqualTo(t).Within(1e-4), $"{model}/{name} T [mm]");
+
+					// f_y and f_u are those of the steel material the section names (walls up to 40 mm take fy and fu)
+					string material = (string)cs["definition"]!["materialName"]!;
+					var steelOfSection = steel.Single(s => (string)s["name"]! == material);
+					Assert.That(t, Is.LessThanOrEqualTo(40.0), $"{model}/{name} rig: the thick-wall values do not apply");
+					Assert.That(info.MaterialName, Is.EqualTo(material), $"{model}/{name} material name");
+					Assert.That(info.MaterialNote, Is.Null, $"{model}/{name} material found");
+					Assert.That(info.Fy, Is.EqualTo((double)steelOfSection["fy"]!), $"{model}/{name} f_y [Pa]");
+					Assert.That(info.Fu, Is.EqualTo((double)steelOfSection["fu"]!), $"{model}/{name} f_u [Pa]");
 
 					// a parametric section states D and t itself, in metres, apart from its geometry
 					if (cs["definition"]!["dimensions"] is JArray dims)
@@ -143,6 +154,7 @@ namespace UT_NorsokChecker.Recorded
 			var braces = rawMembers.Where(x => !(bool)x["isContinuous"]!).ToList();
 			Assert.That(braces, Is.Not.Empty);
 
+			int compared = 0;
 			Assert.Multiple(() =>
 			{
 				foreach (var raw in braces)
@@ -158,10 +170,15 @@ namespace UT_NorsokChecker.Recorded
 					Assert.That(meta!.ThetaDeg, Is.EqualTo(theta).Within(1e-6), $"{model}/CON{conId}/{name} theta");
 					Assert.That(meta.Beta, Is.EqualTo(beta).Within(RelTol * beta), $"{model}/CON{conId}/{name} beta");
 
-					foreach (var le in topo.JointChecks)
+					var rowsOfBrace = topo.JointChecks.Select(le => (le, row: le.Rows.SingleOrDefault(r => r.Name == name))).ToList();
+					Assert.That(rowsOfBrace.Count(x => x.row is { Skipped: false }), Is.GreaterThan(0),
+						$"{model}/CON{conId}/{name} was checked in at least one load effect; skipped: "
+						+ string.Join(" | ", rowsOfBrace.Select(x => x.row?.Reason).Where(x => x != null).Distinct()));
+
+					foreach (var (le, row) in rowsOfBrace)
 					{
-						var row = le.Rows.SingleOrDefault(r => r.Name == name);
 						if (row == null || row.Skipped) continue;
+						compared++;
 						string ctx = $"{model}/CON{conId}/LE{le.Id}/{name}";
 						Assert.That(row.Inputs!.ThetaDeg, Is.EqualTo(theta).Within(1e-6), $"{ctx} theta in the engine input");
 						Assert.That(row.Inputs.D * 1000, Is.EqualTo(bigD).Within(1e-4), $"{ctx} D");
@@ -173,6 +190,7 @@ namespace UT_NorsokChecker.Recorded
 					}
 				}
 			});
+			Assert.That(compared, Is.GreaterThan(0), "rows were compared");
 		}
 
 		/// <summary>
@@ -214,6 +232,7 @@ namespace UT_NorsokChecker.Recorded
 			Assert.That(joint.LoadsInEquilibrium, Is.True, "the replay reads the same load settings");
 			var topo = joint.BuildTopology();
 
+			int compared = 0;
 			Assert.Multiple(() =>
 			{
 				foreach (var le in les)
@@ -223,12 +242,16 @@ namespace UT_NorsokChecker.Recorded
 					Assert.That(Norm(f), Is.LessThan(1000.0), $"{ctx} force residual [N]");
 					Assert.That(Norm(mo), Is.LessThan(1000.0), $"{ctx} moment residual [N.m]");
 
+					if (!(bool)le["active"]!) continue;
 					var row = topo.Equilibrium.SingleOrDefault(r => r.Id == (int)le["id"]!);
-					if (row == null) continue;
-					Assert.That(row.SumF.Norm, Is.EqualTo(Norm(f)).Within(1e-6), $"{ctx} app force residual");
+					Assert.That(row, Is.Not.Null, $"{ctx} the app computed a residual for every active load effect");
+					compared++;
+					Assert.That(row!.SumF.Norm, Is.EqualTo(Norm(f)).Within(1e-6), $"{ctx} app force residual");
 					Assert.That(row.SumM.Norm, Is.EqualTo(Norm(mo)).Within(1e-6), $"{ctx} app moment residual");
 				}
 			});
+			Assert.That(compared, Is.EqualTo(les.Count(x => (bool)x["active"]!)), "every active load effect was compared");
+			Assert.That(compared, Is.GreaterThan(0));
 		}
 
 		[Test]
