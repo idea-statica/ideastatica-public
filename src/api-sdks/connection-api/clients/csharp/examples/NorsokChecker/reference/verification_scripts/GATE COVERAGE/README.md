@@ -1,7 +1,8 @@
 # Gate coverage — `test_cs.ideaCon`
 
 The other files under `verification_scripts/` are numerical benchmarks: they pin the §6.4
-formulas to known utilisations (`UT_NorsokChecker/TestData/live_oracle.json`). This one does the
+formulas to known utilisations (the hand-computed expected values in `UT_NorsokChecker`, and the
+recorded API responses under `UT_NorsokChecker/TestData/recorded`). This one does the
 opposite — it checks that a joint **outside** the scope of §6.4 is correctly refused, and that
 the reason given is the true one.
 
@@ -26,8 +27,8 @@ way. Keep this file for exactly that reason.
 | **CON10** | the **chord alone**, every brace deleted | ERROR: "No brace (chord only)" |
 | **CON11** | a brace at **θ = 20°** — above the 5° error floor, below the 30° warning floor | OK with a warning: θ outside 30–90° |
 | **CON12** | a brace **60 mm eccentric along the chord** (D/4 = 35 mm on `PIPE127STD`) | OK with a warning: eccentricity along the chord |
-| **CON13** | one brace **8° out of plane**, the other four coplanar | OK with a warning: borderline off plane |
-| **CON14** | brace tilts for which the plane cannot be found, only **fitted** | OK with the plane-fit warning; basis "closest pair" |
+| **CON13** | one brace **8° out of plane**, the other four coplanar | OK with a warning: borderline off plane. Written before the pairwise brace-plane angle — see *Expectations written before 2026-12-03* |
+| **CON14** | brace tilts for which the plane cannot be found, only **fitted** | OK with the plane-fit warning; basis "closest pair". Written before the pairwise brace-plane angle — see *Expectations written before 2026-12-03* |
 
 CON9–CON14 are copies of CON1, so they keep its five CUT operations, with one thing changed each.
 Their load effects were re-solved for the new geometry (residual 0.000 kN/kNm) and then **scaled by
@@ -39,6 +40,14 @@ deleting the braces takes their loadings with them, so its inherited load effect
 that no longer exist and the service answers 404 — the connection has no usable load effect, which
 is fine for a gate that fires before any load is read.
 
+**Expectations written before 2026-12-03.** The "expected" column was measured with the python
+pipeline and the earlier C#. Since then the C# measures the angle between the brace planes pairwise (gate
+15°, warning above 5°; the message says "angle between brace planes") instead of each brace axis against one
+fitted plane, and the chord load is read as `(End − Begin)/2`. CON13 and CON14 are the two rows whose
+warning depends on that angle, and they have **not been re-measured**: a brace tilted 8° out of the plane
+of the others is more than 8° away from their planes when θ < 90°, so CON13 may now read differently (at
+θ near 30° it can exceed the 15° gate). Re-run them before relying on the column.
+
 Three notes from building them, each of which cost an attempt:
 
 - **A tilted brace moves the plane, it does not leave it.** The plane is fitted from the members, so
@@ -47,7 +56,8 @@ Three notes from building them, each of which cost an attempt:
 - **The plane-fit warning (CON14) cannot be derived by hand.** "Are any two braces within 2° of a
   common plane" is not the builder's test: it tries each brace's own perpendicular as a candidate and
   counts inliers against that, so the answer depends on the seed. Two hand-derived spreads were
-  wrong. The tilts used come from `PlaneFitSearchTests` (marked `Explicit`), which asks the builder.
+  wrong. The tilts used came from asking the builder; the test that did so (`PlaneFitSearchTests`) no
+  longer exists.
 - **A synthetic fixture is not CON1.** `GateCoverageTests` uses a 273 mm chord with three 48.3 mm
   braces rather than CON1's angles, because CON1 relies on its CUT operations to resolve overlapping
   feet and a fixture has none — copying its bearings produced "feet overlap (gap −70 mm)" and the
@@ -160,7 +170,8 @@ Two things measured while generating these, worth knowing before editing the fil
 
 ## The two defects it catches
 
-**Sections recognised by name.** The gate used to be "the name parses as `CHS<D>/<T>`". Measured
+**Sections recognised by name.** (The C# app no longer parses a name at all: D/T come from the
+cross-section geometry.) The gate used to be "the name parses as `CHS<D>/<T>`". Measured
 against the Eurocode cross-section library that rejects 2641 of 2760 circular profiles (96 %).
 Worse, a name can be actively wrong: `PIPE127STD` is D = 141.3 mm, because 127 is the nominal
 size — so a parsed name is not merely missing, it can be confidently incorrect. CON1 is built
@@ -203,6 +214,7 @@ for conn in extract.list_connections(session, pid):
           sum(len(le["braces"]) for le in d["joint_checks"]))
 ```
 
-Verified on IDEA StatiCa 26.0 and 26.1, over both `/api/3` and `/api/4`.
+Verified on IDEA StatiCa 26.0 and 26.1, over both `/api/3` and `/api/4`. That is the python; the C# app
+supports service 26.1.0.5973 or a later 26.1.x only.
 
 Background: [`../../../PYTHON_STOPGAP.md`](../../../PYTHON_STOPGAP.md).
