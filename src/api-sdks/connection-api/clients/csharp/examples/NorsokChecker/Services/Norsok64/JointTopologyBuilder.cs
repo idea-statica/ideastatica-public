@@ -508,16 +508,6 @@ namespace NorsokChecker.Services.Norsok64
 					errors.Add(GateMessage.Plain(braceWhy));
 			}
 
-			// a name that disagrees with the model is not a reason to refuse the joint, but the
-			// reader should know the check is standing on the modelled dimensions
-			if (secC.NameDiameterMm is double chordNameD && secC.D is double chordD)
-				warnings.Add(new GateMessage(GateKind.DiameterFromModel, chord.Name ?? "Chord",
-					Value: chordNameD / 1000.0, Limit: chordD / 1000.0));
-			foreach (var bm in bracesMeta)
-				if (bm.Section.NameDiameterMm is double nameD && bm.Section.D is double modelD)
-					warnings.Add(new GateMessage(GateKind.DiameterFromModel, bm.Name,
-						Value: nameD / 1000.0, Limit: modelD / 1000.0));
-
 			if (braces.Count == 0)
 				errors.Add(GateMessage.Plain("No brace (chord only)."));
 

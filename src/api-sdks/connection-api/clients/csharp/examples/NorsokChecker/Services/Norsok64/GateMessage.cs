@@ -26,8 +26,6 @@ namespace NorsokChecker.Services.Norsok64
 		ThetaOutside,
 		/// <summary>The chord's γ = Value is outside 10–50.</summary>
 		GammaOutside,
-		/// <summary>Member's section name says Ø Value metres, the model measures Ø Limit metres.</summary>
-		DiameterFromModel,
 		/// <summary>No coplanar pair within Limit degrees; the closest-pair deviation Value is shared by Count pairs.</summary>
 		PlaneTie,
 		/// <summary>No coplanar pair within Limit degrees; the plane came from Member–Partner at Value degrees.</summary>
@@ -72,8 +70,6 @@ namespace NorsokChecker.Services.Norsok64
 			string uL = QuantityFormat.LengthLabel(d.Length);
 			string Len(double m) =>
 				QuantityFormat.ToLength(m, d.Length).ToString("F" + d.SmallLengthDecimals, c) + " " + uL;
-			string Dia(double m) =>
-				QuantityFormat.ToLength(m, d.Length).ToString("F" + d.LengthDecimals, c);
 			string Ang(double deg) => deg.ToString("F" + d.AngleDecimals, c);
 			string Rat(double v) => v.ToString("F" + d.RatioDecimals, c);
 			string Pct(double v, int? dp = null) => QuantityFormat.Percent(v, c, dp ?? d.PercentDecimals);
@@ -124,12 +120,6 @@ namespace NorsokChecker.Services.Norsok64
 				GateKind.BetaOutside => $"{Member}: β={Rat(Value)} outside 0.2–1.0.",
 				GateKind.ThetaOutside => $"{Member}: θ={Ang(Value)}° outside 30–90°.",
 				GateKind.GammaOutside => $"γ={Rat(Value)} outside 10–50.",
-
-				// "PIPE127STD" is really Ø141.3, because 127 is the nominal size: the name and the model
-				// disagreeing by more than 2 % is worth saying, WITH a unit — two bare numbers left a
-				// reader on inches with nothing to tell them these were millimetres.
-				GateKind.DiameterFromModel =>
-					$"{Member}: section name says Ø{Dia(Value)} {uL}, the model measures Ø{Dia(Limit)} {uL}.",
 
 				GateKind.PlaneTie =>
 					$"No two braces are coplanar within the {Limit.ToString("G", c)}° fit tolerance and the "

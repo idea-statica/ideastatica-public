@@ -35,15 +35,6 @@ namespace NorsokChecker.Services.Norsok64
 		/// </summary>
 		public string? GeomNote { get; set; }
 
-		/// <summary>
-		/// The diameter the section NAME implied, in mm, set only when it disagrees with the model's
-		/// <see cref="D"/> by more than 2 % — e.g. "PIPE127STD" is really Ø141.3 because 127 is the
-		/// nominal size. The topology builder turns it into a <see cref="GateKind.DiameterFromModel"/>
-		/// warning; kept as a NUMBER so that warning can be written in whatever unit the reader has
-		/// chosen when it is shown.
-		/// </summary>
-		public double? NameDiameterMm { get; set; }
-
 		public double? Fy { get; set; }         // Pa
 		public double? Fu { get; set; }         // Pa
 		public string? MaterialName { get; set; }
@@ -66,33 +57,6 @@ namespace NorsokChecker.Services.Norsok64
 				return $"{label}: {nm} is tubular but its D/T are unknown — "
 					+ (GeomNote ?? "dimensions could not be read from the model") + ".";
 			return null;
-		}
-
-		/// <summary>
-		/// CHS name → (D, T) mm; (null, null) if not parseable. Port of parse_chs, tolerant to the
-		/// catalog conventions seen in real projects: 'CHS168.3/8.0' (slash sep, dot decimals),
-		/// 'CHS457,16 - CHORD(CHS457,16)' (comma SEPARATOR + decorations), 'CHS168,3/8,0'
-		/// (slash sep, comma decimals).
-		/// </summary>
-		public static (double? D, double? T) ParseChs(string? name)
-		{
-			if (string.IsNullOrEmpty(name) || !name.ToUpperInvariant().Contains("CHS"))
-				return (null, null);
-			var inv = System.Globalization.CultureInfo.InvariantCulture;
-			// slash/x separator; decimals may be dot or comma
-			var m = System.Text.RegularExpressions.Regex.Match(name,
-				@"CHS\s*([0-9]+(?:[.,][0-9]+)?)\s*[/x×]\s*([0-9]+(?:[.,][0-9]+)?)",
-				System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-			if (m.Success)
-				return (double.Parse(m.Groups[1].Value.Replace(',', '.'), inv),
-						double.Parse(m.Groups[2].Value.Replace(',', '.'), inv));
-			// comma as the D/T separator (numbers use dot decimals)
-			m = System.Text.RegularExpressions.Regex.Match(name,
-				@"CHS\s*([0-9]+(?:\.[0-9]+)?)\s*,\s*([0-9]+(?:\.[0-9]+)?)",
-				System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-			if (m.Success)
-				return (double.Parse(m.Groups[1].Value, inv), double.Parse(m.Groups[2].Value, inv));
-			return (null, null);
 		}
 	}
 
