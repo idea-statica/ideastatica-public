@@ -28,11 +28,11 @@ namespace NorsokChecker.Services
 		}
 
 		/// <summary>
-		/// §6.4 via AUTO-TOPOLOGY (port of the python reference pipeline): chord/brace identification,
-		/// joint-plane fit, per-brace force resolution, chord-stress averaging (Begin/End), K/Y/X
-		/// force-balance classification, weighted §6.4 check per brace. One report card per brace,
-		/// enveloped over all load effects. Returns false when the topology gate rejects the joint
-		/// (verdict ERROR) — the caller may then fall back to the manual joint parameters.
+		/// §6.4 via AUTO-TOPOLOGY: chord/brace identification, joint-plane fit, per-brace force
+		/// resolution, chord-stress mean ((End − Begin)/2), K/Y/X force-balance classification,
+		/// weighted §6.4 check per brace. One report card per brace, enveloped over all load effects.
+		/// Returns false when the topology gate rejects the joint (verdict ERROR): one "Not assessed"
+		/// row per unmet condition is added to the results and no brace is checked.
 		/// </summary>
 		/// <param name="topology">
 		/// The finished topology, handed back whatever the verdict. <paramref name="results"/> carries
@@ -65,9 +65,9 @@ namespace NorsokChecker.Services
 			if (topo.Verdict.Status == "ERROR" || topo.JointChecks.Count == 0)
 			{
 				// A joint outside the scope of §6.4 has NOT passed — it has not been assessed, and
-				// an empty result set used to read as "everything passed" in the caller. One row per
-				// failed condition, as the python reference's UI lists them: joining them into a
-				// single string made a joint that failed six gates look like it failed one.
+				// an empty result set would read as "everything passed" in the caller. One row per
+				// failed condition: joining them into a single string made a joint that failed six
+				// gates look like it failed one.
 				var reasons = topo.Verdict.Errors.Count > 0
 					? topo.Verdict.Errors
 					: new List<GateMessage> { GateMessage.Plain("the joint produced no §6.4 check") };
@@ -169,11 +169,9 @@ namespace NorsokChecker.Services
 		/// <summary>
 		/// Publish the topology's warnings as results, one per warning.
 		///
-		/// They used to go to the log only, so the engineer never saw that a joint had been checked
-		/// with β, γ or θ clamped to the §6.4.3.1 range, or that an assumption had been made about
-		/// its geometry. The python reference lists them next to the errors, in a different colour,
-		/// which is what the third state (NotAssessed) now allows here too — a warning is neither a
-		/// pass nor a failure, and the joint may well be checked despite it.
+		/// The engineer has to see that a joint was checked with β, γ or θ clamped to the §6.4.3.1
+		/// range, or on an assumption about its geometry. A warning is neither a pass nor a
+		/// failure, and the joint may well be checked despite it.
 		/// </summary>
 		private static void PublishTopologyNotes(JointTopology topo, List<NorsokFormulaResult> results)
 		{

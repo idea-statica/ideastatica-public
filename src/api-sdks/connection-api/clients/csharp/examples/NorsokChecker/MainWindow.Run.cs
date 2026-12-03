@@ -135,10 +135,7 @@ namespace NorsokChecker
 						// as saved and every downstream check would silently collapse to util≈0.
 						loadEffects = await _apiClient.LoadEffect.GetLoadEffectsAsync(_projectId, con.Id, isPercentage: false);
 
-						// Refresh the grid's active/total column from what was just read. It is
-						// filled at load time, but the run can change it: with the toggle off,
-						// ActivateAllLoadEffectsAsync switches every state on, and a column still
-						// reading "4 / 15" would then contradict what was actually assessed.
+						// Refresh the grid's active/total column from what was just read.
 						con.TotalLoadEffects = loadEffects.Count;
 						con.ActiveLoadEffects = loadEffects.Count(le => le.Active);
 
@@ -147,18 +144,6 @@ namespace NorsokChecker
 						// anyway reports utilisations for a state that is not part of the design —
 						// and on an envelope it can make a disabled state the governing one.
 						// Per connection, because the switches are per connection.
-						//
-						// This filters the §6.4 side only. The CBFEM side is calculated by the engine
-						// from the project itself, and this client version (26.0.4) exposes no
-						// load-effect selector on Calculate — verified: loadEffectIds appears nowhere
-						// in its surface — so there is nothing to pass. Whether the engine itself
-						// honours the active flags is NOT verified here; if a CBFEM utilisation ever
-						// disagrees with the §6.4 set under this toggle, that is the thing to check
-						// first.
-						// `le.Active`, and not `le.Active != false`: the first version guarded a third
-						// "unstated" state on the assumption that the property was bool?. The compiler
-						// settled it — it is a plain bool, so there are two states and anything
-						// cleverer here guards a case the type system rules out.
 						if (activeLoadEffectsOnly)
 						{
 							int total = loadEffects.Count;

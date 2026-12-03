@@ -33,11 +33,12 @@ What it needs to run at all:
 
 Removed along with the chapter, and worth knowing about:
 - **`ActivateAllLoadEffectsAsync`** switched every load effect on before calculating, because the
-  26.0 client's `CalculateAsync` takes no load-effect selector. Only the CBFEM side needed it; §6.4
-  filters its own set. If CBFEM returns, so does that problem.
+  26.0 client's `CalculateAsync` took no load-effect selector. Only the CBFEM side needed it; §6.4
+  filters its own set. If CBFEM returns, check whether the 26.1 client's calculate call takes a
+  load-effect selector before bringing it back.
 - **Member thickness refinement.** `t` and `f_y` in the members grid were refined from the modelled
-  plate names in the raw results. §6.4 does not depend on it (D/T come from the IOM facet ring, per
-  connection and measured — see `Services/Norsok64/TubeFromIom.cs`), so it went with the chapter.
+  plate names in the raw results. §6.4 does not depend on it (D/T come from the cross-section
+  geometry, per connection — see `Services/Norsok64/TubeFromGeometry.cs`), so it went with the chapter.
 - **The IDEA StatiCa PDF.** The export used to write a second file via the API. Removed for the same
   reason as the chapter: the report belongs where the model is worked on.
 
