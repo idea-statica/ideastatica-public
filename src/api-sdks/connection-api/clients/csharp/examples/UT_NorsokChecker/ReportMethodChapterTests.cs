@@ -1,0 +1,62 @@
+using NorsokChecker.Models;
+using NorsokChecker.Services;
+using NorsokChecker.Services.Norsok64;
+
+namespace UT_NorsokChecker
+{
+	/// <summary>
+	/// Chapter 3 states the readings of decisions N1, d, e and f, and no longer calls the exact
+	/// K/Y/X shares conservative.
+	/// </summary>
+	[TestFixture]
+	public class ReportMethodChapterTests
+	{
+		private static readonly string Html = Build();
+
+		private static string Build()
+		{
+			var (topo, results) = ReportNotesTests.Joint(60.0, withWarning: false);
+			return NorsokHtmlReportGenerator.GenerateReport("probe.ideaCon",
+				new List<(string, List<NorsokFormulaResult>)> { ("CON1", results) },
+				topologies: new Dictionary<string, JointTopology> { ["CON1"] = topo });
+		}
+
+		[Test]
+		public void TheExactSharesAreStatedAndNotCalledConservative()
+		{
+			Assert.Multiple(() =>
+			{
+				Assert.That(Html, Does.Contain("Classification uses the exact K/Y/X shares; the &plusmn;10 % simplification "
+					+ "(classifying a nearly balanced brace as purely K) is not applied"));
+				Assert.That(Html, Does.Contain("the difference to the simplification is small and can go either way"));
+				Assert.That(Html, Does.Not.Contain("on the safe side where Q<sub>g</sub> &gt; 1"));
+			});
+		}
+
+		[Test]
+		public void TheLimitingPassKeepsTheActualDimensionsAndTakesTheLesserResistance()
+		{
+			Assert.Multiple(() =>
+			{
+				Assert.That(Html, Does.Contain("set to the infringed limit, keeping the actual d, D, T and t; sin&thinsp;&theta; uses the limited &theta;"));
+				Assert.That(Html, Does.Contain("is the lesser of the two calculations"));
+			});
+		}
+
+		[Test]
+		public void AMixedBraceUsesTheArithmeticAverageWeightedByTheShares()
+		{
+			Assert.That(Html, Does.Contain("arithmetic average of the class resistances, weighted by each class's share of the axial force (&sect;6.4.3.2"));
+		}
+
+		[Test]
+		public void AKGapOverDKeepsKWithQgAndShowsANote()
+		{
+			Assert.Multiple(() =>
+			{
+				Assert.That(Html, Does.Contain("<strong>K gaps (&sect;6.4.1).</strong>"));
+				Assert.That(Html, Does.Contain("so the check keeps K with Q<sub>g</sub> and shows the note"));
+			});
+		}
+	}
+}

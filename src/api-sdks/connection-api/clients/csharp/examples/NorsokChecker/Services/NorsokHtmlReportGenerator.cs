@@ -566,19 +566,19 @@ namespace NorsokChecker.Services
 			// justification for taking forces at the node; a reference the reader cannot open is not
 			// a basis, and naming it as internal did not make it one. The statement stands on its own.
 			sb.AppendLine("  <p><strong>Sign conventions.</strong> N is positive in TENSION. "
-				+ "M<sub>y</sub> is in-plane and M<sub>z</sub> out-of-plane bending <em>of the joint "
-				+ "plane</em> (eq 6.57, &sect;6.4.3.6), not of a member's local y and z. Section "
+				+ "M<sub>y</sub> is in-plane and M<sub>z</sub> out-of-plane bending <em>of the brace's "
+				+ "chord&ndash;brace plane</em> (eq 6.57, &sect;6.4.3.6), not of a member's local y and z. Section "
 				+ "forces are taken AT THE NODE and projected without an r&times;F transfer.</p>");
 
 			// OUR READING OF "IMPOSED LIMITING PARAMETERS", stated once. The cards show both passes
 			// of §6.4.3.1 with their resistances but not how pass b) was formed, and the clause does
 			// not say which quantities the limit replaces. This is where the reader learns it.
 			sb.AppendLine("  <p><strong>&sect;6.4.3.1 outside the validity range.</strong> The "
-				+ "resistance is the lesser of two passes: actual geometry, and the infringing "
-				+ "parameter (&beta;, &gamma;, &theta;, g/D) set to its limit. The limit replaces the "
-				+ "parameter in Q<sub>u</sub>, Q<sub>g</sub>, Q<sub>&beta;</sub> and sin&thinsp;&theta;; "
-				+ "the measured dimensions D, T, d, t stay. This is our reading of &ldquo;imposed "
-				+ "limiting parameters&rdquo;.</p>");
+				+ "capacity is also computed with &beta;, &gamma;, &theta; (and g/D for K) set to the "
+				+ "infringed limit, keeping the actual d, D, T and t; sin&thinsp;&theta; uses the "
+				+ "limited &theta;. Each resistance (N<sub>Rd</sub>, M<sub>y,Rd</sub>, M<sub>z,Rd</sub>) "
+				+ "is the lesser of the two calculations. The clause does not say which quantities the "
+				+ "limit replaces; this is our reading of &ldquo;imposed limiting parameters&rdquo;.</p>");
 
 			sb.AppendLine("  <p><strong>How K, X and Y are allocated.</strong> The norm gives no allocation "
 				+ "rule. Per chord side, each brace force is used once: with q = N&middot;sin&thinsp;&theta; "
@@ -597,10 +597,23 @@ namespace NorsokChecker.Services
 			// brace to pure K (KyxClassifier.DefaultGate); this tool leaves the gate at zero and
 			// prints the shares as computed. A reader who applies the allowance by hand would
 			// otherwise find a different classification with nothing to explain it.
-			sb.AppendLine("  <p><strong>Classification is not rounded.</strong> &sect;6.4.2 allows "
-				+ "a brace balanced to within 10 % by same-side braces to count as pure K. This "
-				+ "report does not use that allowance; the K, Y and X shares are printed as computed. "
-				+ "A choice of this tool, on the safe side where Q<sub>g</sub> &gt; 1.</p>");
+			sb.AppendLine("  <p><strong>Classification is not rounded.</strong> Classification uses the "
+				+ "exact K/Y/X shares; the &plusmn;10 % simplification (classifying a nearly balanced "
+				+ "brace as purely K) is not applied, and the shares are printed as computed. The exact "
+				+ "shares are not conservative in general: the difference to the simplification is small "
+				+ "and can go either way.</p>");
+
+			sb.AppendLine("  <p><strong>Mixed K/Y/X.</strong> For a brace whose force is a mixture of "
+				+ "classes, N<sub>Rd</sub> is the arithmetic average of the class resistances, weighted "
+				+ "by each class's share of the axial force (&sect;6.4.3.2; the same as ISO 19902 "
+				+ "Eq. A.14.3-2 and API RP 2A).</p>");
+
+			sb.AppendLine("  <p><strong>K gaps (&sect;6.4.1).</strong> The gap of a simple K joint "
+				+ "<em>should</em> be larger than 50 mm and less than D &mdash; a detailing "
+				+ "recommendation, so no verdict depends on it. A K gap that carries a K share and "
+				+ "lies outside that range is shown as a note. For g &gt; D, Comm. 6.4.2 says the K "
+				+ "resistance could revert to that of a Y joint; no standard gives a threshold or a "
+				+ "rule, so the check keeps K with Q<sub>g</sub> and shows the note.</p>");
 
 			// THE MAGNITUDES IN EQ (6.57), stated as OURS.
 			//
