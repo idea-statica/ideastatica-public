@@ -39,7 +39,7 @@ namespace UT_NorsokChecker
 				thetaDeg: 45.0, g: 0.047,
 				frK: 0.19, frY: 0.38, frX: 0.43,
 				nSd: -88.8e3, mipSd: -1.2e3, mopSd: 2.4e3,
-				sigmaASd: 9.27e6, sigmaMySd: -25.48e6, sigmaMzSd: 0.0,
+				sigmaASd: 9.27e6, sigmaMySd: 25.48e6, sigmaMzSd: 0.0,
 				gammaM: 1.15);
 			var res = Norsok64Engine.CheckJoint(inp);
 			return new JointCheckRow
@@ -50,14 +50,21 @@ namespace UT_NorsokChecker
 					Name = "M3", FrK = 0.19, FrY = 0.38, FrX = 0.43,
 					NSd = -88.8e3, MipSd = -1.2e3, MopSd = 2.4e3,
 				},
-				// CONSISTENT ON PURPOSE: σ_a = N/A and σ_my = −M·(side·R)/I must hold for these
+				// CONSISTENT ON PURPOSE: σ_a = N/A and σ_my = M·(side·R)/I must hold for these
 				// numbers, or this test measures the fixture rather than the report. N = 25.5 kN
-				// over A = 2747.7 mm² gives 9.27 MPa; M = 2.2047 kN·m over I/R gives −25.48 MPa.
+				// over A = 2747.7 mm² gives 9.27 MPa; M = 2.2047 kN·m over I/R gives +25.48 MPa.
+				// The sides are the internal forces through the node (Begin already converted), so
+				// their mean is the printed N and M_y: (30 + 20.94)/2 and (2.5 + 1.9094)/2.
 				ChordStress = new ChordStressRow
 				{
-					Name = "M3", SigmaA = 9.27e6, SigmaMy = -25.48e6, SigmaMz = 0.0,
+					Name = "M3", SigmaA = 9.27e6, SigmaMy = 25.48e6, SigmaMz = 0.0,
 					A = 2.7477e-3, I = 6.1e-6, R = 0.0705,
 					NChord = 25.47e3, MipChord = 2.2047e3, MopChord = 0.0, Side = 1,
+					Sides =
+					{
+						new ChordSideLoad("Begin", 20.94e3, 1.9094e3, 0.0),
+						new ChordSideLoad("End", 30.0e3, 2.5e3, 0.0),
+					},
 				},
 				DomClass = "X",
 				Util = res.UtilWeighted, Passed = res.Passed,

@@ -1823,11 +1823,16 @@ namespace NorsokChecker.Services
 				sb.AppendLine("      <p class='deriv-h'>Chord stress derivation &mdash; chord loads at "
 					+ "the joint, averaged &rarr; &sigma; (&sect;6.4.3.4, p.31)</p>");
 				sb.AppendLine("      <p class='deriv-note'>The continuous chord carries one section "
-					+ "loading at each end of the joint (Begin and End of the member). &sect;6.4.3.4 says "
-					+ "the average of the chord loads and bending moments on either side of the brace "
-					+ "intersection should be used in eq (6.54)/(6.55); both sides are listed, the "
-					+ "average is what enters &sigma;. Resolved into this brace's plane, on the chord "
-					+ $"face <b>{(st.Side >= 0 ? "+ey" : "&minus;ey")}</b>.</p>");
+					+ "loading at each end of the joint (Begin and End of the member), given as actions "
+					+ "on the node: +N at Begin is compression, +N at End is tension. The Begin loading "
+					+ "is therefore <b>sign-converted</b> (all six components) to the internal force "
+					+ "through the node, so both sides are in the same sense. &sect;6.4.3.4 says the "
+					+ "average of the chord loads and bending moments on either side of the brace "
+					+ "intersection should be used in eq (6.54)/(6.55): the mean is (End &minus; Begin)/2 "
+					+ "of the stored loadings &mdash; the two sides below added and divided by 2. The "
+					+ "divisor is always 2; an end with no loading counts as zero. Both sides are "
+					+ "listed, the mean is what enters &sigma;. Resolved into this brace's plane, on the "
+					+ $"chord face <b>{(st.Side >= 0 ? "+ey" : "&minus;ey")}</b>.</p>");
 				sb.AppendLine("      <table class='deriv-table'>");
 				// y/z here too, with a ,chord index. These are NOT terms of eq (6.57) — they are the
 				// chord's own moments, on the way to sigma — but they are resolved into the SAME
@@ -1843,11 +1848,16 @@ namespace NorsokChecker.Services
 				sb.AppendLine("        <tr><th>position</th><th>N<sub>chord</sub></th>"
 					+ "<th>M<sub>y,chord</sub></th><th>M<sub>z,chord</sub></th></tr>");
 				foreach (var side in st.Sides)
-					sb.AppendLine($"        <tr><td>{Esc(side.Label)}</td>"
+					sb.AppendLine($"        <tr><td>{ChordSideLabel(side.Label)}</td>"
 						+ $"<td>{F(cF(side.N), disp.ForceDecimals, disp.ForceFormat)} {uF}</td>"
 						+ $"<td>{F(cM(side.Mip), disp.MomentDecimals, disp.MomentFormat)} {uM}</td>"
 						+ $"<td>{F(cM(side.Mop), disp.MomentDecimals, disp.MomentFormat)} {uM}</td></tr>");
-				sb.AppendLine($"        <tr><td><b>average</b></td>"
+				foreach (var missing in new[] { "Begin", "End" }.Where(e => st.Sides.All(sd => sd.Label != e)))
+					sb.AppendLine($"        <tr><td>{missing} &mdash; no loading, counted as zero</td>"
+						+ $"<td>{F(0, disp.ForceDecimals, disp.ForceFormat)} {uF}</td>"
+						+ $"<td>{F(0, disp.MomentDecimals, disp.MomentFormat)} {uM}</td>"
+						+ $"<td>{F(0, disp.MomentDecimals, disp.MomentFormat)} {uM}</td></tr>");
+				sb.AppendLine($"        <tr><td><b>mean = (End &minus; Begin)/2</b></td>"
 					+ $"<td><b>{F(cF(st.NChord), disp.ForceDecimals, disp.ForceFormat)} {uF}</b></td>"
 					+ $"<td><b>{F(cM(st.MipChord), disp.MomentDecimals, disp.MomentFormat)} {uM}</b></td>"
 					+ $"<td><b>{F(cM(st.MopChord), disp.MomentDecimals, disp.MomentFormat)} {uM}</b></td></tr>");
@@ -1860,6 +1870,19 @@ namespace NorsokChecker.Services
 						+ $@"I={Fk(iMm4, disp.InertiaDecimals, disp.InertiaFormat)}\,{kI},\ "
 						+ $@"R={Fk(rMm, disp.SmallLengthDecimals, disp.LengthFormat)}\,{kL}");
 
+				// The mean, substituted: the two sides as printed above (Begin already converted), a
+				// missing end as zero, divided by 2. Moments are the same sum and are not repeated.
+				if (st.Sides.Count > 0)
+				{
+					double nBegin = st.Sides.Where(sd => sd.Label == "Begin").Sum(sd => sd.N);
+					double nEnd = st.Sides.Where(sd => sd.Label == "End").Sum(sd => sd.N);
+					Step(sb, "N<sub>chord</sub> &mdash; mean of the two sides, divisor 2 "
+						+ "(M<sub>y,chord</sub> and M<sub>z,chord</sub> likewise)",
+						@"N_{chord} = \dfrac{N_{End} + N_{Begin}^{\text{conv.}}}{2}",
+						$@"\dfrac{{{SigP(cF(nEnd))}\,{kF} + {SigP(cF(nBegin))}\,{kF}}}{{2}}",
+						$@"{Fk(cF(st.NChord), disp.ForceDecimals, disp.ForceFormat)}\,{kF}");
+				}
+
 				// The area was printed as `{aMm2/1e3}×10³ mm²` with the exponent written as literal
 				// text — true for millimetres and false for every other unit. Sci() takes it from the
 				// value, which is what the neighbouring I already does.
@@ -1869,10 +1892,10 @@ namespace NorsokChecker.Services
 					$@"{Fk(sa, disp.StressDecimals, disp.StressFormat)}\,{kS}");
 
 				Step(sb, $"&sigma;<sub>my</sub> &mdash; in-plane bending, chord face "
-					+ (st.Side >= 0 ? "+ey" : "&minus;ey") + " (z = side&middot;R), sign FLIPPED so "
+					+ (st.Side >= 0 ? "+ey" : "&minus;ey") + " (z = side&middot;R), "
 					+ "+ = compression in the footprint (eq 6.54 note)",
-					@"\sigma_{my,Sd} = -\dfrac{M_{y,chord}\cdot(\text{side}\cdot R)}{I}",
-					$@"-\dfrac{{{Sig(cM(st.MipChord))}\,{kM}\cdot({(st.Side >= 0 ? "+" : "-")}1\cdot "
+					@"\sigma_{my,Sd} = \dfrac{M_{y,chord}\cdot(\text{side}\cdot R)}{I}",
+					$@"\dfrac{{{Sig(cM(st.MipChord))}\,{kM}\cdot({(st.Side >= 0 ? "+" : "-")}1\cdot "
 						+ $@"{N(rMm, disp.SmallLengthDecimals)}\,{kL})}}{{{Sci(iMm4)}\,{kI}}}{smFactor}",
 					$@"{Fk(smy, disp.StressDecimals, disp.StressFormat)}\,{kS}");
 
@@ -2786,6 +2809,11 @@ namespace NorsokChecker.Services
 		/// is an English-language standard. A Czech localisation, if it ever comes, changes this one
 		/// method.
 		/// </summary>
+		/// <summary>The row label of one chord side: Begin is sign-converted to the internal force.</summary>
+		private static string ChordSideLabel(string label) => label == "Begin"
+			? "Begin &mdash; sign-converted to the internal force"
+			: Esc(label);
+
 		private static string Pct(double ratio, int decimals) =>
 			ratio > UtilCap
 				? "&gt; 999 %"
