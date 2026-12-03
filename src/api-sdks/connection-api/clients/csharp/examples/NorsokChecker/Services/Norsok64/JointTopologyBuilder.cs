@@ -414,9 +414,45 @@ namespace NorsokChecker.Services.Norsok64
 				});
 			}
 
+			topo.Verdict.Notes.AddRange(GapNotes(topo, (secC.D ?? 0.0) / 1000.0));
+
 			// STEP 4: NORSOK §6.4 check per brace per LE
 			topo.JointChecks = JointCheckOrchestrator.RunAll(topo);
 			return topo;
+		}
+
+		/// <summary>Below this a K gap is under the §6.4.1 recommended minimum for simple K joints (mm).</summary>
+		public const double KGapMinMm = 50.0;
+
+		/// <summary>
+		/// §6.4.1: "The gap for simple K-joints should be larger than 50 mm and less than D". A detailing
+		/// recommendation, not a validity limit, so it only produces a note. One note per brace pair whose
+		/// gap carries a K share in at least one load effect (after the proportional K allocation that may
+		/// be a far gap too). An overlap (negative gap) is the Overlap error, not a note. A value on a
+		/// limit is within it, to the same 1e-6 tolerance as <see cref="RangeLimits"/>.
+		/// </summary>
+		internal static List<GateMessage> GapNotes(JointTopology topo, double chordDiameterM)
+		{
+			const double tolMm = 1e-6;
+			var carriesK = new HashSet<(string, string)>();
+			foreach (var le in topo.Classification)
+				foreach (var row in le.Rows)
+					foreach (var kc in row.KComponents)
+						if (kc.Q > 0.0 && kc.GapM != null)
+							carriesK.Add(string.CompareOrdinal(row.Name, kc.Partner) <= 0
+								? (row.Name, kc.Partner) : (kc.Partner, row.Name));
+
+			var notes = new List<GateMessage>();
+			foreach (var g in topo.Gaps.Where(g => g.Known && carriesK.Contains(
+				string.CompareOrdinal(g.A, g.B) <= 0 ? (g.A, g.B) : (g.B, g.A))))
+			{
+				double gMm = g.GapM * 1000.0;
+				if (gMm >= 0.0 && gMm < KGapMinMm - tolMm)
+					notes.Add(new GateMessage(GateKind.KGapSmall, g.A, g.B, Value: g.GapM, Limit: KGapMinMm / 1000.0));
+				else if (chordDiameterM > 0 && gMm > chordDiameterM * 1000.0 + tolMm)
+					notes.Add(new GateMessage(GateKind.KGapLarge, g.A, g.B, Value: g.GapM, Limit: chordDiameterM));
+			}
+			return notes;
 		}
 
 		/// <summary>The angle between two planes given by their unit normals, in degrees, 0-90.</summary>

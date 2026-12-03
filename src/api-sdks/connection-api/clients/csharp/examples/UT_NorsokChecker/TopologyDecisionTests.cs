@@ -158,6 +158,171 @@ namespace UT_NorsokChecker
 			Assert.That(topo.Gaps[0].GapM * 1000.0, Is.EqualTo(295.8918622598).Within(1e-6));
 		}
 
+		// Gap notes (decisions f and g). Two braces at theta 90 deg on one chord face (D = 500 mm, d = 100 mm)
+		// have the gap g = 2 s - d for axes shifted +-s along the chord, so s = (g + 100 mm) / 2.
+		private static JointTopology TwoParallelBraces(double gapMm, double nA, double nB)
+		{
+			double s = (gapMm + 100.0) / 2000.0;
+			return SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 10),
+				SyntheticJoint.Brace(2, "A", 90.0, 0.0, 100, originX: -s),
+				SyntheticJoint.Brace(3, "B", 90.0, 0.0, 100, originX: s),
+			}, SyntheticJoint.Load(1, (2, nA), (3, nB)));
+		}
+
+		[TestCase(49.0, GateKind.KGapSmall)]
+		[TestCase(0.0, GateKind.KGapSmall)]
+		[TestCase(50.0, null)]
+		[TestCase(60.0, null)]
+		[TestCase(500.0, null)]
+		[TestCase(501.0, GateKind.KGapLarge)]
+		public void AKGapOutsideFiftyMillimetresToDGetsANote(double gapMm, GateKind? expected)
+		{
+			var topo = TwoParallelBraces(gapMm, 100e3, -100e3);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Gaps[0].GapM * 1000.0, Is.EqualTo(gapMm).Within(1e-9), "rig: the gap built");
+				Assert.That(topo.Classification[0].Rows[0].FrK, Is.EqualTo(1.0).Within(1e-9), "rig: it carries K");
+				Assert.That(topo.Verdict.Notes.Select(n => n.Kind),
+					Is.EqualTo(expected is GateKind k ? new[] { k } : Array.Empty<GateKind>()));
+			});
+		}
+
+		[Test]
+		public void TheSmallGapNoteSaysWhatItMeansAndNamesTheValue()
+		{
+			var note = TwoParallelBraces(49.0, 100e3, -100e3).Verdict.Notes.Single();
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(new[] { note.Member, note.Partner }, Is.EquivalentTo(new[] { "A", "B" }));
+				Assert.That(note.Value, Is.EqualTo(0.049).Within(1e-12));
+				Assert.That(note.Clause, Is.EqualTo("6.4.1"));
+				Assert.That(note.Render(), Does.Contain("K gap g = 49.0 mm < 50 mm")
+					.And.Contain("below the recommended minimum for simple K joints")
+					.And.Contain("The check is unaffected."));
+			});
+		}
+
+		[Test]
+		public void TheLargeGapNoteSaysTheKResistanceCouldRevertToY()
+		{
+			var note = TwoParallelBraces(501.0, 100e3, -100e3).Verdict.Notes.Single();
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(note.Value, Is.EqualTo(0.501).Within(1e-12));
+				Assert.That(note.Limit, Is.EqualTo(0.5).Within(1e-12), "D of the chord");
+				Assert.That(note.Render(), Does.Contain("K gap g = 501.0 mm > D = 500.0 mm")
+					.And.Contain("could revert to that of a Y joint (Comm. 6.4.2)")
+					.And.Contain("The check keeps K with Q_g."));
+			});
+		}
+
+		[Test]
+		public void ANoteDoesNotChangeTheVerdictOrCountAsAWarning()
+		{
+			var withNote = TwoParallelBraces(30.0, 100e3, -100e3);
+			var without = TwoParallelBraces(60.0, 100e3, -100e3);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(withNote.Verdict.Notes, Has.Count.EqualTo(1));
+				Assert.That(without.Verdict.Notes, Is.Empty);
+				Assert.That(withNote.Verdict.Status, Is.EqualTo(without.Verdict.Status));
+				Assert.That(withNote.Verdict.Warnings, Has.Count.EqualTo(without.Verdict.Warnings.Count));
+				Assert.That(withNote.Verdict.Errors, Has.Count.EqualTo(without.Verdict.Errors.Count));
+			});
+		}
+
+		[Test]
+		public void ANoteIsNotPublishedAsAWarningResult()
+		{
+			var topo = TwoParallelBraces(30.0, 100e3, -100e3);
+			var runner = new NorsokChecker.Services.NorsokCheckRunner(null!, Guid.Empty, _ => { });
+			var results = new List<NorsokChecker.Models.NorsokFormulaResult>();
+
+			runner.EvaluateJointChecksFromTopology(topo.Chord == null ? new List<JointMemberData>()
+				: new[] { topo.Chord }.Concat(topo.Braces).ToList(),
+				new List<ConLoadEffect> { SyntheticJoint.Load(1, (2, 100e3), (3, -100e3)) }, results);
+
+			Assert.That(results.Where(r => r.Gate is { Kind: GateKind.KGapSmall or GateKind.KGapLarge }), Is.Empty);
+		}
+
+		[Test]
+		public void AGapWithoutAKShareGetsNoNote()
+		{
+			// both braces in tension: nothing balances, no K, so the 30 mm gap is not a K gap
+			var topo = TwoParallelBraces(30.0, 100e3, 100e3);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Classification[0].Rows.Select(r => r.FrK), Has.All.EqualTo(0.0));
+				Assert.That(topo.Verdict.Notes, Is.Empty);
+			});
+		}
+
+		[Test]
+		public void AnOverlapStaysAnErrorAndGetsNoNote()
+		{
+			var topo = TwoParallelBraces(-20.0, 100e3, -100e3);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(topo.Verdict.Status, Is.EqualTo("ERROR"));
+				Assert.That(topo.Verdict.Errors.Select(e => e.Kind), Does.Contain(GateKind.Overlap));
+				Assert.That(topo.Verdict.Notes, Is.Empty);
+			});
+		}
+
+		// A at -350, B at 0, C at +350 mm, all theta 90 on one face: gaps A-B and B-C 250 mm, A-C 600 mm (> D).
+		private static JointTopology ThreeBraces(double nA, double nB, double nC, params ConLoadEffect[] more)
+			=> SyntheticJoint.Build(new[]
+			{
+				SyntheticJoint.Chord(500, 10),
+				SyntheticJoint.Brace(2, "A", 90.0, 0.0, 100, originX: -0.35),
+				SyntheticJoint.Brace(3, "B", 90.0, 0.0, 100, originX: 0.0),
+				SyntheticJoint.Brace(4, "C", 90.0, 0.0, 100, originX: 0.35),
+			}, new[] { SyntheticJoint.Load(1, (2, nA), (3, nB), (4, nC)) }.Concat(more).ToArray());
+
+		[Test]
+		public void AFarGapThatCarriesPartOfTheKGetsTheLargeGapNote()
+		{
+			// A +1000 against B -500 and C -500: after the proportional allocation A sends 500 across
+			// the near gap and 500 across the far one, which is 600 mm > D = 500 mm
+			var topo = ThreeBraces(1000e3, -500e3, -500e3);
+
+			var kOfA = topo.Classification[0].Rows.First(r => r.Name == "A").KComponents;
+			Assert.Multiple(() =>
+			{
+				Assert.That(kOfA.Select(k => k.Partner), Is.EquivalentTo(new[] { "B", "C" }), "rig: A is balanced by both");
+				var note = topo.Verdict.Notes.Single();
+				Assert.That(note.Kind, Is.EqualTo(GateKind.KGapLarge));
+				Assert.That(new[] { note.Member, note.Partner }, Is.EquivalentTo(new[] { "A", "C" }));
+				Assert.That(note.Value, Is.EqualTo(0.6).Within(1e-12));
+			});
+		}
+
+		[Test]
+		public void AFarGapWithoutAKShareGetsNoNote()
+		{
+			// A and C both in tension against B: A-C is 600 mm but no K passes across it
+			var topo = ThreeBraces(1000e3, -2000e3, 1000e3);
+
+			Assert.That(topo.Verdict.Notes, Is.Empty);
+		}
+
+		[Test]
+		public void AGapNoteIsGivenOncePerBracePairNotPerLoadCase()
+		{
+			var topo = ThreeBraces(1000e3, -500e3, -500e3, SyntheticJoint.Load(2, (2, 600e3), (3, -300e3), (4, -300e3)));
+
+			Assert.That(topo.Classification, Has.Count.EqualTo(2));
+			Assert.That(topo.Verdict.Notes, Has.Count.EqualTo(1));
+		}
+
 		[Test]
 		public void BracePlanesTenDegreesApartAreAssessedWithAWarning()
 		{

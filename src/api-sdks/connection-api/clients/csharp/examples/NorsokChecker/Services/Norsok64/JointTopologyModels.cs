@@ -199,6 +199,12 @@ namespace NorsokChecker.Services.Norsok64
 		public string Status { get; set; } = "OK";   // OK | WARNING | ERROR
 		public List<GateMessage> Errors { get; set; } = new();
 		public List<GateMessage> Warnings { get; set; } = new();
+
+		/// <summary>
+		/// Informational remarks about the check (a K gap outside the recommended 50 mm to D). A note
+		/// never changes <see cref="Status"/>, and is not a warning: nothing is assumed or clamped.
+		/// </summary>
+		public List<GateMessage> Notes { get; set; } = new();
 	}
 
 	/// <summary>One brace's section forces resolved into its joint sub-plane (SI: N, N·m).</summary>

@@ -34,6 +34,10 @@ namespace NorsokChecker.Services.Norsok64
 		PlaneNoPair,
 		/// <summary>The K/Y/X classifier's shortcut: leftover Value (ratio) ≤ gate Limit (ratio) → pure K.</summary>
 		KGateShortcut,
+		/// <summary>A K gap Member–Partner of Value metres, under the §6.4.1 recommended minimum Limit metres. A note.</summary>
+		KGapSmall,
+		/// <summary>A K gap Member–Partner of Value metres, over the chord diameter Limit metres. A note.</summary>
+		KGapLarge,
 	}
 
 	/// <summary>
@@ -138,6 +142,15 @@ namespace NorsokChecker.Services.Norsok64
 				GateKind.KGateShortcut =>
 					$"balanced to {Pct(Value)} <= gate {Pct(Limit, 0)} -> 100 % K",
 
+				// §6.4.1 is stated in millimetres, so its 50 mm keeps that unit whatever the reader chose;
+				// the measured gap and D follow the reader's units.
+				GateKind.KGapSmall =>
+					$"{Member}-{Partner}: K gap g = {Len(Value)} < 50 mm: below the recommended minimum for "
+					+ "simple K joints (§6.4.1, detailing). The check is unaffected.",
+				GateKind.KGapLarge =>
+					$"{Member}-{Partner}: K gap g = {Len(Value)} > D = {Len(Limit)} (§6.4.1); the K resistance "
+					+ "could revert to that of a Y joint (Comm. 6.4.2). The check keeps K with Q_g.",
+
 				_ => Text ?? Kind.ToString(),
 			};
 		}
@@ -153,6 +166,7 @@ namespace NorsokChecker.Services.Norsok64
 			GateKind.BetaOutside or GateKind.ThetaOutside or GateKind.GammaOutside => "6.4.3.1",
 			GateKind.OffPlaneWarn or GateKind.OffPlaneError or GateKind.PlaneTie
 				or GateKind.PlanePair or GateKind.PlaneNoPair => "6.4.2",
+			GateKind.KGapSmall or GateKind.KGapLarge => "6.4.1",
 			_ => "6.4",
 		};
 

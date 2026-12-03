@@ -55,6 +55,7 @@ namespace NorsokChecker.Services
 				 $"plane fit: {topo.PlaneFitBasis}, verdict={topo.Verdict.Status}");
 			foreach (var e in topo.Verdict.Errors) _log($"      [E] {e}");
 			foreach (var w in topo.Verdict.Warnings) _log($"      [W] {w}");
+			foreach (var n in topo.Verdict.Notes) _log($"      [N] {n}");
 
 			// Warnings are published whatever the verdict: they say the check ran with clamped
 			// parameters (§6.4.3.1) or on an assumption, and that belongs in the results, not only
