@@ -865,12 +865,13 @@
                                                       VerticalGridLinesBrush="#DCE3E8"
                                                       HorizontalGridLinesBrush="#ECF0F3"
                                                       BorderThickness="0" FontSize="11.5"
+                                                      HorizontalAlignment="Left"
                                                       md:DataGridAssist.CellPadding="8 3">
                                                 <DataGrid.Columns>
                                                     <DataGridTextColumn Header="quantity" Binding="{Binding Quantity}" Width="SizeToCells" MinWidth="80"/>
-                                                    <DataGridTextColumn Header="X" Binding="{Binding X}" Width="*" MinWidth="60"/>
-                                                    <DataGridTextColumn Header="Y" Binding="{Binding Y}" Width="*" MinWidth="60"/>
-                                                    <DataGridTextColumn Header="Z" Binding="{Binding Z}" Width="*" MinWidth="60"/>
+                                                    <DataGridTextColumn Header="X" Binding="{Binding X}" Width="SizeToCells" MinWidth="70"/>
+                                                    <DataGridTextColumn Header="Y" Binding="{Binding Y}" Width="SizeToCells" MinWidth="70"/>
+                                                    <DataGridTextColumn Header="Z" Binding="{Binding Z}" Width="SizeToCells" MinWidth="70"/>
                                                     <DataGridTextColumn Header="state" Binding="{Binding State}" Width="SizeToHeader" MinWidth="44"/>
                                                 </DataGrid.Columns>
                                             </DataGrid>
@@ -926,7 +927,7 @@
                                                                         HeaderStyle="{StaticResource SubscriptColumnHeader}"/>
                                                     <DataGridTextColumn x:Name="ColBfMtor" Binding="{Binding Mtor}" Width="SizeToHeader" MinWidth="68"
                                                                         HeaderStyle="{StaticResource SubscriptColumnHeader}"/>
-                                                    <DataGridTextColumn Header="face" Binding="{Binding Face}" Width="SizeToHeader" MinWidth="58"/>
+                                                    <DataGridTextColumn Header="face" Binding="{Binding Face}" Width="SizeToCells" MinWidth="58"/>
                                                     <DataGridTextColumn x:Name="ColBfNChord" Binding="{Binding NChord}" Width="SizeToHeader" MinWidth="72"
                                                                         HeaderStyle="{StaticResource SubscriptColumnHeader}"/>
                                                     <DataGridTextColumn x:Name="ColBfMyChord" Binding="{Binding MipChord}" Width="SizeToHeader" MinWidth="88"
