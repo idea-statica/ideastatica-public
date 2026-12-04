@@ -293,6 +293,33 @@ namespace NorsokChecker.Services.Norsok64
 		public GateMessage? GateNote { get; set; }
 	}
 
+	/// <summary>
+	/// One brace's line of the joint-wide allocation of one load effect, in newtons.
+	/// <see cref="AbsQ"/> = |N·sinθ|; <see cref="K"/>, <see cref="X"/> and <see cref="Y"/> are the
+	/// classifier's own shares of it (the K gate included). <see cref="Left"/> is what remains after
+	/// K and is what X and Y split; <see cref="GateAbsorbed"/> is the left-over the K gate counted as
+	/// K, which is then no longer left.
+	/// </summary>
+	public sealed record KyxBraceShare(string Name, int Side, double NSd, double ThetaDeg, double AbsQ,
+		bool Tension, double K, double Left, double X, double Y, double GateAbsorbed);
+
+	/// <summary>One chord face's K balance: Σ|q| of the tension braces, of the compression braces, and the smaller.</summary>
+	public sealed record KyxFaceBalance(int Side, double SumT, double SumC, double KBal);
+
+	/// <summary>
+	/// One X pool: the left-overs of the tension (or compression) braces on each face, and the smaller
+	/// of the two sums. Only pools with a brace on both faces exist.
+	/// </summary>
+	public sealed record KyxXPool(bool Tension, double SumPlusFace, double SumMinusFace, double XBal);
+
+	/// <summary>
+	/// The joint-level numbers of one load effect's K/Y/X allocation (N): the whole of what the
+	/// classifier computed, so a reader can redo the shares by hand. <see cref="NetQ"/> is Σq and
+	/// <see cref="NetY"/> is Σ sign(q)·Y; they are equal unless the K gate moved a left-over into K.
+	/// </summary>
+	public sealed record KyxAllocation(IReadOnlyList<KyxBraceShare> Braces, IReadOnlyList<KyxFaceBalance> Faces,
+		IReadOnlyList<KyxXPool> XPools, double NetQ, double NetY);
+
 	/// <summary>Per-load-effect wrapper used by forces / stresses / classification / checks.</summary>
 	public sealed class PerLoadEffect<T>
 	{
@@ -324,6 +351,8 @@ namespace NorsokChecker.Services.Norsok64
 		public ChordStressRow? ChordStress { get; set; }
 		/// <summary>Classification driving the weighted resistance.</summary>
 		public KyxClass? Classification { get; set; }
+		/// <summary>The whole joint's allocation in this load effect, the same for every brace of it.</summary>
+		public KyxAllocation? Allocation { get; set; }
 
 		/// <summary>
 		/// Stamped on the winner of <see cref="JointEnvelope.Pick"/>: the load effect this brace's
@@ -395,6 +424,8 @@ namespace NorsokChecker.Services.Norsok64
 		public List<PerLoadEffect<BraceForceRow>> BraceForces { get; set; } = new();
 		public List<PerLoadEffect<ChordStressRow>> ChordStresses { get; set; } = new();
 		public List<PerLoadEffect<KyxClass>> Classification { get; set; } = new();
+		/// <summary>The joint-wide allocation behind <see cref="Classification"/>, by load-effect id.</summary>
+		public Dictionary<int, KyxAllocation> Allocations { get; set; } = new();
 
 		/// <summary>
 		/// Node-equilibrium residual per load effect. One row per LE, in the same order as

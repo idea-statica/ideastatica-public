@@ -403,11 +403,12 @@ namespace NorsokChecker.Services.Norsok64
 				var geom = leForces.Rows.Select(r => new KyxClassifier.BraceGeom(
 					r.Name, sideByName.GetValueOrDefault(r.Name, 1),
 					thetaByName.GetValueOrDefault(r.Name, 90.0), r.NSd, r.Mip, r.Mop)).ToList();
+				var (classes, allocation) = KyxClassifier.Allocate(geom, topo.Gaps, _kyxGate);
 				topo.Classification.Add(new PerLoadEffect<KyxClass>
 				{
-					Id = leForces.Id, Name = leForces.Name,
-					Rows = KyxClassifier.Classify(geom, topo.Gaps, _kyxGate),
+					Id = leForces.Id, Name = leForces.Name, Rows = classes,
 				});
+				topo.Allocations[leForces.Id] = allocation;
 			}
 
 			topo.Verdict.Notes.AddRange(GapNotes(topo, (secC.D ?? 0.0) / 1000.0));

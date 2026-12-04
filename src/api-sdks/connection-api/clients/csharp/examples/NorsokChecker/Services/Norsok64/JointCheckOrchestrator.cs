@@ -28,6 +28,7 @@ namespace NorsokChecker.Services.Norsok64
 				var clsMap = clsByLe.GetValueOrDefault(le.Id) ?? new Dictionary<string, KyxClass>();
 				var stMap = stByLe.GetValueOrDefault(le.Id) ?? new Dictionary<string, ChordStressRow>();
 				var rows = new List<JointCheckRow>();
+				var allocation = topo.Allocations.GetValueOrDefault(le.Id);
 
 				foreach (var bf in le.Rows)
 				{
@@ -43,7 +44,7 @@ namespace NorsokChecker.Services.Norsok64
 					{
 						rows.Add(new JointCheckRow
 						{
-							Name = bf.Name, Skipped = true,
+							Name = bf.Name, Skipped = true, Allocation = allocation,
 							Reason = "missing section/classification data",
 						});
 						continue;
@@ -57,7 +58,7 @@ namespace NorsokChecker.Services.Norsok64
 						: null;
 					if (noFy != null)
 					{
-						rows.Add(new JointCheckRow { Name = bf.Name, Skipped = true, Reason = noFy });
+						rows.Add(new JointCheckRow { Name = bf.Name, Skipped = true, Allocation = allocation, Reason = noFy });
 						continue;
 					}
 
@@ -70,7 +71,7 @@ namespace NorsokChecker.Services.Norsok64
 					{
 						rows.Add(new JointCheckRow
 						{
-							Name = bf.Name, Skipped = true,
+							Name = bf.Name, Skipped = true, Allocation = allocation,
 							Reason = string.IsNullOrEmpty(cl.Note)
 								? "no axial force to classify (K/Y/X = 0) and no bending load"
 								: cl.Note,
@@ -114,7 +115,7 @@ namespace NorsokChecker.Services.Norsok64
 						WithinRange = r.WithinRange,
 						NRdWeighted = r.NRdWeighted, MRdIp = r.MRdIp, MRdOp = r.MRdOp,
 						DomClass = dom.ToString(),
-						Engine = r, Inputs = inp, ChordStress = st, Classification = cl,
+						Engine = r, Inputs = inp, ChordStress = st, Classification = cl, Allocation = allocation,
 					});
 				}
 				outp.Add(new PerLoadEffect<JointCheckRow> { Id = le.Id, Name = le.Name, Rows = rows });
