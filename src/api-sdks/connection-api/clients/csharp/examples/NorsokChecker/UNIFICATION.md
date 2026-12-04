@@ -42,7 +42,7 @@ and there was no §6.4.3.1 lesser-of-clamped-capacity rule and no per-gap K weig
 |---|---|
 | `4d7b931b` | Synced `ConMember`/`ConLoadEffect` API models from main (`Origin`, `AxisY/Z`, `ConnectedBy` — needed by the topology port) |
 | `2ac9165e` | **Engine port**: `Services/Norsok64/Norsok64Engine.cs` = bit-for-bit port of `n64.py` (Qu/Qf/Qg/Qβ, Eq 6.52–6.57, per-K-gap weighted resistance, chord-overstressed guard, §6.4.3.1 clamp rule) + `UT_NorsokChecker` with 11 tests pinned to numbers from *running* the python |
-| `cd0db9a2` | **Topology port**: `extract.py` → `JointForceResolver` (verified force-reading recipe, chord Begin/End stress averaging), `KyxClassifier` (automatic K/Y/X from the transverse-force balance, per-gap K components), `JointTopologyBuilder` (chord identification, joint-plane RANSAC fit, θ/side/toe-to-toe gaps, assumption gate). Wired into the app; the dropdown is now only a fallback |
+| `cd0db9a2` | **Topology port**: `extract.py` → `JointForceResolver` (verified force-reading recipe, chord Begin/End stress averaging), `KyxClassifier` (automatic K/X/Y from the transverse-force balance, per-gap K components), `JointTopologyBuilder` (chord identification, joint-plane RANSAC fit, θ/side/toe-to-toe gaps, assumption gate). Wired into the app; the dropdown is now only a fallback |
 | `acf20a5e` | Report derivation blocks (per-class Qu/Qf table, K-per-gap, chord-stress trail, validity) + auto/manual UI toggle |
 | `1a74217c` | Nested-monorepo build fix (`Directory.Build.props` + CS0618 suppression in the generated client) |
 | `a586b5fc` | **Live validation** against the four benchmark `.ideaCon` + python moved to `reference/` |
@@ -90,7 +90,7 @@ and there was no §6.4.3.1 lesser-of-clamped-capacity rule and no per-gap K weig
 ## Where things live now
 
 - **Product**: this C# WPF app. §6.4 runs on the **topology read from the model** (chord/braces, θ, gaps and
-  K/Y/X derived from geometry + force balance); a joint the topology gate rejects is Not assessed.
+  K/X/Y derived from geometry + force balance); a joint the topology gate rejects is Not assessed.
 - **Reference (do not extend)**: `reference/python_prototype/` and
   `reference/verification_scripts/` (the hand verification scripts + benchmark `.ideaCon`).
   Order of truth when a formula is in doubt: N-004 Rev.3 PDF → verification scripts →

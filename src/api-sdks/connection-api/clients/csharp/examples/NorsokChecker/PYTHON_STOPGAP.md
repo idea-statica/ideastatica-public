@@ -86,7 +86,7 @@ results".
 
 Every error gate means the quantities the check rests on are not meaningful, because they belong
 to the **whole joint**, not to one brace: the joint plane itself, the chord stresses averaged
-across it, the K/Y/X balance over all braces. The chord stresses are the decisive case — they are
+across it, the K/X/Y balance over all braces. The chord stresses are the decisive case — they are
 the *resultant* chord force spread over the chord section, i.e. a sum over every brace. On
 `test_cs` CON2, whose M3 is a rolled I with no D/T at all, `sigma_a` came out 9.27 MPa from a
 resultant that includes a member which does not belong in a 6.4 joint, and Qf rests directly on

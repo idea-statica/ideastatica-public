@@ -72,7 +72,7 @@ namespace NorsokChecker.Services.Norsok64
 						{
 							Name = bf.Name, Skipped = true,
 							Reason = string.IsNullOrEmpty(cl.Note)
-								? "no axial force to classify (K/Y/X = 0) and no bending load"
+								? "no axial force to classify (K/X/Y = 0) and no bending load"
 								: cl.Note,
 						});
 						continue;

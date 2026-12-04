@@ -10,7 +10,7 @@
 	/// the python prototype <c>n64.py</c>; it differs by decision F3 (a chord-overstressed row has
 	/// Util = +infinity) and F7 (range limits through <see cref="RangeLimits"/>).
 	/// Scope: simple joints (6.4.3) — NO joint cans (assumes T_c = T_n),
-	/// NO overlap/ring/cast. Classification K/Y/X is given as fractions; all three classes are
+	/// NO overlap/ring/cast. Classification K/X/Y is given as fractions; all three classes are
 	/// ALWAYS computed and the weighted result uses the fractions.
 	///
 	/// Units: PURE SI internally — forces N, moments N·m, lengths m, stresses Pa. (Qu/Qf/β/γ/τ are

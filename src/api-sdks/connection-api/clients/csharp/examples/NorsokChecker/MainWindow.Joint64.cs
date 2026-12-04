@@ -451,7 +451,7 @@ namespace NorsokChecker
 
 		/// <summary>
 		/// The joint's own verdict. An ERROR withholds the whole check — the quantities it rests on
-		/// (the plane, the averaged chord stresses, the K/Y/X balance) are properties of the joint,
+		/// (the plane, the averaged chord stresses, the K/X/Y balance) are properties of the joint,
 		/// so no brace can be assessed once any condition fails, not even one whose geometry is
 		/// sound. Every unmet condition is listed separately, as the python reference does; joining
 		/// them made a joint that failed six gates look like it failed one.
@@ -474,7 +474,7 @@ namespace NorsokChecker
 					+ (n > 1 ? $" ({n} conditions)" : "");
 				Lbl64VerdictBody.Text =
 					"Section 6.4 covers simple tubular joints. The joint plane, the chord stresses "
-					+ "averaged across it and the K/Y/X force balance are properties of the WHOLE "
+					+ "averaged across it and the K/X/Y force balance are properties of the WHOLE "
 					+ "joint, so while any condition below is unmet no brace can be assessed — not "
 					+ "even one whose own geometry is fine. Nothing is shown below rather than "
 					+ "numbers that would be arithmetic on quantities the norm does not define here."

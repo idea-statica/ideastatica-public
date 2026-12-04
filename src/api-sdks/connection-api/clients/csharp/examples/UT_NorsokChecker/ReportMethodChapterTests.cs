@@ -6,7 +6,7 @@ namespace UT_NorsokChecker
 {
 	/// <summary>
 	/// Chapter 3 states the readings of decisions N1, d, e and f, and no longer calls the exact
-	/// K/Y/X shares conservative.
+	/// K/X/Y shares conservative.
 	/// </summary>
 	[TestFixture]
 	public class ReportMethodChapterTests

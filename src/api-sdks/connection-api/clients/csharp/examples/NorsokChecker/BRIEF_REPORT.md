@@ -120,7 +120,7 @@ failed it at least once.
 - **The K/X/Y allocation is the proportional algorithm of requirement 18.** It uses each force once
   and makes the Y shares add up to the chord's beam shear. A nearest-gap-first rule was the earlier
   reading and was dropped.
-- **The mixed K/Y/X resistance is the arithmetic average of N_Rd** weighted by the shares (§6.4.3.2),
+- **The mixed K/X/Y resistance is the arithmetic average of N_Rd** weighted by the shares (§6.4.3.2),
   with K split per gap. A harmonic average (each share against its own resistance) is more
   conservative, by up to 12.5 % for a 50/50 mixture where N_Rd,K = 2·N_Rd,Y. Kept because the clause
   averages N_Rd itself; chapter 3 states which was used.

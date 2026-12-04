@@ -111,7 +111,7 @@ namespace UT_NorsokChecker
 		}
 
 		/// <summary>
-		/// Every percentage on the page — the utilisation, its three interaction terms and the K/Y/X
+		/// Every percentage on the page — the utilisation, its three interaction terms and the K/X/Y
 		/// split — is identical in both unit systems. These are the numbers a verdict rests on.
 		/// </summary>
 		[Test]
@@ -245,7 +245,7 @@ namespace UT_NorsokChecker
 			var decimals = Regex.Matches(header.Groups[1].Value, PercentPattern)
 				.Select(m => m.Groups[1].Value.Length).ToList();
 			Assert.That(decimals, Has.Count.GreaterThanOrEqualTo(4),
-				"the header should carry the K/Y/X split and the badge");
+				"the header should carry the K/X/Y split and the badge");
 			Assert.That(decimals, Is.All.EqualTo(3),
 				"a percentage on the card header still carries the precision of the RUN, not of the print");
 		}

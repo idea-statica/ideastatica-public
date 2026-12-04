@@ -3,7 +3,7 @@ using NorsokChecker.Services.Norsok64;
 namespace UT_NorsokChecker
 {
 	/// <summary>
-	/// K/Y/X classification: every brace force is used once (decision C4, per-side proportional
+	/// K/X/Y classification: every brace force is used once (decision C4, per-side proportional
 	/// allocation) and X pairs only forces that act against each other on the chord (decision F5).
 	/// Expected values are worked by hand from the formulas in decisions.md, not read back from the code.
 	/// q = N_Sd * sin(theta) * side, so at 90 deg on side +1 a brace's q equals its N_Sd.
