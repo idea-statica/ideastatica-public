@@ -294,9 +294,9 @@ namespace UT_NorsokChecker
 			var les = new[]
 			{
 				Le(1, "LE1", Row("B1", 0.40, true), Row("B2", 0.70, true),
-					Skipped("B3", "no axial force to classify (K/X/Y = 0) and no bending load")),
+					Skipped("B3", "no axial force to classify (K/Y/X = 0) and no bending load")),
 				Le(2, "LE2", Row("B1", 0.55, true), Row("B2", 0.30, true),
-					Skipped("B3", "no axial force to classify (K/X/Y = 0) and no bending load")),
+					Skipped("B3", "no axial force to classify (K/Y/X = 0) and no bending load")),
 			};
 
 			var governing = braces

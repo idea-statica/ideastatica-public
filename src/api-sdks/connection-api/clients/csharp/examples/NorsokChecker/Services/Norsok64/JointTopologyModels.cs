@@ -272,7 +272,7 @@ namespace NorsokChecker.Services.Norsok64
 		public double Frac { get; set; }        // fraction of |q_b|
 	}
 
-	/// <summary>K/X/Y classification of one brace for one load effect.</summary>
+	/// <summary>K/Y/X classification of one brace for one load effect.</summary>
 	public sealed class KyxClass
 	{
 		public string Name { get; set; } = "";

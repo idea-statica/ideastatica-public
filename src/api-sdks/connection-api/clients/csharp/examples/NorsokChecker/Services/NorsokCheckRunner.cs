@@ -9,7 +9,7 @@ namespace NorsokChecker.Services
 	/// Runs the §6.4 tubular-joint check over a connection's topology and turns the engine's rows
 	/// into report results.
 	///
-	/// It needs no calculation: the topology, the joint plane, θ, the gaps and the per-brace K/X/Y
+	/// It needs no calculation: the topology, the joint plane, θ, the gaps and the per-brace K/Y/X
 	/// balance all come from the model and the load effects. The CBFEM plate/weld/bolt group that
 	/// used to sit beside it — the one thing here that DID need a calculation — is mothballed in
 	/// Services/Cbfem_Mothballed/, and §6.3 in Services/Formulas63_Mothballed/.
@@ -29,7 +29,7 @@ namespace NorsokChecker.Services
 
 		/// <summary>
 		/// §6.4 via AUTO-TOPOLOGY: chord/brace identification, joint-plane fit, per-brace force
-		/// resolution, chord-stress mean ((End − Begin)/2), K/X/Y force-balance classification,
+		/// resolution, chord-stress mean ((End − Begin)/2), K/Y/X force-balance classification,
 		/// weighted §6.4 check per brace. One report card per brace, enveloped over all load effects.
 		/// Returns false when the topology gate rejects the joint (verdict ERROR): one "Not assessed"
 		/// row per unmet condition is added to the results and no brace is checked.
@@ -37,7 +37,7 @@ namespace NorsokChecker.Services
 		/// <param name="topology">
 		/// The finished topology, handed back whatever the verdict. <paramref name="results"/> carries
 		/// only the ENVELOPE — one row per brace, its governing load effect — because that is what a
-		/// summary needs. The §6.4 tab also has to show any single load effect, the K/X/Y split per
+		/// summary needs. The §6.4 tab also has to show any single load effect, the K/Y/X split per
 		/// state and the derivation behind each number, and all of that lives here and was previously
 		/// discarded when this method returned.
 		/// </param>
@@ -110,7 +110,7 @@ namespace NorsokChecker.Services
 			// per-LE classification summary
 			foreach (var le in topo.Classification)
 				foreach (var c in le.Rows)
-					_log($"      LE{le.Id} {c.Name}: K={c.FrK:P0} X={c.FrX:P0} Y={c.FrY:P0} " +
+					_log($"      LE{le.Id} {c.Name}: K={c.FrK:P0} Y={c.FrY:P0} X={c.FrX:P0} " +
 						 $"(q={c.QTrans / 1e3:F1} kN)"
 					 + (c.GateNote != null ? " — " + c.GateNote : "")
 					 + (string.IsNullOrEmpty(c.Note) ? "" : " — " + c.Note));

@@ -379,7 +379,7 @@ NorsokChecker/
 │   │   ├── JointTopologyBuilder.cs      #   chord, joint plane, gaps, the assumption gates
 │   │   ├── JointTopologyModels.cs       #   the vocabulary
 │   │   ├── GateMessage.cs               #   the gate and note messages (kinds, texts, clauses)
-│   │   ├── KyxClassifier.cs             #   K/X/Y from the transverse-force balance
+│   │   ├── KyxClassifier.cs             #   K/Y/X from the transverse-force balance
 │   │   ├── JointForceResolver.cs        #   forces into the joint plane; chord stresses
 │   │   ├── JointCheckOrchestrator.cs    #   per load effect, per brace
 │   │   ├── JointEnvelope.cs             #   the governing state per brace

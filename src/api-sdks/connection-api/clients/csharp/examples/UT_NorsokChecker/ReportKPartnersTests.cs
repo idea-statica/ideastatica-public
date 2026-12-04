@@ -64,7 +64,7 @@ namespace UT_NorsokChecker
 
 			Assert.Multiple(() =>
 			{
-				Assert.That(html, Does.Contain("How K, X and Y are allocated."));
+				Assert.That(html, Does.Contain("How K, Y and X are allocated."));
 				Assert.That(html, Does.Contain("each brace force is used once"));
 				Assert.That(html, Does.Contain("K<sub>bal</sub>&middot;(|q<sub>i</sub>|/&Sigma;<sub>T</sub>)"));
 				Assert.That(html, Does.Not.Contain("nearest"));

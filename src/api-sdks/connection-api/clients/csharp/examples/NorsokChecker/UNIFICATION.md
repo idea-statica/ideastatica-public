@@ -1,6 +1,6 @@
 # NORSOK Checker — Python → C# unification (porting and verification context)
 
-> **Superseded in part, 2026-12-03.** This records the July 2026 port and the oracle it was verified against. The oracle layers described under *How it is verified* were removed after the port: `UT_NorsokChecker` now pins §6.4 with hand-computed expected values and with recorded v5 API responses replayed through the real client (`UT_NorsokChecker/Recorded`, `TestData/recorded`); `TestData/live_oracle.json`, `topology_fixtures.json`, the `gen_*_oracle.py` generators and `LiveValidationTests` no longer exist. The C# now differs from the python on purpose (chord load mean `(End − Begin)/2`, σ_my sign, K/X/Y allocation, brace-plane angle; see `reference/README.md`), and reads D/T from the cross-section geometry, not from names or the IOM export. *Where things live now* and *Open items* below were updated; the rest is history.
+> **Superseded in part, 2026-12-03.** This records the July 2026 port and the oracle it was verified against. The oracle layers described under *How it is verified* were removed after the port: `UT_NorsokChecker` now pins §6.4 with hand-computed expected values and with recorded v5 API responses replayed through the real client (`UT_NorsokChecker/Recorded`, `TestData/recorded`); `TestData/live_oracle.json`, `topology_fixtures.json`, the `gen_*_oracle.py` generators and `LiveValidationTests` no longer exist. The C# now differs from the python on purpose (chord load mean `(End − Begin)/2`, σ_my sign, K/Y/X allocation, brace-plane angle; see `reference/README.md`), and reads D/T from the cross-section geometry, not from names or the IOM export. *Where things live now* and *Open items* below were updated; the rest is history.
 
 *July 2026, branch `feature/norsok-64-csharp-port` (based on `feature/norsok-checker` @ `da19427f`).*
 
@@ -42,7 +42,7 @@ and there was no §6.4.3.1 lesser-of-clamped-capacity rule and no per-gap K weig
 |---|---|
 | `4d7b931b` | Synced `ConMember`/`ConLoadEffect` API models from main (`Origin`, `AxisY/Z`, `ConnectedBy` — needed by the topology port) |
 | `2ac9165e` | **Engine port**: `Services/Norsok64/Norsok64Engine.cs` = bit-for-bit port of `n64.py` (Qu/Qf/Qg/Qβ, Eq 6.52–6.57, per-K-gap weighted resistance, chord-overstressed guard, §6.4.3.1 clamp rule) + `UT_NorsokChecker` with 11 tests pinned to numbers from *running* the python |
-| `cd0db9a2` | **Topology port**: `extract.py` → `JointForceResolver` (verified force-reading recipe, chord Begin/End stress averaging), `KyxClassifier` (automatic K/X/Y from the transverse-force balance, per-gap K components), `JointTopologyBuilder` (chord identification, joint-plane RANSAC fit, θ/side/toe-to-toe gaps, assumption gate). Wired into the app; the dropdown is now only a fallback |
+| `cd0db9a2` | **Topology port**: `extract.py` → `JointForceResolver` (verified force-reading recipe, chord Begin/End stress averaging), `KyxClassifier` (automatic K/Y/X from the transverse-force balance, per-gap K components), `JointTopologyBuilder` (chord identification, joint-plane RANSAC fit, θ/side/toe-to-toe gaps, assumption gate). Wired into the app; the dropdown is now only a fallback |
 | `acf20a5e` | Report derivation blocks (per-class Qu/Qf table, K-per-gap, chord-stress trail, validity) + auto/manual UI toggle |
 | `1a74217c` | Nested-monorepo build fix (`Directory.Build.props` + CS0618 suppression in the generated client) |
 | `a586b5fc` | **Live validation** against the four benchmark `.ideaCon` + python moved to `reference/` |
@@ -90,11 +90,11 @@ and there was no §6.4.3.1 lesser-of-clamped-capacity rule and no per-gap K weig
 ## Where things live now
 
 - **Product**: this C# WPF app. §6.4 runs on the **topology read from the model** (chord/braces, θ, gaps and
-  K/X/Y derived from geometry + force balance); a joint the topology gate rejects is Not assessed.
+  K/Y/X derived from geometry + force balance); a joint the topology gate rejects is Not assessed.
 - **Reference (do not extend)**: `reference/python_prototype/` and
   `reference/verification_scripts/` (the hand verification scripts + benchmark `.ideaCon`).
   Order of truth when a formula is in doubt: N-004 Rev.3 PDF → verification scripts →
-  `n64.py` (the resistance formulas only) → the C# engine. The python's force reading, chord mean and K/X/Y
+  `n64.py` (the resistance formulas only) → the C# engine. The python's force reading, chord mean and K/Y/X
   classification are superseded; see `reference/README.md`.
 - **Tests**: `UT_NorsokChecker` — 319 tests, all offline (no service, no window, no PDF), none `[Explicit]`:
 

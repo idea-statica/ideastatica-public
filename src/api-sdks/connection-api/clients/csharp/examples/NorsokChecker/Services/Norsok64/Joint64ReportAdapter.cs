@@ -23,7 +23,7 @@ namespace NorsokChecker.Services.Norsok64
 	{
 		/// <summary>
 		/// Build a report card from an auto-topology §6.4 check row (JointCheckOrchestrator output).
-		/// The classification (frK/frY/frX) came from the K/X/Y force-decomposition classifier, the
+		/// The classification (frK/frY/frX) came from the K/Y/X force-decomposition classifier, the
 		/// chord stresses from the (End − Begin)/2 mean — no manual joint-type input involved.
 		///
 		/// THE CARD CARRIES VALUES, NOT SENTENCES. Its title and its range qualifier are composed by
@@ -67,7 +67,7 @@ namespace NorsokChecker.Services.Norsok64
 		public static string SubjectOf(JointCheckRow row) => $"Tubular Joint — {row.Name}";
 
 		/// <summary>
-		/// The card title, in the reader's precision: the subject, the K/X/Y split, and the caveat
+		/// The card title, in the reader's precision: the subject, the K/Y/X split, and the caveat
 		/// where there is one.
 		///
 		/// INVARIANT CULTURE. `:P0` formats in the CURRENT culture, so on a Czech machine this title
@@ -79,7 +79,7 @@ namespace NorsokChecker.Services.Norsok64
 			var r = row.Engine!;
 			var cl = row.Classification!;
 			string Pc(double v) => Models.QuantityFormat.Percent(v, Inv, disp.PercentDecimals);
-			string title = $"{SubjectOf(row)} (K {Pc(cl.FrK)} / X {Pc(cl.FrX)} / Y {Pc(cl.FrY)})";
+			string title = $"{SubjectOf(row)} (K {Pc(cl.FrK)} / Y {Pc(cl.FrY)} / X {Pc(cl.FrX)})";
 			if (r.ChordOverstressed)
 				title += " — " + (row.Inputs == null ? "chord overstressed"
 					: Norsok64Engine.ChordOverstressedReason(row.Inputs, r) ?? "chord overstressed");

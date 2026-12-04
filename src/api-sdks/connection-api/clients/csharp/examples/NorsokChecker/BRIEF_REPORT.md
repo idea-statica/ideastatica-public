@@ -111,16 +111,16 @@ failed it at least once.
   governing pass, and chapter 3 states once which quantities the imposed limit replaces (β, γ, θ —
   so Q_u, Q_g, Q_β and sin θ follow — and g/D for K) and which stay measured (D, T, d, t) — our
   reading of "imposed limiting parameters". Each resistance is the lesser of the two passes.
-- **K, X and Y are exact shares; the 10 % rule of §6.4.2 is not applied.** `KyxClassifier.DefaultGate`
+- **K, Y and X are exact shares; the 10 % rule of §6.4.2 is not applied.** `KyxClassifier.DefaultGate`
   is 0, so a brace balanced to 92 % by same-side braces is 92 % K, not 100 %, and chapter 3 says so
   in one sentence: the proportional algorithm assigns the brace forces exactly and the 10 % rule is
   not applied. The report does not call the 10 % rule a simplification and does not call the exact
   shares conservative. Revisit only with a case where the printed shares mislead a reader who
   applies the 10 % rule by hand.
-- **The K/X/Y allocation is the proportional algorithm of requirement 18.** It uses each force once
+- **The K/Y/X allocation is the proportional algorithm of requirement 18.** It uses each force once
   and makes the Y shares add up to the chord's beam shear. A nearest-gap-first rule was the earlier
   reading and was dropped.
-- **The mixed K/X/Y resistance is the arithmetic average of N_Rd** weighted by the shares (§6.4.3.2),
+- **The mixed K/Y/X resistance is the arithmetic average of N_Rd** weighted by the shares (§6.4.3.2),
   with K split per gap. A harmonic average (each share against its own resistance) is more
   conservative, by up to 12.5 % for a 50/50 mixture where N_Rd,K = 2·N_Rd,Y. Kept because the clause
   averages N_Rd itself; chapter 3 states which was used.

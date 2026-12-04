@@ -16,8 +16,9 @@ namespace NorsokChecker
 	///
 	/// Shaped after the python reference (ui.html renderResults), with two deliberate departures:
 	///   - the derivation is a window rather than a modal, because WPF has no modal-in-page idiom;
-	///   - the K/X/Y columns are in that order everywhere. Python's table uses K, X, Y while its
-	///     detail card uses K, Y, X; that inconsistency is not worth copying.
+	///   - the classes are listed K, Y, X everywhere, the order of N-004 §6.4.3.2 and Tables 6-3/6-4.
+	///     Python's table uses K, X, Y while its detail card uses K, Y, X; that inconsistency is not
+	///     worth copying.
 	/// </summary>
 	public partial class MainWindow
 	{
@@ -38,7 +39,7 @@ namespace NorsokChecker
 		/// </summary>
 		private static readonly (string Label, int First, int Last)[] Group64Spans =
 		{
-			("Classification", 2, 4),            // K, X, Y
+			("Classification", 2, 4),            // K, Y, X
 			("Resistance", 5, 7),                // N_Rd, M_Rd,ip, M_Rd,op
 			("Utilisation breakdown", 8, 10),    // axial, in-plane, out-of-plane
 			("Check", 11, 13),                   // utilisation, flags, Verdict
@@ -451,7 +452,7 @@ namespace NorsokChecker
 
 		/// <summary>
 		/// The joint's own verdict. An ERROR withholds the whole check — the quantities it rests on
-		/// (the plane, the averaged chord stresses, the K/X/Y balance) are properties of the joint,
+		/// (the plane, the averaged chord stresses, the K/Y/X balance) are properties of the joint,
 		/// so no brace can be assessed once any condition fails, not even one whose geometry is
 		/// sound. Every unmet condition is listed separately, as the python reference does; joining
 		/// them made a joint that failed six gates look like it failed one.
@@ -474,7 +475,7 @@ namespace NorsokChecker
 					+ (n > 1 ? $" ({n} conditions)" : "");
 				Lbl64VerdictBody.Text =
 					"Section 6.4 covers simple tubular joints. The joint plane, the chord stresses "
-					+ "averaged across it and the K/X/Y force balance are properties of the WHOLE "
+					+ "averaged across it and the K/Y/X force balance are properties of the WHOLE "
 					+ "joint, so while any condition below is unmet no brace can be assessed — not "
 					+ "even one whose own geometry is fine. Nothing is shown below rather than "
 					+ "numbers that would be arithmetic on quantities the norm does not define here."

@@ -1,6 +1,6 @@
 namespace NorsokChecker.Services.Norsok64
 {
-	/// <summary>Per-class (K / X / Y) axial result.</summary>
+	/// <summary>Per-class (K / Y / X) axial result.</summary>
 	public sealed class ClassResult64
 	{
 		public Joint64Class Cls { get; set; }

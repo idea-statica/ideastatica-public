@@ -1055,7 +1055,7 @@
                                     </DataGridTemplateColumn>
                                     <DataGridTextColumn x:Name="Col64Gov" Header="Governing LC" Binding="{Binding GoverningLe}" Width="SizeToCells" MinWidth="90"/>
                                     <!-- Two-line headers carrying the python table's column GROUPS:
-                                         "Classification" over K/X/Y, "Resistance" over the three
+                                         "Classification" over K/Y/X, "Resistance" over the three
                                          N_Rd/M_Rd, "Utilisation breakdown" over the three shares,
                                          "Check" over the total and the verdict. WPF's DataGrid has
                                          no column-group concept, so the group name is the first
@@ -1068,12 +1068,12 @@
                                                         HeaderStyle="{StaticResource Grouped64HeaderStart}"
                                                         CellStyle="{StaticResource Group64CellStart}"
                                                         Header="K [%]"/>
-                                    <DataGridTextColumn Binding="{Binding FrX}" Width="SizeToHeader" MinWidth="50"
-                                                        HeaderStyle="{StaticResource Grouped64Header}"
-                                                        Header="X [%]"/>
                                     <DataGridTextColumn Binding="{Binding FrY}" Width="SizeToHeader" MinWidth="50"
                                                         HeaderStyle="{StaticResource Grouped64Header}"
                                                         Header="Y [%]"/>
+                                    <DataGridTextColumn Binding="{Binding FrX}" Width="SizeToHeader" MinWidth="50"
+                                                        HeaderStyle="{StaticResource Grouped64Header}"
+                                                        Header="X [%]"/>
                                     <DataGridTextColumn x:Name="Col64NRd" Binding="{Binding NRd}" Width="Auto" MinWidth="70"
                                                         HeaderStyle="{StaticResource Grouped64HeaderStart}"
                                                         CellStyle="{StaticResource Group64CellStart}"

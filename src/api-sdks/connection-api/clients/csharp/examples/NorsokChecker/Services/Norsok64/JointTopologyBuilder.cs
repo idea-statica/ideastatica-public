@@ -4,7 +4,7 @@ namespace NorsokChecker.Services.Norsok64
 {
 	/// <summary>
 	/// Joint-topology analysis: chord identification, joint-plane RANSAC fit, per-brace θ/side/eccentricity,
-	/// toe-to-toe gaps, assumption gate, plus the per-LE pipeline: STEP 2 brace forces → STEP 3 K/X/Y
+	/// toe-to-toe gaps, assumption gate, plus the per-LE pipeline: STEP 2 brace forces → STEP 3 K/Y/X
 	/// classification → STEP 4-prep chord stresses → STEP 4 §6.4 checks. Derived from the analytical core
 	/// of the python prototype extract.py; it differs by decisions F1 (chord mean), F4 (pairwise brace-plane
 	/// angle), F5/C4 (proportional K/X allocation), F6 (gap measured in each brace's own plane) and F7
@@ -397,7 +397,7 @@ namespace NorsokChecker.Services.Norsok64
 				topo.ChordStresses.Add(new PerLoadEffect<ChordStressRow> { Id = le.Id, Name = le.Name ?? "", Rows = rows });
 			}
 
-			// STEP 3: per-LE K/X/Y classification from the transverse-force balance
+			// STEP 3: per-LE K/Y/X classification from the transverse-force balance
 			foreach (var leForces in topo.BraceForces)
 			{
 				var geom = leForces.Rows.Select(r => new KyxClassifier.BraceGeom(

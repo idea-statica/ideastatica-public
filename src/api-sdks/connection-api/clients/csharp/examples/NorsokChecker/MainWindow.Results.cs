@@ -28,8 +28,8 @@ namespace NorsokChecker
 		/// <summary>
 		/// A result title with the per-chapter detail taken off, for the overview.
 		///
-		/// A §6.4 row arrives as "Tubular Joint — M1 (K 0% / X 100% / Y 0%) — outside validity range
-		/// (6.4.3.1)". Both trailers belong to the §6.4 tab, which has a column for the K/X/Y split
+		/// A §6.4 row arrives as "Tubular Joint — M1 (K 0% / Y 0% / X 100%) — outside validity range
+		/// (6.4.3.1)". Both trailers belong to the §6.4 tab, which has a column for the K/Y/X split
 		/// and states the validity range in its own right; repeated down an overview they make the
 		/// widest column in the table out of the part nobody reads across fifteen rows.
 		///
@@ -108,7 +108,7 @@ namespace NorsokChecker
 						Connection = conName,
 						fr.Section,
 
-						// The subject only, stripped of what other columns already carry: the K/X/Y
+						// The subject only, stripped of what other columns already carry: the K/Y/X
 						// split is a column of its own on the §6.4 tab and the validity note is that
 						// tab's business too, so here they made the widest column in an overview out
 						// of detail nobody reads across fifteen rows. A §6.4 row answers from its own

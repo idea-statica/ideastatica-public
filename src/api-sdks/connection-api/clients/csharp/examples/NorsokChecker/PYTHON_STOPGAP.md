@@ -1,6 +1,6 @@
 # Why the python prototype was reopened (Aug 2026)
 
-> **Superseded in part, 2026-12-03.** This is the August record; read it as history. The C# app no longer reads D/T from the IOM facet ring or from section names: it reads the cross-section geometry (`TubeFromGeometry`; `TubeFromIom` is gone) and takes f_y from the section's steel material, with no default. It supports service 26.1.0.5973 or a later 26.1.x only (not 26.0). The python is no longer the oracle: `live_oracle.json` and the "390 values, 0 mismatches" check no longer exist, and the C# deliberately differs from the python in the chord load mean, the σ_my sign, the K/X/Y allocation and the brace-plane angle (see `reference/README.md`). The gate coverage the file asks for is now `GateCoverageTests` (synthetic joints) and `TubeFromGeometryTests` (the five `test_cs` tubes).
+> **Superseded in part, 2026-12-03.** This is the August record; read it as history. The C# app no longer reads D/T from the IOM facet ring or from section names: it reads the cross-section geometry (`TubeFromGeometry`; `TubeFromIom` is gone) and takes f_y from the section's steel material, with no default. It supports service 26.1.0.5973 or a later 26.1.x only (not 26.0). The python is no longer the oracle: `live_oracle.json` and the "390 values, 0 mismatches" check no longer exist, and the C# deliberately differs from the python in the chord load mean, the σ_my sign, the K/Y/X allocation and the brace-plane angle (see `reference/README.md`). The gate coverage the file asks for is now `GateCoverageTests` (synthetic joints) and `TubeFromGeometryTests` (the five `test_cs` tubes).
 
 *Read `UNIFICATION.md` first — it records the July 2026 python → C# port and states that
 `reference/` is not to be extended. This file records a deliberate, temporary exception to
@@ -86,7 +86,7 @@ results".
 
 Every error gate means the quantities the check rests on are not meaningful, because they belong
 to the **whole joint**, not to one brace: the joint plane itself, the chord stresses averaged
-across it, the K/X/Y balance over all braces. The chord stresses are the decisive case — they are
+across it, the K/Y/X balance over all braces. The chord stresses are the decisive case — they are
 the *resultant* chord force spread over the chord section, i.e. a sum over every brace. On
 `test_cs` CON2, whose M3 is a rolled I with no D/T at all, `sigma_a` came out 9.27 MPa from a
 resultant that includes a member which does not belong in a 6.4 joint, and Qf rests directly on

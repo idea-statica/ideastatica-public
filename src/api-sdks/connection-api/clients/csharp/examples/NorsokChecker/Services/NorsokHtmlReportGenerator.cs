@@ -531,7 +531,7 @@ namespace NorsokChecker.Services
 				+ "e<sub>x</sub>&nbsp;&times;&nbsp;(brace axis), not the single fitted joint plane. "
 				+ "The &sect;6.4 checks are therefore not evaluated on the member load effects as "
 				+ "IDEA StatiCa Connection shows them. The fitted plane does two other things: it "
-				+ "decides the K/X/Y classification, and it fixes the SIGN of M<sub>y</sub> "
+				+ "decides the K/Y/X classification, and it fixes the SIGN of M<sub>y</sub> "
 				+ "consistently across the braces. So the <i>angle between brace planes</i> cannot "
 				+ "appear in a brace's own resolved forces &mdash; that column is a coplanarity check "
 				+ "on the joint (&sect;6.4.2, &plusmn;15&deg;), not an input to the transformation. Two "
@@ -567,8 +567,8 @@ namespace NorsokChecker.Services
 				+ "is the lesser of the two calculations. The clause does not say which quantities the "
 				+ "limit replaces; this is our reading of &ldquo;imposed limiting parameters&rdquo;.</p>");
 
-			sb.AppendLine("  <p><strong>How K, X and Y are allocated.</strong> The proportional algorithm "
-				+ "assigns the brace forces to K, X and Y exactly. Per chord side, each brace force is used once: with q = N&middot;sin&thinsp;&theta; "
+			sb.AppendLine("  <p><strong>How K, Y and X are allocated.</strong> The proportional algorithm "
+				+ "assigns the brace forces to K, Y and X exactly. Per chord side, each brace force is used once: with q = N&middot;sin&thinsp;&theta; "
 				+ "the transverse force, &Sigma;<sub>T</sub> the sum of the tension |q| and &Sigma;<sub>C</sub> "
 				+ "that of the compression |q|, K<sub>bal</sub> = min(&Sigma;<sub>T</sub>, &Sigma;<sub>C</sub>) "
 				+ "and each tension brace i and compression brace j exchange f<sub>ij</sub> = "
@@ -587,7 +587,7 @@ namespace NorsokChecker.Services
 			sb.AppendLine("  <p><strong>Classification is not rounded.</strong> The 10 % rule of "
 				+ "&sect;6.4.2 is not applied; the shares are printed as computed.</p>");
 
-			sb.AppendLine("  <p><strong>Mixed K/X/Y.</strong> For a brace whose force is a mixture of "
+			sb.AppendLine("  <p><strong>Mixed K/Y/X.</strong> For a brace whose force is a mixture of "
 				+ "classes, N<sub>Rd</sub> is the arithmetic average of the class resistances, weighted "
 				+ "by each class's share of the axial force (&sect;6.4.3.2; the same as ISO 19902 "
 				+ "Eq. A.14.3-2 and API RP 2A).</p>");
@@ -1442,7 +1442,7 @@ namespace NorsokChecker.Services
 		///      After the inputs (each condition is a relation between dimensions just listed) and
 		///      before the derivation (outside these ranges the resistance is extrapolated).
 		///   3. THE CHECK, step by step — chord stress trail (averaged sides, then sigma), A² with the
-		///      moment resistances, one block per ACTIVE mode (K split per gap, X, Y), and the weighted
+		///      moment resistances, one block per ACTIVE mode (K split per gap, Y, X), and the weighted
 		///      axial resistance.
 		///   4. FINAL VERDICT ON CAPACITY — eq (6.57).
 		///
@@ -1676,7 +1676,7 @@ namespace NorsokChecker.Services
 			Kv(sb, "&beta; = d/D", N(r.Beta, disp.RatioDecimals));
 			Kv(sb, "&gamma; = D/(2T)", N(r.Gamma, disp.RatioDecimals));
 			Kv(sb, "&tau; = t/T", N(r.Tau, disp.RatioDecimals));
-			Kv(sb, "classification", $"K {Pct(cl.FrK, disp.PercentDecimals)} &middot; X {Pct(cl.FrX, disp.PercentDecimals)} &middot; Y {Pct(cl.FrY, disp.PercentDecimals)}");
+			Kv(sb, "classification", $"K {Pct(cl.FrK, disp.PercentDecimals)} &middot; Y {Pct(cl.FrY, disp.PercentDecimals)} &middot; X {Pct(cl.FrX, disp.PercentDecimals)}");
 			Kv(sb, "&gamma;<sub>M</sub>", N(inp.GammaM, disp.RatioDecimals));
 			sb.AppendLine("      </table>");
 
@@ -1951,7 +1951,7 @@ namespace NorsokChecker.Services
 			// The coefficients come from the RESULT, not from PerClass[K].CAxial — those are the
 			// AXIAL row of Table 6-4 and differ (K axial is C2 = 0.2, moment is C2 = 0). Reading them
 			// from the class was how this line came to print a formula in symbols and no substitution.
-			Step(sb, "Q<sub>f</sub>, moment &mdash; Table 6-4: ONE row for moment, no K/X/Y split"
+			Step(sb, "Q<sub>f</sub>, moment &mdash; Table 6-4: ONE row for moment, no K/Y/X split"
 				+ $" &mdash; C&#8321;={N(r.CMoment.C1, 2)}, C&#8322;={N(r.CMoment.C2, 2)}, "
 				+ $"C&#8323;={N(r.CMoment.C3, 2)}",
 				@"Q_f = 1 + C_1\dfrac{\sigma_{a,Sd}}{f_{y,chord}} - C_2\dfrac{\sigma_{my,Sd}}{1.62\,f_{y,chord}} - C_3\,A^2",
@@ -1986,7 +1986,7 @@ namespace NorsokChecker.Services
 			// THE BENDING Q_u FACTORS, WITH THEIR FORMULAS. They were bare numbers — 8.538, 5.374 —
 			// and no formula for either appeared anywhere in the document, while on half the cards
 			// the out-of-plane term is the LARGEST of eq (6.57)'s three. Table 6-3 gives one
-			// expression each, shared by K, X and Y, so they belong here beside A² rather than
+			// expression each, shared by K, Y and X, so they belong here beside A² rather than
 			// inside a per-class block.
 			string bX = Sx(r.Beta), gX = Sx(r.Gamma);
 			Step(sb, $"Q<sub>u,ipb</sub> &mdash; Table 6-3, in-plane bending "
@@ -2186,8 +2186,8 @@ namespace NorsokChecker.Services
 
 			foreach (var (cls, frac) in new[]
 			{
-				(Norsok64.Joint64Class.X, cl.FrX),
 				(Norsok64.Joint64Class.Y, cl.FrY),
+				(Norsok64.Joint64Class.X, cl.FrX),
 			})
 			{
 				if (frac <= 1e-9 || !r.PerClass.TryGetValue(cls, out var c)) continue;
@@ -2248,8 +2248,8 @@ namespace NorsokChecker.Services
 			var active = new[]
 			{
 				(Norsok64.Joint64Class.K, cl.FrK),
-				(Norsok64.Joint64Class.X, cl.FrX),
 				(Norsok64.Joint64Class.Y, cl.FrY),
+				(Norsok64.Joint64Class.X, cl.FrX),
 			}.Where(x => x.Item2 > 1e-9).ToList();
 
 			if (active.Count > 0)
@@ -2277,7 +2277,7 @@ namespace NorsokChecker.Services
 				//
 				// Cited to §6.4.3.2, which is the normative sentence; it used to point at
 				// Comm. 6.4.2, where that wording is not.
-				Step(sb, "Weighted axial resistance &mdash; &sect;6.4.3.2 (mixture of K/X/Y)",
+				Step(sb, "Weighted axial resistance &mdash; &sect;6.4.3.2 (mixture of K/Y/X)",
 					@"N_{Rd} = \sum_{\text{mode}} fr_{\text{mode}} \cdot N_{Rd,\text{mode}}",
 					string.Join(" + ", active.Select(x =>
 						$@"{N(x.Item2, 3)}\cdot {N(cF(r.PerClass[x.Item1].NRd), disp.ForceDecimals)}")),
@@ -2286,7 +2286,7 @@ namespace NorsokChecker.Services
 			else
 			{
 				sb.AppendLine("      <p class='deriv-h'>Axial resistance</p>");
-				sb.AppendLine("      <p class='deriv-note'>No K/X/Y classification for this brace "
+				sb.AppendLine("      <p class='deriv-note'>No K/Y/X classification for this brace "
 					+ "(no axial force) &mdash; the axial term of eq. (6.57) is not applicable; only "
 					+ "the bending check below applies.</p>");
 			}
@@ -2353,7 +2353,7 @@ namespace NorsokChecker.Services
 		///
 		/// THE gap a reviewer holding the IDEA StatiCa model hit hardest. §6.4 is not evaluated on
 		/// the load effects as the application shows them — the tool resolves a joint plane,
-		/// identifies the through chord, classifies each brace into K/X/Y fractions and projects the
+		/// identifies the through chord, classifies each brace into K/Y/X fractions and projects the
 		/// member forces into that plane. The report printed only the OUTPUT of that pipeline, under
 		/// a heading that said "in the joint plane" and nothing more, so not one force in the
 		/// document could be reconciled against anything visible in Connection.
@@ -2591,7 +2591,7 @@ namespace NorsokChecker.Services
 				// — so the honest fix is to satisfy the sentence instead of deleting it.
 				// "resolved into the JOINT plane" is what this said, and it contradicted the method
 				// chapter's own paragraph: each brace is resolved in the plane of ITS chord-brace
-				// pair, and the fitted joint plane only classifies K/X/Y and fixes the sign of M_y.
+				// pair, and the fitted joint plane only classifies K/Y/X and fixes the sign of M_y.
 				// The heading asserted the reading the chapter exists to refute.
 				sb.AppendLine("  <table class='deriv-table'>");
 				sb.AppendLine("    <tr><th rowspan='2'>member</th><th rowspan='2'>governing</th>"

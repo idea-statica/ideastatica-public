@@ -26,7 +26,7 @@ namespace NorsokChecker.Models
 
 		/// <summary>
 		/// A K sub-row rather than a brace: "↳ K via M5". Indented, and it fills only the K column
-		/// plus a note, because X / Y / resistances / utilisation do not apply to one K component.
+		/// plus a note, because Y / X / resistances / utilisation do not apply to one K component.
 		/// </summary>
 		public bool IsSubRow { get; set; }
 
@@ -48,11 +48,10 @@ namespace NorsokChecker.Models
 		/// <summary>Governing load effect — envelope mode only; empty in per-LC mode.</summary>
 		public string GoverningLe { get; set; } = "";
 
-		// classification: the shares of the brace's axial force. Order K, X, Y as the python
-		// table has it (its detail modal uses K, Y, X — a known inconsistency there, not copied).
+		// classification: the shares of the brace's axial force, in the order K, Y, X of N-004.
 		public string FrK { get; set; } = "";
-		public string FrX { get; set; } = "";
 		public string FrY { get; set; } = "";
+		public string FrX { get; set; } = "";
 
 		public string NRd { get; set; } = "";
 		public string MRdIp { get; set; } = "";

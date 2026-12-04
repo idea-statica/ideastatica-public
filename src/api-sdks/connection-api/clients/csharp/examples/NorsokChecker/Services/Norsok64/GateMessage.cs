@@ -30,7 +30,7 @@ namespace NorsokChecker.Services.Norsok64
 		PlanePair,
 		/// <summary>No brace pair could be formed; the plane was fitted across all braces.</summary>
 		PlaneNoPair,
-		/// <summary>The K/X/Y classifier's shortcut: leftover Value (ratio) ≤ gate Limit (ratio) → pure K.</summary>
+		/// <summary>The K/Y/X classifier's shortcut: leftover Value (ratio) ≤ gate Limit (ratio) → pure K.</summary>
 		KGateShortcut,
 		/// <summary>A K gap Member–Partner of Value metres, under the §6.4.1 recommended minimum Limit metres. A note.</summary>
 		KGapSmall,

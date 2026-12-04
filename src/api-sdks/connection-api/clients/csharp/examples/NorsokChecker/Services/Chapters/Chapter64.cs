@@ -223,7 +223,7 @@ namespace NorsokChecker.Services.Chapters
 				topology: t => Topology?.Invoke(ctx.ConnectionId, t));
 
 			// A joint that fails the §6.4 conditions is not assessed per brace either: the quantities
-			// the check rests on (the joint plane, the averaged chord stresses, the K/X/Y balance) are
+			// the check rests on (the joint plane, the averaged chord stresses, the K/Y/X balance) are
 			// not meaningful, so nothing downstream is published. The rejection rows are already in
 			// `rows` — the topology publishes one per unmet condition.
 			if (!assessed)

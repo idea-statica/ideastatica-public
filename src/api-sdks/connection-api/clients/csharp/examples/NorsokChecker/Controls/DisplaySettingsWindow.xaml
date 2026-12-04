@@ -100,7 +100,7 @@
             <TextBox   Grid.Row="9" Grid.Column="2" x:Name="TxtRatioDp" Margin="0,2,8,2"
                        PreviewTextInput="Digits_PreviewTextInput"/>
 
-            <!-- Utilisations, the K/X/Y shares and the three terms of eq (6.57) are all percentages,
+            <!-- Utilisations, the K/Y/X shares and the three terms of eq (6.57) are all percentages,
                  which makes this the most-used row in the table and it was missing. -->
             <TextBlock Grid.Row="10" Grid.Column="0" Text="Utilisation, shares" VerticalAlignment="Center"/>
             <TextBlock Grid.Row="10" Grid.Column="1" Text="%" VerticalAlignment="Center"

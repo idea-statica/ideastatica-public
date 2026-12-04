@@ -304,7 +304,7 @@ namespace UT_NorsokChecker
 
 		public static IEnumerable<TestCaseData> StrictRows()
 		{
-			yield return new TestCaseData(Row(), "mixed K/X/Y, beta > 0.6, compression");
+			yield return new TestCaseData(Row(), "mixed K/Y/X, beta > 0.6, compression");
 			yield return new TestCaseData(Row(0.102, 0.047, 0.0, 0.5, 0.5, 88.8e3), "Y/X tension");
 			yield return new TestCaseData(Row(0.07, 0.047, 0.0, 1.0, 0.0, -88.8e3), "Y compression, beta < 0.6");
 			yield return new TestCaseData(Row(0.07, 0.047, 0.0, 0.0, 1.0, -88.8e3), "X compression, beta < 0.6");

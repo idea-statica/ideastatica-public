@@ -6,7 +6,7 @@ namespace UT_NorsokChecker
 {
 	/// <summary>
 	/// Chapter 3 states the readings of decisions N1, d, e and f, and no longer calls the exact
-	/// K/X/Y shares conservative.
+	/// K/Y/X shares conservative.
 	/// </summary>
 	[TestFixture]
 	public class ReportMethodChapterTests
@@ -26,7 +26,7 @@ namespace UT_NorsokChecker
 		{
 			Assert.Multiple(() =>
 			{
-				Assert.That(Html, Does.Contain("assigns the brace forces to K, X and Y exactly"));
+				Assert.That(Html, Does.Contain("assigns the brace forces to K, Y and X exactly"));
 				Assert.That(Html, Does.Contain("The 10 % rule of &sect;6.4.2 is not applied"));
 				Assert.That(Html, Does.Not.Contain("simplification"));
 				Assert.That(Html, Does.Not.Contain("gives no allocation rule"));

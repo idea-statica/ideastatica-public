@@ -1,3 +1,5 @@
+using System.IO;
+using System.Runtime.CompilerServices;
 using NorsokChecker.Models;
 using NorsokChecker.Services;
 using NorsokChecker.Services.Norsok64;
@@ -5,15 +7,14 @@ using NorsokChecker.Services.Norsok64;
 namespace UT_NorsokChecker
 {
 	/// <summary>
-	/// The joint classes are listed K, X, Y wherever the app or the report names them together:
-	/// the order of §6.4.2 ("subdivided into K, X and Y components") and of the allocation itself
-	/// (K first, the leftover across the chord is X, the rest is Y). The shares are all different
-	/// so a swapped pair shows.
+	/// The joint classes are listed K, Y, X wherever the app or the report names them together:
+	/// the order of N-004 §6.4.3.2 ("a mixture of K, Y and X joints") and of Tables 6-3/6-4, whose
+	/// rows the Mode blocks cite. The shares are all different so a swapped pair shows.
 	/// </summary>
 	[TestFixture]
 	public class ClassOrderTests
 	{
-		private const double FrK = 0.19, FrX = 0.43, FrY = 0.38;
+		private const double FrK = 0.19, FrY = 0.38, FrX = 0.43;
 
 		private static JointCheckRow Row()
 		{
@@ -46,37 +47,46 @@ namespace UT_NorsokChecker
 			foreach (string p in parts)
 			{
 				int i = text.IndexOf(p, at + 1, StringComparison.Ordinal);
-				Assert.That(i, Is.GreaterThan(at), $"'{p}' missing or out of order in: {text}");
+				Assert.That(i, Is.GreaterThan(at), $"'{p}' missing or out of order");
 				at = i;
 			}
 		}
 
+		private static string MainWindowXaml([CallerFilePath] string here = "") =>
+			File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "..", "NorsokChecker", "MainWindow.xaml"));
+
 		[Test]
-		public void TheCardTitleListsKThenXThenY()
+		public void TheCardTitleListsKThenYThenX()
 		{
 			string title = Joint64ReportAdapter.TitleOf(Row(), new DisplaySettings());
-			Assert.That(title, Does.Match(@"\(K 19[^/]*/ X 43[^/]*/ Y 38[^)]*\)"));
+			Assert.That(title, Does.Match(@"\(K 19[^/]*/ Y 38[^/]*/ X 43[^)]*\)"));
 		}
 
 		[Test]
-		public void TheClassificationRowListsKThenXThenY()
+		public void TheClassificationRowListsKThenYThenX()
 		{
-			Assert.That(Page(), Does.Match(@"K 19[^&]*&middot; X 43[^&]*&middot; Y 38"));
+			Assert.That(Page(), Does.Match(@"K 19[^&]*&middot; Y 38[^&]*&middot; X 43"));
 		}
 
 		[Test]
-		public void TheModeBlocksComeKThenXThenY()
+		public void TheModeBlocksComeKThenYThenX()
 		{
-			InOrder(Page(), "Mode K", "Mode X", "Mode Y");
+			InOrder(Page(), "Mode K", "Mode Y", "Mode X");
 		}
 
 		[Test]
-		public void TheWeightedResistanceListsKThenXThenY()
+		public void TheWeightedResistanceListsKThenYThenX()
 		{
 			string html = Page();
-			InOrder(html, "<tr><td>K</td>", "<tr><td>X</td>", "<tr><td>Y</td>");
+			InOrder(html, "<tr><td>K</td>", "<tr><td>Y</td>", "<tr><td>X</td>");
 			string step = html.Substring(html.IndexOf("Weighted axial resistance &mdash;", StringComparison.Ordinal));
-			InOrder(step, "0.190", "0.430", "0.380");
+			InOrder(step, "0.190", "0.380", "0.430");
+		}
+
+		[Test]
+		public void TheJointTabColumnsAreKThenYThenX()
+		{
+			InOrder(MainWindowXaml(), "Header=\"K [%]\"", "Header=\"Y [%]\"", "Header=\"X [%]\"");
 		}
 	}
 }
