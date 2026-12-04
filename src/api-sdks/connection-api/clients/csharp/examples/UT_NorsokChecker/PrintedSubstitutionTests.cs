@@ -280,10 +280,14 @@ namespace UT_NorsokChecker
 		/// precision it is printed at. The audit above allows 1 % and so let a printed β = 0.597
 		/// stand beside a Q_u that only 0.59737 reproduces.
 		/// </summary>
-		private static List<string> StrictAudit(JointCheckRow row, DisplaySettings s)
+		private static List<string> StrictAudit(JointCheckRow row, DisplaySettings s) =>
+			StrictAudit(Steps(Page(row, s))).Bad;
+
+		private static (int Checked, List<string> Bad) StrictAudit(IEnumerable<StepText> steps, double digits = 1.0)
 		{
 			var bad = new List<string>();
-			foreach (var step in Steps(Page(row, s)))
+			int checkedCount = 0;
+			foreach (var step in steps)
 			{
 				if (step.Substituted == null) continue;
 				string? lhs = Arithmetic(step.Substituted);
@@ -292,14 +296,95 @@ namespace UT_NorsokChecker
 				double? a = Eval(lhs), b = Eval(rhs);
 				if (a == null || b == null) continue;
 
+				checkedCount++;
 				int shown = DecimalsShown(step.Result);
 				var exp = Regex.Match(step.Result, @"10\^\{(-?\d+)\}");
 				double unit = Math.Pow(10, -shown) * (exp.Success ? Math.Pow(10, int.Parse(exp.Groups[1].Value)) : 1.0);
-				if (Math.Abs(a.Value - b.Value) > unit)
+				// the slack is floating point's: 70.296 - 21.733 is 48.56299999999999 and one digit off
+				// is one digit, not one digit and a bit
+				if (Math.Abs(a.Value - b.Value) > unit * digits * (1 + 1e-9))
 					bad.Add($"{Strip(step.Label)}: printed [{step.Substituted}] = {a:G7}, "
-						+ $"but the line states {b:G7} (one printed digit = {unit:G3})");
+						+ $"but the line states {b:G7} (one printed digit = {unit:G3}, allowed {digits} of them)");
 			}
-			return bad;
+			return (checkedCount, bad);
+		}
+
+		// ── the K/Y/X allocation block: forces of every unit the settings offer ─────────────
+
+		private static bool IsAllocationStep(StepText st)
+		{
+			string l = Strip(st.Label);
+			return l.StartsWith("K pair") || l.StartsWith("X share") || l.StartsWith("Y share");
+		}
+
+		private static IEnumerable<StepText> AllocationSteps(JointCheckRow row, DisplaySettings s) =>
+			Steps(Page(row, s)).Where(IsAllocationStep);
+
+		public static IEnumerable<TestCaseData> ForceUnitSettings()
+		{
+			yield return new TestCaseData(Metric, "kN");
+			yield return new TestCaseData(new DisplaySettings { Force = ForceUnit.Newton }, "N");
+			yield return new TestCaseData(new DisplaySettings { Force = ForceUnit.MegaNewton }, "MN");
+			yield return new TestCaseData(Imperial, "kip");
+		}
+
+		/// <summary>The reference joint, then seeded random ones: both faces, mixed senses, any angle.</summary>
+		private static IEnumerable<List<AllocationFixture.Brace>> AllocationJoints()
+		{
+			yield return AllocationFixture.Reference.ToList();
+			var rnd = new Random(20260604);
+			for (int j = 0; j < 30; j++)
+			{
+				int n = rnd.Next(3, 8);
+				yield return Enumerable.Range(1, n).Select(i => new AllocationFixture.Brace(
+					"M" + i, rnd.Next(2) == 0 ? +1 : -1,
+					(rnd.NextDouble() - 0.5) * 600e3, 20 + rnd.NextDouble() * 70)).ToList();
+			}
+		}
+
+		/// <summary>
+		/// Random joints: within 1.5 printed digits. A K line multiplies five rounded operands, so on about
+		/// one line in a thousand it lands 1.0 to 1.4 digits off whatever the precision; the reference joint
+		/// below is held to half a digit.
+		/// </summary>
+		[TestCaseSource(nameof(ForceUnitSettings))]
+		public void EveryAllocationSubstitutionClosesAtItsPrintedPrecision(DisplaySettings s, string unit)
+		{
+			int reached = 0;
+			var bad = new List<string>();
+			foreach (var joint in AllocationJoints())
+				foreach (var b in joint)
+				{
+					var (n, lines) = StrictAudit(AllocationSteps(AllocationFixture.RowFor(b.Name, joint), s), 1.5);
+					reached += n;
+					bad.AddRange(lines.Select(l => $"{b.Name}: {l}"));
+				}
+
+			Assert.That(reached, Is.GreaterThan(300), $"[{unit}] the evaluator reached too few allocation lines");
+			Assert.That(bad, Is.Empty, $"[{unit}] {bad.Count} of {reached} lines do not close:\n  " + string.Join("\n  ", bad.Take(15)));
+		}
+
+		[TestCaseSource(nameof(ForceUnitSettings))]
+		public void TheReferenceJointsAllocationLinesAreAllEvaluatedAndCloseToHalfADigit(DisplaySettings s, string unit)
+		{
+			// K: M1 1, M3 1, M4 2, M5 1, M6 1; X: M3, M5, M6; Y: M3, M5, M6 (left - X, also where it is 0) - twelve lines
+			int total = 0, evaluated = 0;
+			var bad = new List<string>();
+			foreach (var b in AllocationFixture.Reference)
+			{
+				var steps = AllocationSteps(AllocationFixture.RowFor(b.Name, AllocationFixture.Reference), s).ToList();
+				total += steps.Count;
+				var (n, lines) = StrictAudit(steps, 0.5);
+				evaluated += n;
+				bad.AddRange(lines.Select(l => $"{b.Name}: {l}"));
+			}
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(total, Is.EqualTo(12), $"[{unit}] lines printed");
+				Assert.That(evaluated, Is.EqualTo(total), $"[{unit}] lines the evaluator could parse");
+				Assert.That(bad, Is.Empty, $"[{unit}] lines that do not close: " + string.Join(" | ", bad));
+			});
 		}
 
 		public static IEnumerable<TestCaseData> StrictRows()
@@ -416,6 +501,11 @@ namespace UT_NorsokChecker
 					"the metric page yielded too few evaluable substitutions — parser broken?");
 				Assert.That(Audit(Imperial).Checked, Is.GreaterThanOrEqualTo(5),
 					"the imperial page yielded too few evaluable substitutions");
+				// the allocation block's twelve lines for the reference joint, on top of the page's own
+				foreach (var s in new[] { Metric, Imperial })
+					Assert.That(AllocationFixture.Reference.Sum(b =>
+						StrictAudit(AllocationSteps(AllocationFixture.RowFor(b.Name, AllocationFixture.Reference), s)).Checked),
+						Is.GreaterThanOrEqualTo(12), "the allocation lines were not reached");
 			});
 		}
 

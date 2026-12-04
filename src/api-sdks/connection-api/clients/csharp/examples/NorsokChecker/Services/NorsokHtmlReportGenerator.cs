@@ -1717,6 +1717,8 @@ namespace NorsokChecker.Services
 			sb.AppendLine("      <p class='deriv-note'>y and z are the <b>joint plane's</b>, "
 				+ "not the member's local axes (eq 6.57, &sect;6.4.3.6).</p>");
 
+			RenderAllocation(sb, row, disp, uF, kF);
+
 			// ══ 2. BASIC ASSUMPTIONS ══ §6.4.3.1, checked against the inputs above.
 			//
 			// After the inputs, not before: every condition is a relation between the dimensions just
@@ -2706,6 +2708,125 @@ namespace NorsokChecker.Services
 			sb.AppendLine("  </table>");
 		}
 
+		/// <summary>
+		/// Decimals of a force in the K/Y/X allocation block, per unit: a resolution of 1 N or finer in
+		/// every one of them (kip needs 5 decimals for the reference joint to close, 4 leaves two lines half a digit off). The display setting's decimals are for values, and the block's lines are
+		/// substitutions: at 2 decimals in kN, 70.30 - 21.73 printed as 48.56.
+		/// </summary>
+		private static int AllocationForceDecimals(Models.ForceUnit u) => u switch
+		{
+			Models.ForceUnit.Newton => 0,
+			Models.ForceUnit.MegaNewton => 6,
+			Models.ForceUnit.Kip => 5,
+			_ => 3,
+		};
+
+		/// <summary>
+		/// The whole joint's K/Y/X allocation in the state this page shows — the same table on every
+		/// brace's page, so a reader can check this brace's shares without the other pages — then only
+		/// this brace's substitutions. Every number is the classifier's (<see cref="Norsok64.KyxAllocation"/>);
+		/// nothing here recomputes the rule.
+		/// </summary>
+		private static void RenderAllocation(StringBuilder sb, Norsok64.JointCheckRow row, Models.DisplaySettings disp,
+			string uF, string kF)
+		{
+			if (row.Allocation is not { } alloc) return;
+
+			int dp = AllocationForceDecimals(disp.Force);
+			string Fn(double newtons) => Models.QuantityFormat.Round(
+				Models.QuantityFormat.ToForce(newtons, disp.Force), Models.QuantityFormat.Report, dp);
+			string Share(double part, double whole) => whole > 0.0
+				? Models.QuantityFormat.PercentBare(part / whole, Models.QuantityFormat.Report, Math.Clamp(disp.PercentDecimals, 0, 9))
+				: "&mdash;";
+			static string Face(int side) => side >= 0 ? "+ey face" : "&minus;ey face";
+			static string Sense(bool tension) => tension ? "T" : "C";
+
+			sb.AppendLine("      <p class='deriv-h'>K / Y / X allocation &mdash; whole joint in this state (&sect;6.4.2)</p>");
+			sb.AppendLine("      <p class='deriv-note'>|q| = |N<sub>Sd</sub>|&middot;sin&theta; is the force across the chord; "
+				+ "T and C are the sense of N<sub>Sd</sub>. K pairs T with C on one face, X pairs the left-overs of "
+				+ "equal sense across the two faces, Y is the rest.</p>");
+			sb.AppendLine("      <table class='deriv-table'>");
+			sb.AppendLine($"        <tr><th>face</th><th>brace</th><th>N<sub>Sd</sub> [{uF}]</th><th>&theta;</th>"
+				+ $"<th>|q| [{uF}]</th><th>T/C</th><th>K [{uF}]</th><th>left [{uF}]</th><th>X [{uF}]</th>"
+				+ $"<th>Y [{uF}]</th><th>K/Y/X [%]</th></tr>");
+
+			foreach (int side in new[] { 1, -1 })
+			{
+				var onFace = alloc.Braces.Where(b => b.Side == side).ToList();
+				if (onFace.Count == 0) continue;
+				foreach (var b in onFace)
+					sb.AppendLine($"        <tr{(b.Name == row.Name ? " class='active-class'" : "")}><td>{Face(side)}</td>"
+						+ $"<td><b>{Esc(b.Name)}</b></td><td>{Fn(b.NSd)}</td>"
+						+ $"<td>{Models.QuantityFormat.Round(b.ThetaDeg, Models.QuantityFormat.Report, disp.AngleDecimals)}&deg;</td>"
+						+ $"<td>{Fn(b.AbsQ)}</td><td>{Sense(b.Tension)}</td><td>{Fn(b.K)}</td><td>{Fn(b.Left)}</td>"
+						+ $"<td>{Fn(b.X)}</td><td>{Fn(b.Y)}</td>"
+						+ $"<td>{Share(b.K, b.AbsQ)} / {Share(b.Y, b.AbsQ)} / {Share(b.X, b.AbsQ)}</td></tr>");
+				if (alloc.Faces.FirstOrDefault(f => f.Side == side) is { } fb)
+					sb.AppendLine($"        <tr class='sum-row'><td colspan='11'>{Face(side)}: &Sigma;<sub>T</sub> {Fn(fb.SumT)} "
+						+ $"&middot; &Sigma;<sub>C</sub> {Fn(fb.SumC)} &rarr; K<sub>bal</sub> = min = <b>{Fn(fb.KBal)}</b></td></tr>");
+			}
+			foreach (var pool in alloc.XPools)
+				sb.AppendLine($"        <tr class='sum-row'><td colspan='11'>X ({(pool.Tension ? "tension" : "compression")}): "
+					+ $"{Face(1)} {Fn(pool.SumPlusFace)} against {Face(-1)} {Fn(pool.SumMinusFace)} "
+					+ $"&rarr; X<sub>bal</sub> = min = <b>{Fn(pool.XBal)}</b></td></tr>");
+			double scale = Math.Max(alloc.Braces.Sum(b => b.AbsQ), 1.0);
+			sb.AppendLine(Math.Abs(alloc.NetY - alloc.NetQ) <= 1e-9 * scale
+				? $"        <tr class='sum-row'><td colspan='11'>check: net Y = {Fn(alloc.NetY)} = net &Sigma;q = {Fn(alloc.NetQ)} &#10003;</td></tr>"
+				: $"        <tr class='sum-row'><td colspan='11'>check: net Y = {Fn(alloc.NetY)}, net &Sigma;q = {Fn(alloc.NetQ)} "
+					+ "&mdash; they differ because the K gate counted a left-over as K</td></tr>");
+			sb.AppendLine("      </table>");
+
+			var me = alloc.Braces.FirstOrDefault(b => b.Name == row.Name);
+			if (me == null) return;
+			string name = Esc(me.Name);
+			var byName = alloc.Braces.ToDictionary(b => b.Name);
+			var thisFace = alloc.Faces.FirstOrDefault(f => f.Side == me.Side);
+			int lines = 0;
+
+			void Intro()
+			{
+				if (lines++ == 0)
+					sb.AppendLine($"      <p class='deriv-note'>Substitutions for <b>{name}</b>, the highlighted row:</p>");
+			}
+
+			if (thisFace != null && row.Classification is { } cls)
+				foreach (var kc in cls.KComponents)
+				{
+					if (!byName.TryGetValue(kc.Partner, out var partner)) continue;
+					var ten = me.Tension ? me : partner;
+					var com = me.Tension ? partner : me;
+					Intro();
+					Step(sb, $"K pair: <b>{Esc(ten.Name)}</b> (T) with <b>{Esc(com.Name)}</b> (C)",
+						@"K_{i,j} = K_{bal}\cdot\left(\dfrac{|q_i|}{\Sigma_T}\right)\cdot\left(\dfrac{|q_j|}{\Sigma_C}\right)",
+						$@"{Fn(thisFace.KBal)}\cdot\left(\dfrac{{{Fn(ten.AbsQ)}}}{{{Fn(thisFace.SumT)}}}\right)\cdot\left(\dfrac{{{Fn(com.AbsQ)}}}{{{Fn(thisFace.SumC)}}}\right)",
+						$@"{Fn(kc.Q)}\,{kF}");
+				}
+
+			if (me.X > 0.0 && alloc.XPools.FirstOrDefault(p => p.Tension == me.Tension) is { } xp)
+			{
+				Intro();
+				Step(sb, $"X share &mdash; {(me.Tension ? "tension" : "compression")} pool, {Face(me.Side)}",
+					@"X = X_{bal}\cdot\dfrac{\mathit{left}}{\Sigma\,\mathit{left}_{face}}",
+					$@"{Fn(xp.XBal)}\cdot\dfrac{{{Fn(me.Left)}}}{{{Fn(me.Side >= 0 ? xp.SumPlusFace : xp.SumMinusFace)}}}",
+					$@"{Fn(me.X)}\,{kF}");
+			}
+
+			if (me.Left > 0.0)
+			{
+				Intro();
+				Step(sb, "Y share", @"Y = \mathit{left} - X", $"{Fn(me.Left)} - {Fn(me.X)}", $@"{Fn(me.Y)}\,{kF}");
+			}
+
+			if (me.GateAbsorbed > 0.0)
+				sb.AppendLine($"      <p class='deriv-note'><b>{name}</b>: K gate &mdash; a left-over of {Fn(me.GateAbsorbed)} {uF} "
+					+ $"({Share(me.GateAbsorbed, me.AbsQ)} % of |q|) was counted as K, so the K column is the classifier's "
+					+ "number, not the sum of the pair forces.</p>");
+			else if (lines == 0)
+				sb.AppendLine(me.AbsQ <= 0.0
+					? $"      <p class='deriv-note'><b>{name}</b> has no transverse force (N<sub>Sd</sub>&middot;sin&theta; = 0), so it takes no K, Y or X share.</p>"
+					: $"      <p class='deriv-note'><b>{name}</b> takes no K, Y or X share.</p>");
+		}
+
 		/// <summary>A key/value row in a derivation table.</summary>
 		private static void Kv(StringBuilder sb, string key, string value) =>
 			sb.AppendLine($"        <tr><td class='deriv-k'>{key}</td><td>{value}</td></tr>");
@@ -3283,6 +3404,7 @@ body {
   font-family: 'Consolas', monospace; font-size: 12px;
 }
 .deriv-table tr.active-class td { background: #fff3e0; font-weight: 600; }
+.deriv-table tr.sum-row td { background: #f7f9fb; color: #455A64; font-family: inherit; }
 .deriv-table td.v-ok { color: #2e7d32; }
 .deriv-table td.v-bad { color: #c62828; font-weight: 700; }
 

@@ -80,7 +80,10 @@ failed it at least once.
 18. **A classification share is traceable to the forces.** The K derivation lists every partner with
     its pair force f_ij, its gap g_ij and the fraction, and chapter 3 states the allocation: per
     chord side each brace force is used once, f_ij = K_bal·(|q_i|/ΣT)·(|q_j|/ΣC), the leftover goes
-    to X across the chord against forces that act against each other, the rest is Y.
+    to X across the chord against forces that act against each other, the rest is Y. Every brace's
+    derivation page also opens with the whole joint's allocation in that load effect (all braces by
+    chord face, K_bal per face, each X pool, net Y = net Σq) and then this brace's K, X and Y
+    substitutions; its forces print to 1 N or finer in every force unit so that each line closes.
 
 ## Compromises
 
