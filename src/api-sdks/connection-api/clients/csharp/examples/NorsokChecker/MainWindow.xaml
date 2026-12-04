@@ -187,10 +187,6 @@
                                    Margin="0,-1,0,0"/>
                     </StackPanel>
                 </StackPanel>
-
-                <!-- Right: version -->
-                <TextBlock Grid.Column="2" Text="v0.2" FontSize="10" Foreground="#616161"
-                           VerticalAlignment="Center"/>
             </Grid>
         </Border>
 
