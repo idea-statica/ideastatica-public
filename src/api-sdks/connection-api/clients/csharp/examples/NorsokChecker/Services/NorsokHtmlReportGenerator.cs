@@ -554,7 +554,9 @@ namespace NorsokChecker.Services
 			// a basis, and naming it as internal did not make it one. The statement stands on its own.
 			sb.AppendLine("  <p><strong>Sign conventions.</strong> N is positive in TENSION. "
 				+ "M<sub>y</sub> is in-plane and M<sub>z</sub> out-of-plane bending <em>of the brace's "
-				+ "chord&ndash;brace plane</em> (eq 6.57, &sect;6.4.3.6), not of a member's local y and z. Section "
+				+ "chord&ndash;brace plane</em> (eq 6.57, &sect;6.4.3.6), not of a member's local y and z. Their "
+				+ "sign follows the joint-plane normal, chord axis &times; first brace: reversing the chord's "
+				+ "axis reverses both and changes no check. Section "
 				+ "forces are taken AT THE NODE and projected without an r&times;F transfer. Only "
 				+ "members with forces in node are checked; an eccentricity along a member's own axis "
 				+ "is reported, and its forces are used as given.</p>");
@@ -1259,7 +1261,7 @@ namespace NorsokChecker.Services
 			// Substituted values — for a card that has no DERIVATION.
 			//
 			// The label promises an expression that gives the result beneath it, and only the
-			// mothballed chapters keep that promise: §6.3 prints
+			// removed §6.3 chapter kept that promise: it printed
 			// "N_t,Rd = 2747 × 355.0 / 1.15 = 847.9 kN", a real substitution and the only formula
 			// those cards get. Every live §6.4 string is prose — "no §6.4 check was performed for
 			// this joint", "the check proceeds; the note above qualifies its result" — or a recall
@@ -1312,10 +1314,9 @@ namespace NorsokChecker.Services
 			// one step each per active mode with K split per gap, and the three interaction terms are
 			// substituted into eq (6.57) itself. Nothing was left over.
 			//
-			// The condition is on HAVING a derivation rather than on the section number: §6.3 (see
-			// Services/Formulas63_Mothballed) fills Variables and has no derivation renderer, so its
-			// cards keep the table — and a chapter that gains a derivation later loses it without
-			// anyone having to remember this rule.
+			// The condition is on HAVING a derivation rather than on the section number: a chapter that
+			// fills Variables and has no derivation renderer keeps the table, and one that gains a
+			// derivation later loses it without anyone having to remember this rule.
 			if (fr.Variables.Count > 0 && fr.JointDetail == null)
 			{
 				sb.AppendLine("    <div class='where-block'>");

@@ -218,5 +218,3 @@ the norm's rule there is to compute with the parameters clamped and keep the les
 Open the file in the app and step through the connections. The test replays the recording under
 `UT_NorsokChecker/TestData/recorded/GATE_COVERAGE`; after a change to the file, record it again with
 `UT_NorsokChecker/Recorded/record_api.py` and re-run `RecordedGateCoverageTests`.
-
-Background: [`../../../PYTHON_STOPGAP.md`](../../../PYTHON_STOPGAP.md).

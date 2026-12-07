@@ -8,8 +8,7 @@ namespace UT_NorsokChecker
 	///
 	/// The old behaviour said `not CHS (CHS 219.1/10)` about a section that plainly is a CHS —
 	/// factually wrong, and it sent the reader looking for the wrong problem. The python reference
-	/// separates them (extract.py `_section_reject`), and PYTHON_STOPGAP.md said this would be
-	/// carried over.
+	/// separates them too (extract.py `_section_reject`).
 	/// </summary>
 	[TestFixture]
 	public class SectionRejectionTests

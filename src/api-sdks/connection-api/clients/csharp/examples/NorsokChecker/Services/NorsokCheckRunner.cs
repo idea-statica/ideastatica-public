@@ -10,9 +10,7 @@ namespace NorsokChecker.Services
 	/// into report results.
 	///
 	/// It needs no calculation: the topology, the joint plane, θ, the gaps and the per-brace K/Y/X
-	/// balance all come from the model and the load effects. The CBFEM plate/weld/bolt group that
-	/// used to sit beside it — the one thing here that DID need a calculation — is mothballed in
-	/// Services/Cbfem_Mothballed/, and §6.3 in Services/Formulas63_Mothballed/.
+	/// balance all come from the model and the load effects.
 	/// </summary>
 	public class NorsokCheckRunner
 	{

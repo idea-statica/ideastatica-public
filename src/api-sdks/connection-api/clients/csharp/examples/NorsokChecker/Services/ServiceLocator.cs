@@ -19,7 +19,7 @@ namespace NorsokChecker.Services
 
 	/// <summary>
 	/// Finds the Connection REST API service on this machine, and asks a running one what version
-	/// it is. Port of the service-lifecycle half of the python reference's app.py.
+	/// it is.
 	///
 	/// Why the app needs this at all: <c>ConnectionApiServiceRunner</c> (the SDK's own launcher)
 	/// picks a free port, waits for the heartbeat and reports a missing exe clearly — but it always

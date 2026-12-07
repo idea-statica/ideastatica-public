@@ -570,7 +570,7 @@
             <!-- Tab 2: Results -->
             <!-- One tab per check family. Results below keeps everything, as the cross-cutting
                  summary of whatever the user ran; these two are the detail per family. A §6.3 tab
-                 belongs here too, if that chapter is ever un-mothballed. -->
+                 belongs here too, if that chapter is ever added. -->
             <TabItem x:Name="Tab64" IsEnabled="False">
                 <TabItem.Header>
                     <StackPanel>
@@ -578,8 +578,7 @@
                         <TextBlock Text="§6.4" HorizontalAlignment="Center" FontSize="11"/>
                     </StackPanel>
                 </TabItem.Header>
-                <!-- Shaped after the python reference's results sheet (ui.html): a connection and
-                     load-effect selector on top, the joint seen in its own plane beside the
+                <!-- A connection and load-effect selector on top, the joint seen in its own plane beside the
                      per-brace check table, and a click into a row for the full derivation. -->
                 <Grid Margin="12">
                     <Grid.RowDefinitions>

@@ -136,6 +136,6 @@ with the plane orientation, so the product `M_ip · side` is unchanged.
 ---
 
 *Compiled 2026-08-25 by measurement on `TY_CONNECTION_UNIT_TEST.ideaCon` against a running
-Connection REST service. Closes the σ_mz sign question listed under open items in `UNIFICATION.md`.*
+Connection REST service.*
 
 *Updated 2026-12-03: chord loading taken as `(End − Begin)/2`, σ_my without negation.*

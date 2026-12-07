@@ -3,7 +3,7 @@
 	/// <summary>
 	/// Display model for the Members DataGrid — auto-populated from API.
 	/// No buckling parameters here: L, k and the far-end moments are properties of the member's
-	/// unbraced SPAN, which lies outside the joint this app knows — see CHAPTER_63_FINDINGS.md.
+	/// unbraced SPAN, which lies outside the joint this app knows.
 	/// They were once editable columns, and the run silently overwrote whatever was typed.
 	/// </summary>
 	public class MemberDisplayInfo

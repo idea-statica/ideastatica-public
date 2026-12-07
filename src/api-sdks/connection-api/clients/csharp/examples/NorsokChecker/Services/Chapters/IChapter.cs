@@ -7,8 +7,8 @@ namespace NorsokChecker.Services.Chapters
 	/// <summary>
 	/// One chapter of the code — a set of checks the user can switch on, evaluated per connection.
 	///
-	/// Designed against TWO chapters rather than one, deliberately: §6.4 (live) and §6.3 (written,
-	/// mothballed, and described in CHAPTER_63_REVISIT.md). They differ in every way that matters,
+	/// Designed against TWO chapters rather than one, deliberately: §6.4 (live) and §6.3 (not in
+	/// this version). They differ in every way that matters,
 	/// and the interface has to survive both:
 	///
 	///   | | §6.4 | §6.3 |
@@ -21,8 +21,7 @@ namespace NorsokChecker.Services.Chapters
 	///
 	/// That last row is why <see cref="ChapterOutcome.NotPerformed"/> exists. A chapter that can only
 	/// say "passed / failed / rejected" cannot express "I checked nine things and deliberately did
-	/// not check the tenth" — and CHAPTER_63_REVISIT.md:100-115 is explicit that omitting the
-	/// buckling check must be visible where the result appears, not only in documentation, because
+	/// not check the tenth" — and omitting the buckling check must be visible where the result appears, not only in documentation, because
 	/// the gap reaches 28 % of capacity with nothing in the number to show it.
 	/// </summary>
 	internal interface IChapter

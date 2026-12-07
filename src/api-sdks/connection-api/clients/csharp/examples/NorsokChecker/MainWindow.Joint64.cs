@@ -14,9 +14,8 @@ namespace NorsokChecker
 	/// is presentation over data that is already computed — the topology kept per connection by
 	/// EvaluateJointChecksFromTopology.
 	///
-	/// Shaped after the python reference (ui.html renderResults), with two deliberate departures:
-	///   - the derivation is a window rather than a modal, because WPF has no modal-in-page idiom;
-	///   - the classes are listed K, Y, X everywhere, the order of N-004 §6.4.3.2 and Tables 6-3/6-4.
+	/// The derivation is a window rather than a modal, because WPF has no modal-in-page idiom, and
+	/// the classes are listed K, Y, X everywhere, the order of N-004 §6.4.3.2 and Tables 6-3/6-4.
 	///     Python's table uses K, X, Y while its detail card uses K, Y, X; that inconsistency is not
 	///     worth copying.
 	/// </summary>

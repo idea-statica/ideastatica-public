@@ -222,7 +222,7 @@ namespace NorsokChecker
 			var result = new List<MemberDisplayInfo>();
 			var geoReader = new MemberGeometryReader(_apiClient!, Log);
 			var memberInfos = await geoReader.ReadMembersAsync(
-				_projectId, con.Id, rawResults: null, ct: default);
+				_projectId, con.Id, ct: default);
 
 			foreach (var info in memberInfos)
 			{

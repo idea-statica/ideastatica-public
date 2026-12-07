@@ -27,7 +27,7 @@
          Chromium, and ttf+woff would triple the size for formats nothing will request.
 
          MIT, same as this repo. LICENSE.katex.txt sits beside the files and THIRD_PARTY_NOTICES.md
-         records it, mirroring what reference/python_prototype/lib does for its MathJax copy. -->
+         records it. -->
     <EmbeddedResource Include="Resources\katex.min.js" />
     <EmbeddedResource Include="Resources\katex.min.css" />
     <EmbeddedResource Include="Resources\katex-auto-render.min.js" />
@@ -42,7 +42,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="MaterialDesignThemes" Version="5.1.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
     <!-- Published SDK from nuget.org instead of the in-repo client project, so this example

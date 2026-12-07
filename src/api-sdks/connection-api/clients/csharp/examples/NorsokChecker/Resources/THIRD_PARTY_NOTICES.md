@@ -28,8 +28,3 @@ No JavaScript was altered. The rebuild is reproducible: unpack `katex-0.16.11.tg
 apply the substitution above.
 
 Total embedded size: 0.62 MB.
-
----
-
-The python reference under `reference/python_prototype/lib/` keeps its own copies of MathJax and
-three.js with their licences, on the same principle.

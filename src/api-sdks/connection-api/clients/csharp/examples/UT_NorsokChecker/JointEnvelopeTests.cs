@@ -243,8 +243,7 @@ namespace UT_NorsokChecker
 		/// rather than the reference rule. With null, the caller added no result of any kind: a
 		/// three-brace joint where one brace carries no force in any state published two rows,
 		/// counted two checks, and the connection read PASS with a brace nobody had assessed,
-		/// invisible in the grid, the §6.4 tab and the report alike. The python reference
-		/// (ui.html envelopeData) accepts the first row unconditionally for exactly this reason.
+		/// invisible in the grid, the §6.4 tab and the report alike.
 		/// </summary>
 		[Test]
 		public void Pick_ReturnsTheSkippedRowWhenSkippedEverywhere()

@@ -72,9 +72,7 @@ namespace NorsokChecker
 					Log($"Connections: all {selected.Count} ticked for assessment");
 
 				var connectionIds = selected.Select(c => c.Id).ToList();
-				// No calculation is run: §6.4 works from the load effects and the geometry alone. The
-				// CBFEM group was the only thing here that needed the engine, and it is mothballed
-				// (Services/Cbfem_Mothballed/README.md).
+				// No calculation is run: §6.4 works from the load effects and the geometry alone.
 				foreach (var con in selected)
 					con.Status = "Checking...";
 

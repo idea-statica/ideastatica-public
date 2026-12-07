@@ -3,8 +3,7 @@
 namespace NorsokChecker.Models
 {
 	/// <summary>
-	/// One brace's row on the §6.4 tab, shaped like the python reference's results table
-	/// (ui.html classChecksCard): classification, resistances, the three utilisation shares, the
+	/// One brace's row on the §6.4 tab: classification, resistances, the three utilisation shares, the
 	/// verdict — and, in envelope mode, the load effect that governs this brace.
 	///
 	/// A view model rather than an anonymous type because the tab needs to bind columns explicitly

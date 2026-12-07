@@ -7,7 +7,7 @@ Reads an .ideaCon via the Connection REST API and returns, per connection:
   - per-member meta (role, section, theta, beta),
   - non-blocking assumption diagnostics (warnings, not hard rejects yet).
 
-Service lifecycle is managed by app.py; this module talks to a running service at BASE.
+This module talks to a running service at BASE.
 """
 import requests, math, os
 import numpy as np
@@ -17,9 +17,8 @@ BASE = "http://127.0.0.1:5000/api/4"
 
 
 def set_base(base):
-    """Point this module at the service app.py actually reached. app.py owns the service
-    lifecycle and picks the port (a free one when it launches the service itself), so BASE
-    above is only the default for a service already running on the standard port."""
+    """Point this module at another service address; BASE above is only the default for a
+    service running on the standard port."""
     global BASE
     BASE = base
 
@@ -276,7 +275,7 @@ def enrich_sections_from_iom(xm, members, iom, cross_sections=None):
 # ---------- node-equilibrium self-check (verified force-reading recipe) ----------
 def member_loading_global(m, section_load, node):
     """One member loading -> (F_glob[N], M_glob_about_node[N·m]) in GLOBAL coords.
-    Recipe (verified vs IDEA unbalanced forces to 0.000, see ideastatica-member-forces skill):
+    Recipe (verified vs IDEA unbalanced forces to 0.000):
       F_glob = n*axisX + vy*axisY + vz*axisZ
       M_sec  = mx*axisX + my*axisY + mz*axisZ            (API section moments are N·m)
       application point depends on model.forcesIn ("node"/None -> node-mode; "position" -> position-mode):
@@ -526,7 +525,7 @@ def chord_stresses_all_les(chord, braces, load_effects, ex, n_plane, sec_c, side
 # ---------- STEP 4: NORSOK 6.4 resistance check, per brace per LE ----------
 def _to_py(o):
     """Recursively convert numpy scalars (np.bool_/np.floating/np.integer) to plain Python types so the
-    result is JSON-serialisable (app.py serialises build_for output straight to the UI). Some upstream
+    result is JSON-serialisable. Some upstream
     geometry comes from numpy, so a numpy bool can sneak into JointResult.validity etc."""
     if isinstance(o, dict):
         return {k: _to_py(v) for k, v in o.items()}
