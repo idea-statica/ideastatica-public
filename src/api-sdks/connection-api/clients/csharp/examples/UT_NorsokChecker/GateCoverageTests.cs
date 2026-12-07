@@ -244,5 +244,47 @@ namespace UT_NorsokChecker
 
 			Assert.That(topo.Verdict.Errors, Is.Empty);
 		}
+
+		[TestCase("M2", ConMemberForcesInEnum.Position)]
+		[TestCase("M2", ConMemberForcesInEnum.Bolts)]
+		[TestCase("M2", ConMemberForcesInEnum.SelectedMemberFace)]
+		[TestCase("M3", ConMemberForcesInEnum.Position)]
+		[TestCase("M3", ConMemberForcesInEnum.Bolts)]
+		[TestCase("M3", ConMemberForcesInEnum.SelectedMemberFace)]
+		public void AJointWithForcesNotInNodeIsNotChecked(string member, ConMemberForcesInEnum forcesIn)
+		{
+			var control = Verdict(Con1Like());
+			var members = Con1Like();
+			members.Single(m => m.Name == member).ForcesIn = forcesIn;
+			var v = Verdict(members);
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(control.Status, Is.Not.EqualTo("ERROR"), "rig: the same joint in node is assessed");
+				Assert.That(v.Status, Is.EqualTo("ERROR"));
+				Assert.That(v.Errors.Texts(), Has.One.EqualTo($"{member}: forces in '{forcesIn}' are not supported; only forces in node."));
+			});
+		}
+
+		[TestCase("M2", 0.06, true, TestName = "a chord eccentricity along its axis is warned about")]
+		[TestCase("M3", -0.06, true, TestName = "a brace eccentricity along its axis is warned about, either sense")]
+		[TestCase("M3", 2e-4, true, TestName = "a brace eccentricity of 0.2 mm along its axis is warned about")]
+		[TestCase("M3", 5e-5, false, TestName = "an eccentricity under 0.1 mm along the axis is not")]
+		[TestCase("M3", 1e-12, false, TestName = "rounding noise along the axis is not an eccentricity")]
+		public void AnEccentricityAlongTheMemberAxisIsAWarning(string member, double exM, bool warned)
+		{
+			var members = Con1Like();
+			members.Single(m => m.Name == member).OffsetEx = exM;
+			var v = Verdict(members);
+			var axial = v.Warnings.Where(w => w.Kind == GateKind.AxialEccentricity).ToList();
+
+			Assert.Multiple(() =>
+			{
+				Assert.That(v.Status, Is.Not.EqualTo("ERROR"), "the joint is still checked");
+				Assert.That(axial.Select(w => (w.Member, w.Value)), warned ? Is.EqualTo(new[] { (member, exM) }) : Is.Empty);
+			});
+			if (warned)
+				Assert.That(axial[0].Render(), Does.StartWith($"{member}: eccentricity along the member axis ex = {(exM * 1000).ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} mm."));
+		}
 	}
 }

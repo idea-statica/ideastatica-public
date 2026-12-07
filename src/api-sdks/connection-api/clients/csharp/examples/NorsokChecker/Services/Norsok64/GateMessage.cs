@@ -36,6 +36,8 @@ namespace NorsokChecker.Services.Norsok64
 		KGapSmall,
 		/// <summary>A K gap Member–Partner of Value metres, over the chord diameter Limit metres. A note.</summary>
 		KGapLarge,
+		/// <summary>Member has an eccentricity of Value metres along its own axis (offset ex).</summary>
+		AxialEccentricity,
 	}
 
 	/// <summary>
@@ -140,6 +142,10 @@ namespace NorsokChecker.Services.Norsok64
 				GateKind.KGapLarge =>
 					$"{Member}-{Partner}: K gap g = {Len(Value)} > D = {Len(Limit)} (§6.4.1); the K resistance "
 					+ "could revert to that of a Y joint (Comm. 6.4.2). The check keeps K with Q_g.",
+
+				GateKind.AxialEccentricity =>
+					$"{Member}: eccentricity along the member axis ex = {Len(Value)}. The member's forces are "
+					+ "used as given; the tool does not move them along the axis to the joint node.",
 
 				_ => Text ?? Kind.ToString(),
 			};

@@ -32,8 +32,7 @@ namespace UT_NorsokChecker
 			return m;
 		}
 
-		private static JointMemberData[] Members(double chordMm, double braceAMm, double braceBMm,
-			ConMemberForcesInEnum forcesIn = ConMemberForcesInEnum.Node)
+		private static JointMemberData[] Members(double chordMm, double braceAMm, double braceBMm)
 		{
 			var members = new[]
 			{
@@ -41,7 +40,6 @@ namespace UT_NorsokChecker
 				Displaced(SyntheticJoint.Brace(2, "A", 60.0, PsiDeg, 100, lean: 1), braceAMm),
 				Displaced(SyntheticJoint.Brace(3, "B", 60.0, PsiDeg, 100, lean: -1), braceBMm),
 			};
-			foreach (var m in members) m.ForcesIn = forcesIn;
 			return members;
 		}
 
@@ -148,8 +146,7 @@ namespace UT_NorsokChecker
 
 		private static JointTopology BuildLoaded(double chordMm, double braceAMm, double braceBMm)
 		{
-			// Position mode, so the eccentricities really enter the node equilibrium
-			var members = Members(chordMm, braceAMm, braceBMm, ConMemberForcesInEnum.Position);
+			var members = Members(chordMm, braceAMm, braceBMm);
 			return SyntheticJoint.Build(members, BalancedLoad(members));
 		}
 
@@ -169,6 +166,7 @@ namespace UT_NorsokChecker
 			Assert.Multiple(() =>
 			{
 				AssertRig(shifted);
+				Assert.That(shifted.Verdict.Status, Is.Not.EqualTo("ERROR"), "rig: the joint is assessed");
 				Assert.That(Math.Abs(shifted.PlaneOffsetM) * 1000.0, Is.EqualTo(40.0).Within(1e-6),
 					"rig: the joint really is displaced");
 				Assert.That(shifted.BracesMeta.Select(b => b.OopOffsetM), Is.All.EqualTo(0.0).Within(1e-12),

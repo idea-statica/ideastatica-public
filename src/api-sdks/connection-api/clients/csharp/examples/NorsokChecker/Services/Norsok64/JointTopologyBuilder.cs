@@ -18,6 +18,7 @@ namespace NorsokChecker.Services.Norsok64
 		public const double CoplanarMaxDeg = 15.0;
 		public const double ParallelMinThetaDeg = 5.0;
 		public const double OutOfPlaneOffsetMm = 5.0;
+		public const double AxialEccentricityTolMm = 0.1;
 		public const double PlaneFitTolDeg = 2.0;
 		public const double CoplanarEvalDeg = 15.0;
 
@@ -535,12 +536,15 @@ namespace NorsokChecker.Services.Norsok64
 				warnings.Add(GateMessage.Plain(w));
 			}
 
-			// forces input mode — only Node / Position supported (we know where the force acts)
-			if (chord.ForcesIn != ConMemberForcesInEnum.Node && chord.ForcesIn != ConMemberForcesInEnum.Position)
-				errors.Add(GateMessage.Plain($"{chord.Name}: unsupported forces input '{chord.ForcesIn}' (only node/position)."));
-			foreach (var b in braces)
-				if (b.ForcesIn != ConMemberForcesInEnum.Node && b.ForcesIn != ConMemberForcesInEnum.Position)
-					errors.Add(GateMessage.Plain($"{b.Name}: unsupported forces input '{b.ForcesIn}' (only node/position)."));
+			// Position moves the point the forces act at along the member by a distance the checks
+			// would have to transfer; bolts and a selected face have no point we can read.
+			foreach (var m in braces.Prepend(chord))
+			{
+				if (m.ForcesIn != ConMemberForcesInEnum.Node)
+					errors.Add(GateMessage.Plain($"{m.Name}: forces in '{m.ForcesIn}' are not supported; only forces in node."));
+				if (Math.Abs(m.OffsetEx) * 1000.0 > AxialEccentricityTolMm)
+					warnings.Add(new GateMessage(GateKind.AxialEccentricity, m.Name, Value: m.OffsetEx));
+			}
 
 			// every member must be a tubular section whose D/T are known — two separate reasons to
 			// refuse it, reported apart (see JointSectionInfo.RejectReason). Saying "not CHS" about

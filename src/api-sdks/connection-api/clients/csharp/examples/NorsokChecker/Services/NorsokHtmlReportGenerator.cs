@@ -555,7 +555,9 @@ namespace NorsokChecker.Services
 			sb.AppendLine("  <p><strong>Sign conventions.</strong> N is positive in TENSION. "
 				+ "M<sub>y</sub> is in-plane and M<sub>z</sub> out-of-plane bending <em>of the brace's "
 				+ "chord&ndash;brace plane</em> (eq 6.57, &sect;6.4.3.6), not of a member's local y and z. Section "
-				+ "forces are taken AT THE NODE and projected without an r&times;F transfer.</p>");
+				+ "forces are taken AT THE NODE and projected without an r&times;F transfer. Only "
+				+ "members with forces in node are checked; an eccentricity along a member's own axis "
+				+ "is reported, and its forces are used as given.</p>");
 
 			// OUR READING OF "IMPOSED LIMITING PARAMETERS", stated once. The cards show both passes
 			// of §6.4.3.1 with their resistances but not how pass b) was formed, and the clause does

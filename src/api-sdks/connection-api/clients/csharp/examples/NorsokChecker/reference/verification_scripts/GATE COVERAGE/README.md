@@ -63,9 +63,10 @@ Three notes from building them, each of which cost an attempt:
   feet and a fixture has none — copying its bearings produced "feet overlap (gap −70 mm)" and the
   joint was rejected before the gate under test could speak.
 
-Still unreached, and why: a connection with **no members** (probably not constructible),
-**`forcesIn` other than node/position** (a model-level setting these scripts do not touch), and the
+Still unreached, and why: a connection with **no members** (probably not constructible) and the
 **missing-data skip row** (in C# the not-tubular gate fires first, so it cannot be isolated).
+`forcesIn` other than node (an ERROR) and an eccentricity along the member axis (a warning) are not
+in `test_cs`; `GateCoverageTests` covers both on a synthetic joint.
 
 The bearing flag sits on a brace throughout — that is what surfaced the chord defect.
 
