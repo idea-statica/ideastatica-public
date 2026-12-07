@@ -55,9 +55,14 @@ namespace NorsokChecker.Models
 		internal static double MmToIn(double mm) => mm / MmPerInch;
 
 		/// <summary>The page in inches, orientation applied — what CoreWebView2PrintSettings wants.</summary>
-		internal double WidthInches => MmToIn(Landscape ? LongEdgeMm : ShortEdgeMm);
+		internal double WidthInches => MmToIn(WidthMm);
 
-		internal double HeightInches => MmToIn(Landscape ? ShortEdgeMm : LongEdgeMm);
+		internal double HeightInches => MmToIn(HeightMm);
+
+		/// <summary>The page in millimetres, orientation applied — what the report's @page rule wants.</summary>
+		internal double WidthMm => Landscape ? LongEdgeMm : ShortEdgeMm;
+
+		internal double HeightMm => Landscape ? ShortEdgeMm : LongEdgeMm;
 
 		private double ShortEdgeMm => IsLetter ? LetterWidthMm : A4WidthMm;
 		private double LongEdgeMm => IsLetter ? LetterHeightMm : A4HeightMm;

@@ -38,9 +38,6 @@ namespace NorsokChecker
 
 			// The figures were rendered during the run — see _jointFigures. Building the report stays
 			// synchronous: it assembles what is already known and fetches nothing.
-			// The footer as CSS: its mode, label and starting number are per-export, so the
-			// generator cannot bake them into its static stylesheet — and handing it the rule rather
-			// than the PageSetup keeps the generator free of the app's settings types.
 			// What was searched, in numbers — the report could not say whether a governing state
 			// came out of fifteen candidates or three. Counted over connections whose load effects
 			// actually read; a connection whose read failed carries -1 and must not be summed in.
@@ -52,7 +49,7 @@ namespace NorsokChecker
 
 			return NorsokHtmlReportGenerator.GenerateReport(
 				Path.GetFileName(TxtProjectFile.Text), allResults, expandAll, _jointFigures,
-				topologies, NorsokHtmlReportGenerator.FooterCss(_pageSetup), loadEffectCounts,
+				topologies, NorsokHtmlReportGenerator.PageCss(_pageSetup), loadEffectCounts,
 				_display);
 		}
 

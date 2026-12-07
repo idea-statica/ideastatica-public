@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Globalization;
+using System.IO;
 using System.Text;
 using NorsokChecker.Models;
 
@@ -16,15 +17,6 @@ namespace NorsokChecker.Services
 		/// PDF /Title, and the printed header on page 1) and the two used to be separate literals.
 		/// </summary>
 		internal const string ReportTitle = "NORSOK N-004 — Tubular joint check";
-
-		/// <summary>
-		/// The footer's default label. Deliberately without "§6.4": a title freed of the chapter
-		/// should not have it reasserted on all 173 pages, and of 469 mentions of "6.4" in the
-		/// reviewed sample, 173 were this footer alone — one per page, the single largest source.
-		/// The substantive references remain (15 chapter headings, 128 clause references, the norm
-		/// box). Overridable per export via PageSetup.
-		/// </summary>
-		internal const string DefaultFooterLabel = "NORSOK N-004";
 
 		/// <summary>
 		/// KaTeX formula mappings: section → (symbolic formula in LaTeX, check expression in LaTeX)
@@ -126,7 +118,7 @@ namespace NorsokChecker.Services
 			bool expandAll = false,
 			IReadOnlyDictionary<string, string>? jointImages = null,
 			IReadOnlyDictionary<string, Norsok64.JointTopology>? topologies = null,
-			string? footerCss = null,
+			string? pageCss = null,
 			(int Active, int Total)? loadEffectCounts = null,
 			Models.DisplaySettings? display = null)
 		{
@@ -156,18 +148,9 @@ namespace NorsokChecker.Services
 			sb.AppendLine("<style>");
 			sb.AppendLine(CssStyles);
 			sb.AppendLine("</style>");
-			// The footer, from the export's own settings — AFTER CssStyles so it overrides the
-			// default @page rule there. It cannot live in CssStyles itself: that is a static string
-			// and the label, the mode and the starting number are per-export.
-			//
-			// Passed as CSS rather than as a PageSetup, so the generator does not need to know what
-			// a page setup is (and PageSetup can stay internal). MainWindow builds it.
-			if (!string.IsNullOrEmpty(footerCss))
-			{
-				sb.AppendLine("<style>");
-				sb.AppendLine(footerCss);
-				sb.AppendLine("</style>");
-			}
+			sb.AppendLine("<style>");
+			sb.AppendLine(pageCss ?? PageCss(null));
+			sb.AppendLine("</style>");
 			sb.AppendLine("<style>");
 			sb.AppendLine(".report-footer { margin-top: 28px; padding: 12px 16px; border-top: 2px solid #F36E21; color: #546E7A; font-size: 11px; line-height: 1.6; }");
 			// print-color-adjust asks the RENDERER not to drop background colours. Necessary but not
@@ -738,32 +721,21 @@ namespace NorsokChecker.Services
 				.Count();
 
 		/// <summary>
-		/// No page footer. The report does not number its own pages — the reader does, in whatever
-		/// document this ends up in.
+		/// The page size and margins of the page setup, as the report's @page rule. WebView2 lays the
+		/// document out by its @page rule and takes the orientation and the margins from there over
+		/// CoreWebView2PrintSettings, so this rule, not the print settings alone, decides the page; a
+		/// browser print from the tab gets the same page as the Export button.
 		///
-		/// Numbering was built, shipped, and taken out again, and the reason is worth keeping:
-		/// **an offset page number cannot be produced in a page margin box on this engine.** Measured
-		/// on WebView2 1.0.2903.40 by printing three pages under six candidate rules
-		/// (a probe that has since been removed; its results are listed here):
-		///
-		///   plain, no reset                   1,  2,  3    the only thing that advances
-		///   @page { counter-reset: page 76 }  76, 76, 76   sets the exact value, on EVERY page
-		///   @page:first { reset 77 }          77,  1,  2   applies once, then counting restarts
-		///   reset + counter-increment         77, 77, 77   the increment re-applies too
-		///   document counter, in the content  77, 78, 79   works, but not in the margin
-		///   document counter, in @page box     0,  0,  0   page context sees only `page`/`pages`
-		///
-		/// So "start at page 77" printed 77 on all 187 pages — reported from the running app, which
-		/// is how the defect was found. Rather than keep a setting that cannot do what it says, the
-		/// footer is gone: a report bound into someone else's calculation package is numbered by
-		/// that package, and one read on its own is short enough to page through.
-		///
-		/// The method stays as the seam. If a PDF post-processing pass is ever added — the same one
-		/// /Outlines and the document properties need — page numbers become possible there, stamped
-		/// onto the finished file where the offset is a plain integer.
+		/// No footer and no page numbers: an OFFSET page number cannot be produced in a page margin box
+		/// on this engine (measured on WebView2 1.0.2903.40, "start at 77" printed 77 on every page), so
+		/// the reader numbers the document this report is bound into.
 		/// </summary>
-		internal static string FooterCss(Models.PageSetup? setup) =>
-			"@page { @bottom-center { content: none; } }";
+		internal static string PageCss(Models.PageSetup? setup)
+		{
+			var s = setup ?? new Models.PageSetup();
+			return string.Create(CultureInfo.InvariantCulture,
+				$"@page {{ size: {s.WidthMm:0.###}mm {s.HeightMm:0.###}mm; margin: {s.MarginTopMm:0.###}mm {s.MarginRightMm:0.###}mm {s.MarginBottomMm:0.###}mm {s.MarginLeftMm:0.###}mm; }}");
+		}
 
 		/// <summary>
 		/// The utilisation colour scale, beside the figure it explains.
@@ -3583,20 +3555,17 @@ body {
    which is how the print rules came to be half-specified — a rule added to one was invisible in the
    other. */
 @page {
-  /* The physical page comes from CoreWebView2PrintSettings (see Models.PageSetup) — this is what a
-     browser print from the tab obeys, and the two must agree or Ctrl+P gives a different document
-     from the Export button. Keep them in step. */
-  size: A4 portrait;
-  margin: 20mm 15mm;
+  /* No size and no margin here: PageCss writes both from the page setup, because WebView2 takes
+     them from this rule over its print settings. A size or margin set here would win over the
+     page setup. */
 
   /* No footer, and no page numbers. They were built here and removed, because an OFFSET page number
      cannot be produced in a margin box on this engine: the reset re-applies on every page, and no
      counter other than the two page ones is visible from page context at all. So a report inserted
      into a larger document could not be numbered to match it — measured six ways (the probe
-     has since been removed; see FooterCss), and reported from the running app as start-at-77
+     has since been removed; see PageCss), and reported from the running app as start-at-77
      printing 77 on every page.
-     The reader numbers whatever document this is bound into. FooterCss holds the measurements, and
-     stays as the seam if a PDF post-processing pass is ever added.
+     The reader numbers whatever document this is bound into.
 
      ShouldPrintHeaderAndFooter also stays false (MainWindow.Report.cs): WebView2's own furniture
      would add the print date, the page title and a file:// URI to every page.
