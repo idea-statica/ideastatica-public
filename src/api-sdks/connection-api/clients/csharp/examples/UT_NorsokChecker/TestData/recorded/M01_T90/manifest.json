@@ -1,0 +1,40 @@
+{
+  "model": "M01_T90",
+  "source": "M01_T90.ideaCon (not in the repository)",
+  "serviceVersion": "26.1.1.2809",
+  "recorded": "2026-12-07",
+  "entries": [
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections",
+      "file": "connections.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/1/members",
+      "file": "connections_1_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/1/load-effects?isPercentage=false",
+      "file": "connections_1_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/1/load-effects/get-load-settings",
+      "file": "connections_1_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections",
+      "file": "materials_cross-sections.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/1/geometry",
+      "file": "materials_cross-sections_1_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/2/geometry",
+      "file": "materials_cross-sections_2_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/steel",
+      "file": "materials_steel.json"
+    }
+  ]
+}
