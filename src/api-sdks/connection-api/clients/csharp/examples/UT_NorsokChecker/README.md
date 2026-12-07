@@ -16,7 +16,9 @@ version) through the app's own reading code (`RecordedModel`). A request the rec
 hold is answered 404 and listed in `RecordedApiServer.Misses`, which every test asserts empty.
 
 - what is read: `RecordedModelFactsTests`, `RecordedPercentageLoadsTests`, `RecordedChordStressTests`;
-- the same joint entered another way: `RecordedBeginEndTwinTests` (a brace connected by its End),
+- the same joint entered another way: `RecordedInputVariantsTests` (one joint entered in every way
+  the model allows, `NorsokChecker/reference/verification_scripts/INPUT VARIANTS/`),
+  `RecordedBeginEndTwinTests` (the K, X and TY models with their braces connected by the End),
   `RecordedGateCoverageTests` (a joint turned and moved in space);
 - the verdict per input condition: `RecordedGateCoverageTests` over
   `NorsokChecker/reference/verification_scripts/GATE COVERAGE/gate_coverage.ideaCon`.
@@ -34,4 +36,5 @@ models that are derived rather than drawn are built by a script first, each asse
 by reading it back:
 
 - `Recorded/make_end_variant.py`: the `*_END` twins of the K, X and TY models;
-- `Recorded/build_gate_coverage.py`: CON17 and CON19–CON21 of `gate_coverage.ideaCon`.
+- `Recorded/build_gate_coverage.py`: CON17 and CON19–CON21 of `gate_coverage.ideaCon`;
+- `Recorded/build_input_variants.py`: `input_variants.ideaCon`, from CON1 of `gate_coverage.ideaCon`.

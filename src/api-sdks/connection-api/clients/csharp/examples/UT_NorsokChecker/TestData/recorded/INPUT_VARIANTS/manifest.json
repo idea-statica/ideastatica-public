@@ -1,0 +1,200 @@
+{
+  "model": "INPUT_VARIANTS",
+  "source": "NorsokChecker/reference/verification_scripts/INPUT VARIANTS/input_variants.ideaCon",
+  "serviceVersion": "26.1.2.3799",
+  "recorded": "2026-12-07",
+  "entries": [
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections",
+      "file": "connections.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/22/members",
+      "file": "connections_22_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/22/load-effects?isPercentage=false",
+      "file": "connections_22_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/22/load-effects/get-load-settings",
+      "file": "connections_22_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/23/members",
+      "file": "connections_23_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/23/load-effects?isPercentage=false",
+      "file": "connections_23_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/23/load-effects/get-load-settings",
+      "file": "connections_23_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/24/members",
+      "file": "connections_24_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/24/load-effects?isPercentage=false",
+      "file": "connections_24_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/24/load-effects/get-load-settings",
+      "file": "connections_24_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/25/members",
+      "file": "connections_25_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/25/load-effects?isPercentage=false",
+      "file": "connections_25_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/25/load-effects/get-load-settings",
+      "file": "connections_25_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/26/members",
+      "file": "connections_26_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/26/load-effects?isPercentage=false",
+      "file": "connections_26_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/26/load-effects/get-load-settings",
+      "file": "connections_26_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/27/members",
+      "file": "connections_27_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/27/load-effects?isPercentage=false",
+      "file": "connections_27_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/27/load-effects/get-load-settings",
+      "file": "connections_27_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/28/members",
+      "file": "connections_28_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/28/load-effects?isPercentage=false",
+      "file": "connections_28_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/28/load-effects/get-load-settings",
+      "file": "connections_28_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/29/members",
+      "file": "connections_29_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/29/load-effects?isPercentage=false",
+      "file": "connections_29_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/29/load-effects/get-load-settings",
+      "file": "connections_29_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/30/members",
+      "file": "connections_30_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/30/load-effects?isPercentage=false",
+      "file": "connections_30_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/30/load-effects/get-load-settings",
+      "file": "connections_30_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/31/members",
+      "file": "connections_31_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/31/load-effects?isPercentage=false",
+      "file": "connections_31_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/31/load-effects/get-load-settings",
+      "file": "connections_31_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/32/members",
+      "file": "connections_32_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/32/load-effects?isPercentage=false",
+      "file": "connections_32_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/32/load-effects/get-load-settings",
+      "file": "connections_32_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/33/members",
+      "file": "connections_33_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/33/load-effects?isPercentage=false",
+      "file": "connections_33_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/33/load-effects/get-load-settings",
+      "file": "connections_33_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/34/members",
+      "file": "connections_34_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/34/load-effects?isPercentage=false",
+      "file": "connections_34_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/34/load-effects/get-load-settings",
+      "file": "connections_34_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections",
+      "file": "materials_cross-sections.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/1/geometry",
+      "file": "materials_cross-sections_1_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/2/geometry",
+      "file": "materials_cross-sections_2_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/3/geometry",
+      "file": "materials_cross-sections_3_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/4/geometry",
+      "file": "materials_cross-sections_4_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/5/geometry",
+      "file": "materials_cross-sections_5_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/6/geometry",
+      "file": "materials_cross-sections_6_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/steel",
+      "file": "materials_steel.json"
+    }
+  ]
+}
