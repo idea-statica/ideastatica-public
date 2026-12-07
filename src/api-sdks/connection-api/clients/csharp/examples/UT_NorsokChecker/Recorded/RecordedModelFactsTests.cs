@@ -194,7 +194,7 @@ namespace UT_NorsokChecker.Recorded
 		}
 
 		/// <summary>
-		/// Residual of one recorded load effect as the member-forces skill defines it: every loading
+		/// Residual of one recorded load effect: every loading
 		/// in the global frame, its moment taken about the node (0,0,0), the plain sum. The application
 		/// point of a loading is the member origin for an ended member and the foot of the node on the
 		/// axis for a continuous one; all members of the recordings are forcesIn=node.

@@ -157,8 +157,8 @@ How they were built, and what holds for every one of them:
 > same misread numbers against the same limit — and this README claimed "worst actual 39.81 %",
 > which was really 3981 %. Proof of the scale, in one line: M1 is `CHS 76.0x3.5`, so
 > `N_pl = 283 kN`; the absolute read was 2 424 594 N and the percentage read 8.578, and
-> `2 424 594 / 8.578 = 282 653 N` — that divisor **is** `N_pl`. It is stated in the API skill
-> (`io-shapes.md:383`) and was simply not read.
+> `2 424 594 / 8.578 = 282 653 N` — that divisor **is** `N_pl`. The API documents it and it was
+> simply not read.
 
 The N / My / Mz and Vy / Vz split is randomised per state and per member from a fixed seed, so the
 set exercises different force combinations rather than one pattern scaled 14 times. Utilisations

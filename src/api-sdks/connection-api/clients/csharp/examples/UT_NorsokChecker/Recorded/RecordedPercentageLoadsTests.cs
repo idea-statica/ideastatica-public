@@ -7,7 +7,7 @@ namespace UT_NorsokChecker.Recorded
 	/// <summary>
 	/// Decision R1: a model whose loads are stored as percentages is read with isPercentage=false and
 	/// gives the same absolute loads as the same model stored with absolute loads. PCT_LOADS and
-	/// ABS_LOADS are the one model recorded twice (service 26.1.0.5973, whose bug 39465 answers
+	/// ABS_LOADS are the one model recorded twice (service 26.1.0.5973, which answers
 	/// isPercentage=true with absolute values, so only the request tells the two readings apart).
 	/// </summary>
 	[TestFixture]

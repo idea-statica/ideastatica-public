@@ -394,7 +394,7 @@ NorsokChecker/
 │       ├── TubularGeometry.cs / TubularGeometryCalc.cs
 │       └── see CHAPTER_63_FINDINGS.md and CHAPTER_63_REVISIT.md
 ├── NuGet.config / NorsokChecker.csproj / NorsokChecker.sln
-└── *.md                                 # ANALYSIS, BENCHMARK, BRIEF_REPORT, CHAPTER_63_*, DEVELOPER_REVIEW, PYTHON_STOPGAP, UNIFICATION
+└── *.md                                 # ANALYSIS, BENCHMARK, BRIEF_REPORT, CHAPTER_63_*, PYTHON_STOPGAP, UNIFICATION
 ```
 
 **Why `Formulas63_Mothballed` is named that.** §6.3 is disconnected: two inputs eq 6.27 needs — the

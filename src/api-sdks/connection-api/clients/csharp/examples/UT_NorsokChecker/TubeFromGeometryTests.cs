@@ -9,7 +9,7 @@ namespace UT_NorsokChecker
 	/// The geometry here is built from the diameter and wall the section is catalogued with, as four
 	/// quarter arcs per circle, which is how the service returns a circle. The expected D/T are the
 	/// values of the five tubes of gate_coverage.ideaCon measured on services 26.1.0.5973, 26.1.1.2809 and
-	/// 26.1.2.3610 (norsok-26.1-precheck), not values computed by this code.
+	/// 26.1.2.3610, not values computed by this code.
 	/// </summary>
 	[TestFixture]
 	public class TubeFromGeometryTests
