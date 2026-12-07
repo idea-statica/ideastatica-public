@@ -1,6 +1,4 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Nodes;
 using IdeaStatiCa.Api.Connection.Model;
 using NorsokChecker.Models;
 using NorsokChecker.Services;
@@ -17,12 +15,6 @@ namespace UT_NorsokChecker.Recorded
 	[TestFixture]
 	public class RecordedBeginEndTwinTests
 	{
-		private static readonly JsonSerializerOptions Json = new()
-		{
-			NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
-			Converters = { new JsonStringEnumConverter() },
-		};
-
 		[TestCase(RecordedModel.K, "K_CONNECTION_END")]
 		[TestCase(RecordedModel.X, "X_CONNECTION_END")]
 		[TestCase(RecordedModel.TY, "TY_CONNECTION_END")]
@@ -58,7 +50,7 @@ namespace UT_NorsokChecker.Recorded
 				var tb = jb.BuildTopology();
 				var te = je.BuildTopology();
 				moments += tb.JointChecks.SelectMany(le => le.Rows).Count(r => r.Inputs != null && Math.Abs(r.Inputs.MipSd) > 1 && Math.Abs(r.Inputs.MopSd) > 1);
-				numbers += AssertSame(Comparable(tb), Comparable(te), con.Name);
+				numbers += JsonSame.Assert(Comparable(tb), Comparable(te), con.Name);
 
 				var rb = new List<NorsokFormulaResult>();
 				var re = new List<NorsokFormulaResult>();
@@ -67,7 +59,7 @@ namespace UT_NorsokChecker.Recorded
 				new NorsokCheckRunner(null!, Guid.Empty, _ => { })
 					.EvaluateJointChecksFromTopology(je.Members, je.ActiveLoadEffects, re, 0.0, t => endTopos[con.Name] = t);
 				Assert.That(rb, Is.Not.Empty, $"rig {con.Name}: the checks ran");
-				numbers += AssertSame(JsonSerializer.SerializeToNode(rb, Json)!, JsonSerializer.SerializeToNode(re, Json)!, con.Name + " results");
+				numbers += JsonSame.Assert(JsonSame.Node(rb), JsonSame.Node(re), con.Name + " results");
 				beginResults.Add((con.Name, rb));
 				endResults.Add((con.Name, re));
 			}
@@ -92,7 +84,7 @@ namespace UT_NorsokChecker.Recorded
 		/// </summary>
 		private static JsonNode Comparable(JointTopology t)
 		{
-			var node = JsonSerializer.SerializeToNode(t, Json)!.AsObject();
+			var node = JsonSame.Node(t).AsObject();
 			node.Remove(nameof(JointTopology.Braces));
 			node.Remove(nameof(JointTopology.GapBraces));
 			foreach (var row in node[nameof(JointTopology.BraceForces)]!.AsArray().SelectMany(le => le![nameof(PerLoadEffect<BraceForceRow>.Rows)]!.AsArray()))
@@ -112,31 +104,6 @@ namespace UT_NorsokChecker.Recorded
 			foreach (var row in topos.Values.SelectMany(t => t.BraceForces).SelectMany(le => le.Rows))
 				row.LocalN = row.LocalVy = row.LocalVz = row.LocalMx = row.LocalMy = row.LocalMz = 0;
 			return topos;
-		}
-
-		private static int AssertSame(JsonNode? a, JsonNode? b, string path)
-		{
-			switch (a)
-			{
-				case JsonObject oa:
-					var ob = b as JsonObject;
-					Assert.That(ob?.Select(p => p.Key), Is.EquivalentTo(oa.Select(p => p.Key)), path);
-					return oa.Sum(p => AssertSame(p.Value, ob![p.Key], $"{path}.{p.Key}"));
-				case JsonArray aa:
-					var ab = b as JsonArray;
-					Assert.That(ab?.Count, Is.EqualTo(aa.Count), path);
-					return aa.Select((x, i) => AssertSame(x, ab![i], $"{path}[{i}]")).Sum();
-				case JsonValue va when va.TryGetValue(out double da):
-					double db = b!.GetValue<double>();
-					if (double.IsFinite(da))
-						Assert.That(db, Is.EqualTo(da).Within(1e-9 * Math.Max(1, Math.Abs(da))), path);
-					else
-						Assert.That(db, Is.EqualTo(da), path);
-					return 1;
-				default:
-					Assert.That(b?.ToJsonString(), Is.EqualTo(a?.ToJsonString()), path);
-					return 0;
-			}
 		}
 	}
 }

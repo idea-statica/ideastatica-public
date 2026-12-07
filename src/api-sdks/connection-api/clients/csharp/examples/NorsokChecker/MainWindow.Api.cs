@@ -233,7 +233,7 @@ namespace NorsokChecker
 				// The member's OWN cross-section, matched by id. This used to sort the project's
 				// sections by diameter and take the largest for a continuous member and the
 				// smallest for every other — so on a joint with several profiles every member
-				// but one got the wrong section. Measured on test_cs CON1: four different braces
+				// but one got the wrong section. Measured on gate_coverage.ideaCon CON1: four different braces
 				// all reported PIPE127STD, the chord got the smallest section, and D/t came out
 				// 0 wherever that name did not parse.
 				var matchCss = detectedCss.FirstOrDefault(c => c.Id == info.CrossSectionId);

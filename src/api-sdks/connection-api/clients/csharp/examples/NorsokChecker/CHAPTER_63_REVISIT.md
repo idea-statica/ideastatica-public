@@ -96,7 +96,7 @@ at a far shorter length. Measured for S355 at `k = 1.0`:
 | CHS 30×3 | 9.6 | 0.22 m | 0.44 m |
 
 The same 10 % over-statement arrives at 7.8 m on the largest of these and at **0.44 m** on the
-smallest — a factor of eighteen. The bottom five rows are the sections in `test_cs`, i.e. a real
+smallest — a factor of eighteen. The bottom five rows are the sections in `gate_coverage.ideaCon`, i.e. a real
 joint, so this is not a corner case: on a slender brace the gap opens within the length of the brace
 itself.
 

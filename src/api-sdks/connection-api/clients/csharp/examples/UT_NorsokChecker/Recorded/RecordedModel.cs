@@ -1,4 +1,4 @@
-using IdeaStatiCa.Api.Connection.Model;
+﻿using IdeaStatiCa.Api.Connection.Model;
 using IdeaStatiCa.ConnectionApi;
 using NorsokChecker.Services;
 using NorsokChecker.Services.Norsok64;
@@ -61,13 +61,18 @@ namespace UT_NorsokChecker.Recorded
 			}
 		}
 
-		public async Task<RecordedJoint> ReadJointAsync(int connectionId)
+		public async Task<List<JointMemberData>> ReadMembersAsync(int connectionId)
 		{
 			var conMembers = await _client.Member.GetMembersAsync(ProjectId, connectionId);
-			var members = conMembers
+			return conMembers
 				.Select(m => JointMemberData.FromConMember(
 					m, SectionMap.GetValueOrDefault(m.CrossSectionId ?? -1) ?? new JointSectionInfo()))
 				.ToList();
+		}
+
+		public async Task<RecordedJoint> ReadJointAsync(int connectionId)
+		{
+			var members = await ReadMembersAsync(connectionId);
 			var loadEffects = await _client.LoadEffect.GetLoadEffectsAsync(ProjectId, connectionId, isPercentage: false);
 			var settings = await _client.LoadEffect.GetLoadSettingsAsync(ProjectId, connectionId);
 			return new RecordedJoint(connectionId, Connections.First(c => c.Id == connectionId).Name ?? "",

@@ -48,7 +48,7 @@ namespace NorsokChecker.Services
 	/// `selected: { id, type: { kind } }`. Vertices and normals are shared arrays; each group's
 	/// `faces` are indices into them.
 	///
-	/// EVERY kind is returned, not just members. Measured on test_cs (2026-08-31): the kinds present
+	/// EVERY kind is returned, not just members. Measured on gate_coverage.ideaCon (2026-08-31): the kinds present
 	/// are member, weld, plate and boltGrid, and keeping members only dropped 27–30 % of the geometry
 	/// on the plain tubular joints and 83 % on CON15 — which is a plated, bolted joint, so what the
 	/// filter removed was most of what there is to see. The reason it was written that way (welds
@@ -72,7 +72,7 @@ namespace NorsokChecker.Services
 		/// whose id is NOT in this set is drawn as context instead of as an assessable member.
 		///
 		/// This is needed because the payload's "member" kind is broader than the connection's member
-		/// list. Measured on test_cs CON15 (2026-08-31): nine groups come back tagged "member" while
+		/// list. Measured on gate_coverage.ideaCon CON15 (2026-08-31): nine groups come back tagged "member" while
 		/// /members reports six — ids 7, 8 and 9 are extra bodies with no member entry and no label.
 		/// Trusting the tag alone would put three unassessable bodies in the members collection, so
 		/// the table would say nine members with three of them permanently without a check.

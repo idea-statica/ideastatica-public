@@ -5,7 +5,7 @@ namespace UT_NorsokChecker
 {
 	/// <summary>
 	/// Runs the real topology builder over synthetic joints, so the gate-coverage connections in
-	/// test_cs.ideaCon can be checked against what the builder actually decides rather than against
+	/// gate_coverage.ideaCon can be checked against what the builder actually decides rather than against
 	/// arithmetic that resembles it.
 	///
 	/// This distinction mattered: a hand-rolled "are any two braces coplanar" check and the builder's

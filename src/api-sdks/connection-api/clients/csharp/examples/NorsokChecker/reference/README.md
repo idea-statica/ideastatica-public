@@ -7,7 +7,7 @@ material it was ported from — kept for verification of the §6.4 resistance fo
 |---|---|
 | `python_prototype/` | The python NORSOK §6.4 pipeline (pywebview app): `norsok/n64.py` = the §6.4 resistance engine, `norsok/extract.py` = topology + K/Y/X force-balance classification. The C# `Services/Norsok64/Norsok64Engine.cs` still agrees with `n64.py` on the Table 6-3/6-4 resistance formulas. It is **no longer an oracle for the rest** — see *Where the C# differs* below — and nothing generates test data from it any more. |
 | `python_packaging/` | Frozen August 2026 stopgap: builds `python_prototype/` into one `.exe`. Superseded; its chord mean, σ_my sign, plane gate and X classification differ from the app (decisions F1, F2, F4, F5), so its results are not the product's. Do not distribute. |
-| `verification_scripts/` | The standalone per-joint hand verification scripts (K, X, six T/Y load cases) — the hand-checked ground truth for the Table 6-3/6-4 formulas — plus the benchmark `.ideaCon` projects (`K_CONNECTION`, `X_CONNECTION`, `TY_CONNECTION`, `TY_CONNECTION_UNIT_TEST`) and the gate-coverage model `test_cs.ideaCon`. |
+| `verification_scripts/` | The standalone per-joint hand verification scripts (K, X, six T/Y load cases) — the hand-checked ground truth for the Table 6-3/6-4 formulas — plus the benchmark `.ideaCon` projects (`K_CONNECTION`, `X_CONNECTION`, `TY_CONNECTION`, `TY_CONNECTION_UNIT_TEST`) and the gate-coverage model `GATE COVERAGE/gate_coverage.ideaCon`. |
 
 ## Where the C# differs from the python on purpose
 

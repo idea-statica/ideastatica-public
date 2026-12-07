@@ -1,10 +1,15 @@
-# Gate coverage — `test_cs.ideaCon`
+# Gate coverage — `gate_coverage.ideaCon`
 
 The other files under `verification_scripts/` are numerical benchmarks: they pin the §6.4
 formulas to known utilisations (the hand-computed expected values in `UT_NorsokChecker`, and the
 recorded API responses under `UT_NorsokChecker/TestData/recorded`). This one does the
 opposite — it checks that a joint **outside** the scope of §6.4 is correctly refused, and that
 the reason given is the true one.
+
+`UT_NorsokChecker/Recorded/RecordedGateCoverageTests` replays every connection from responses
+recorded on service 26.1.2.3799 and asserts the "expected" column below: the verdict, every error
+and warning, no check on a rejected joint, and CON16 ≡ CON17. The file was called `test_cs.ideaCon`
+until 2026-12-07.
 
 It exists because two real defects were invisible on the numerical benchmarks. All four of those
 have `isBearing == isContinuous` and sections named `CHS<D>/<T>`, and under those two conditions
@@ -25,10 +30,17 @@ way. Keep this file for exactly that reason.
 | **CON8** | an **oblique joint plane** with no member's local CSYS aligned to it — see below | **OK**, and the M_ip / M_op split is genuinely resolved rather than read off my / mz |
 | **CON9** | the chord is an **I-section** (`IPE100`) | ERROR naming `RolledI` — §6.4 is for tubular sections |
 | **CON10** | the **chord alone**, every brace deleted | ERROR: "No brace (chord only)" |
-| **CON11** | a brace at **θ = 20°** — above the 5° error floor, below the 30° warning floor | OK with a warning: θ outside 30–90° |
-| **CON12** | a brace **60 mm eccentric along the chord** | OK, no warning: §6.4 sets no limit on the eccentricity along the chord |
-| **CON13** | one brace **8° out of plane**, the other four coplanar | OK with a warning: borderline off plane. Written before the pairwise brace-plane angle — see *Expectations written before 2026-12-03* |
-| **CON14** | brace tilts for which the plane cannot be found, only **fitted** | OK with the plane-fit warning; basis "closest pair". Written before the pairwise brace-plane angle — see *Expectations written before 2026-12-03* |
+| **CON11** | a brace at **θ = 20°** — above the 5° error floor, below the 30° warning floor | WARNING: θ outside 30–90° |
+| **CON12** | brace M1 with an eccentricity **ex = 60 mm along its own axis** | WARNING: its forces are used as given, not moved along the axis to the node |
+| **CON13** | one brace **8° out of plane**, the other four coplanar | WARNING: angle between the brace planes M1–M6 8.0° (above 5°, inside 15°) |
+| **CON14** | brace tilts built for the old plane-fit warning | ERROR: angle between the brace planes M1–M4 28.3° > 15°. The pairwise angle replaced the plane fit, so the plane-fit warning has no connection any more |
+| **CON15** | CON8's members and loads; its drawn scene has nine bodies tagged "member" for six members | **OK**, as CON8. The 3D view's case (`MainWindow.CheckTab.cs`) |
+| **CON16** | CON1 with every member moved **100 mm along the joint-plane normal** | **OK**, plane offset −100 mm |
+| **CON17** | CON16 **turned in space** and moved 40 mm along the joint-plane normal; its load effects are CON16's turned with it by `UT_NorsokChecker/Recorded/build_gate_coverage.py` | **OK**, every check result equal to CON16's (to 1e-5; the hand-entered axes carry ~5e-6) — see below |
+| **CON18** | CON17's braces with the chord left on the node: every brace **40 mm out of the chord plane** | ERROR: M1, M3, M4, M5, M6 out of plane |
+| **CON19** | CON1 with brace M3's forces defined at a **position** (x = 0.2 m) | ERROR: forces in 'Position' are not supported |
+| **CON20** | the same with forces **in bolts** | ERROR: forces in 'Bolts' are not supported |
+| **CON21** | the same with forces on a **selected member face** | ERROR: forces in 'SelectedMemberFace' are not supported |
 
 CON9–CON14 are copies of CON1, so they keep its five CUT operations, with one thing changed each.
 Their load effects were re-solved for the new geometry (residual 0.000 kN/kNm) and then **scaled by
@@ -39,14 +51,6 @@ were solved against, so the same loads utilise it several times as hard. CON10 i
 deleting the braces takes their loadings with them, so its inherited load effects reference members
 that no longer exist and the service answers 404 — the connection has no usable load effect, which
 is fine for a gate that fires before any load is read.
-
-**Expectations written before 2026-12-03.** The "expected" column was measured with the python
-pipeline and the earlier C#. Since then the C# measures the angle between the brace planes pairwise (gate
-15°, warning above 5°; the message says "angle between brace planes") instead of each brace axis against one
-fitted plane, and the chord load is read as `(End − Begin)/2`. CON13 and CON14 are the two rows whose
-warning depends on that angle, and they have **not been re-measured**: a brace tilted 8° out of the plane
-of the others is more than 8° away from their planes when θ < 90°, so CON13 may now read differently (at
-θ near 30° it can exceed the 15° gate). Re-run them before relying on the column.
 
 Three notes from building them, each of which cost an attempt:
 
@@ -63,10 +67,19 @@ Three notes from building them, each of which cost an attempt:
   feet and a fixture has none — copying its bearings produced "feet overlap (gap −70 mm)" and the
   joint was rejected before the gate under test could speak.
 
-Still unreached, and why: a connection with **no members** (probably not constructible) and the
-**missing-data skip row** (in C# the not-tubular gate fires first, so it cannot be isolated).
-`forcesIn` other than node (an ERROR) and an eccentricity along the member axis (a warning) are not
-in `test_cs`; `GateCoverageTests` covers both on a synthetic joint.
+Still unreached, and why: a connection with **no members** (probably not constructible), the
+**missing-data skip row** (in C# the not-tubular gate fires first, so it cannot be isolated) and the
+**plane-fit warning** (see CON14).
+
+CON17's members are entered by direction vector, so the service rolls each tube about its own axis
+from global Z: its local z is 51–69° off the joint-plane normal, where CON16's lies on it. The tool
+resolves every force into the joint plane, so its results do not change. CBFEM in Connection does
+change, because the roll moves the facets of the cut and the mesh: up to 7 % in a plate's peak stress
+(26.1.2.3799). With the roll matched to CON16 the two agree in Connection too, to 0.09 % over all 15
+load effects.
+
+CON17–CON21 are derived rather than drawn: `build_gate_coverage.py` carries CON16's loads into CON17
+and adds CON19–CON21 as copies of CON1, each asserting what it wrote by reading it back.
 
 The bearing flag sits on a brace throughout — that is what surfaced the chord defect.
 
@@ -187,35 +200,23 @@ fact perfectly valid.
 
 ## Why nothing is reported for a rejected joint
 
-CON2–CON7 produce **no** checks, no chord stresses and no classification — not merely a failed
-check. Every error gate means the quantities the check rests on are properties of the whole
+A connection with an ERROR gets **no** check, no chord stress and no classification in the results —
+only one "Not assessed" row per unmet condition, not merely a failed check. Every error gate means the quantities the check rests on are properties of the whole
 joint: the joint plane, the chord stresses averaged across it, the K/Y/X balance over all braces.
 The chord stresses make it concrete — they are the *resultant* chord force over the chord
 section, i.e. a sum over every brace, so on CON2 the resultant includes an I-section with no D/T
 at all. Publishing per-brace utilisations next to that would read as "failed, but here are the
 numbers".
 
-Only `brace_forces` survives, being each brace's own section forces resolved into the plane.
+Only the brace-force table survives, being each brace's own section forces resolved into the plane.
 
 Warnings do not block: the 6.4.3.1 validity ranges (β, γ, θ) are warnings deliberately, because
 the norm's rule there is to compute with the parameters clamped and keep the lesser capacity.
 
 ## Running it
 
-Open the file in the app (`../../python_prototype`) and step through the connections, or drive it
-directly:
-
-```python
-from norsok import extract
-extract.set_base("http://127.0.0.1:5000/api/4")
-pid = extract.open_project(session, "test_cs.ideaCon")
-for conn in extract.list_connections(session, pid):
-    d = extract.build_for(session, pid, conn["id"])
-    print(conn["name"], d["verdict"]["status"],
-          sum(len(le["braces"]) for le in d["joint_checks"]))
-```
-
-Verified on IDEA StatiCa 26.0 and 26.1, over both `/api/3` and `/api/4`. That is the python; the C# app
-supports service 26.1.0.5973 or a later 26.1.x only.
+Open the file in the app and step through the connections. The test replays the recording under
+`UT_NorsokChecker/TestData/recorded/GATE_COVERAGE`; after a change to the file, record it again with
+`UT_NorsokChecker/Recorded/record_api.py` and re-run `RecordedGateCoverageTests`.
 
 Background: [`../../../PYTHON_STOPGAP.md`](../../../PYTHON_STOPGAP.md).

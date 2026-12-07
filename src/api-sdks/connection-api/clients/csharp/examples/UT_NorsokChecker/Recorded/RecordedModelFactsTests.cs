@@ -4,7 +4,7 @@ using Newtonsoft.Json.Linq;
 namespace UT_NorsokChecker.Recorded
 {
 	/// <summary>
-	/// Layer 3: facts about the four benchmark models that follow from the recorded API responses
+	/// Facts about the four benchmark models that follow from the recorded API responses
 	/// alone, checked against what the app reads from them. Every expected value is derived here from
 	/// the recorded JSON by hand (catalogue sizes, vector algebra), never taken from the code under
 	/// test. No utilisation, classification or chord stress is asserted.

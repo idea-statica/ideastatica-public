@@ -293,7 +293,7 @@ namespace NorsokChecker
 				string json = await _apiClient.Presentation.GetDataScene3DTextAsync(_projectId, connectionId);
 
 				// The connection's real member ids, so a body tagged "member" that is not one of them
-				// is drawn as context rather than counted as a member. Measured on test_cs CON15: the
+				// is drawn as context rather than counted as a member. Measured on gate_coverage.ideaCon CON15: the
 				// payload returns nine "member" groups where /members reports six. Null when the
 				// members have not been read yet, which leaves the tag taken at face value.
 				var knownIds = _membersPerConnection.TryGetValue(connectionId, out var known) && known.Count > 0
