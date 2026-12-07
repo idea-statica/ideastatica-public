@@ -1,0 +1,52 @@
+{
+  "model": "K_CONNECTION_END",
+  "source": "K_CONNECTION recording's source turned End-connected by Recorded/make_end_variant.py (not in the repository)",
+  "serviceVersion": "26.1.0.5973",
+  "recorded": "2026-12-07",
+  "entries": [
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections",
+      "file": "connections.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/1/members",
+      "file": "connections_1_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/1/load-effects?isPercentage=false",
+      "file": "connections_1_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/1/load-effects/get-load-settings",
+      "file": "connections_1_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/2/members",
+      "file": "connections_2_members.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/2/load-effects?isPercentage=false",
+      "file": "connections_2_load-effects__isPercentage=false.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/connections/2/load-effects/get-load-settings",
+      "file": "connections_2_load-effects_get-load-settings.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections",
+      "file": "materials_cross-sections.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/3/geometry",
+      "file": "materials_cross-sections_3_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/cross-sections/4/geometry",
+      "file": "materials_cross-sections_4_geometry.json"
+    },
+    {
+      "endpoint": "GET /api/5/projects/{projectId}/materials/steel",
+      "file": "materials_steel.json"
+    }
+  ]
+}
