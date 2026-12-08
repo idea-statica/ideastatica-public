@@ -98,8 +98,10 @@ namespace UT_NorsokChecker.Recorded
 			Check("status", status == (string)e["expected_tool_status"]!, e["expected_tool_status"]!, status);
 
 			// The brace frame's in-plane normal points the other way round in the contract (the plane
-			// normal is fixed to +Y there, ex x ey here), so M_ip and sigma_mz carry the opposite sign.
-			// Eq (6.57) takes M_ip squared and A^2 takes sigma_mz squared: no check depends on the sense.
+			// normal is fixed to +Y there, ex x ey here), so M_ip carries the opposite sign. N-004 gives
+			// sigma_mz no sign, and the contract keeps one sign for both senses of the chord moment
+			// (M17a LC05/LC06 B2). Eq (6.57) takes M_ip squared and A^2 takes sigma_mz squared: no check
+			// depends on the sense.
 			var loads = e["loads"]!;
 			double n = (double)loads["N_kN"]!, mip = (double)loads["M_ip_kNm"]!, mop = (double)loads["M_op_kNm"]!;
 			Check("N", Math.Abs(n - row.Inputs!.NSd / 1e3) <= 1e-3 * Math.Max(1, Math.Abs(n)), n, row.Inputs.NSd / 1e3);
