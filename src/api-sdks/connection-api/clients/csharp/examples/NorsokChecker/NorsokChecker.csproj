@@ -26,11 +26,14 @@
          so there is no base URL for url(fonts/...) to work against. woff2 only — WebView2 is
          Chromium, and ttf+woff would triple the size for formats nothing will request.
 
-         MIT, same as this repo. LICENSE.katex.txt sits beside the files and THIRD_PARTY_NOTICES.md
-         records it. -->
+         The code is MIT (LICENSE.katex.txt), the inlined fonts SIL OFL 1.1 (OFL.katex-fonts.txt);
+         THIRD_PARTY_NOTICES.md records both. Both licences require their text to travel with
+         every copy, so publish puts them next to the exe, outside the single file. -->
     <EmbeddedResource Include="Resources\katex.min.js" />
     <EmbeddedResource Include="Resources\katex.min.css" />
     <EmbeddedResource Include="Resources\katex-auto-render.min.js" />
+    <None Update="Resources\LICENSE.katex.txt;Resources\OFL.katex-fonts.txt;Resources\THIRD_PARTY_NOTICES.md"
+          Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <ItemGroup>

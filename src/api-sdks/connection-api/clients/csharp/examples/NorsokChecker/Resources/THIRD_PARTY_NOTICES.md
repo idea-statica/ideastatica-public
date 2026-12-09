@@ -5,7 +5,12 @@
 Typesets the LaTeX formulas in the HTML report and in the §6.4 derivation window.
 
 - Upstream: https://katex.org/ — https://github.com/KaTeX/KaTeX
-- Licence: MIT (`LICENSE.katex.txt` beside this file). The same licence as this repository.
+- Licence of the code (`katex.min.js`, `katex-auto-render.min.js`, the CSS rules): MIT,
+  `LICENSE.katex.txt` beside this file.
+- Licence of the fonts inlined in `katex.min.css` (KaTeX_AMS … KaTeX_Typewriter, each carrying the
+  notice in its own name table): SIL Open Font License 1.1, copyright Design Science, Inc. and Khan
+  Academy, Reserved Font Names KaTeX_*; `OFL.katex-fonts.txt` beside this file.
+- `dotnet publish` copies both licence files and this notice next to the exe.
 - Files: `katex.min.js`, `katex-auto-render.min.js`, `katex.min.css` — embedded resources, see
   `NorsokChecker.csproj`.
 
