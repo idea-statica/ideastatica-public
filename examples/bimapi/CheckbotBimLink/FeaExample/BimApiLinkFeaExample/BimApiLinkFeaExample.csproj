@@ -1,27 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>net10.0-windows;net48</TargetFrameworks>
-		<Configurations>Debug;Release;Debug_NuGet;Release_NuGet</Configurations>
-		<!--<Nullable>enable</Nullable>-->
+		<TargetFrameworks>net10.0;net48</TargetFrameworks>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Autofac" />
-		<PackageReference Include="Autofac.Extensions.DependencyInjection" />
+		<PackageReference Include="IdeaStatica.BimApiLink" />
+		<PackageReference Include="IdeaStatiCa.Plugin" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\FeaExampleApi\FeaExampleApi.csproj" />
 	</ItemGroup>
 
-	<ItemGroup Condition="$(Configuration.Contains('NuGet'))">
-		<PackageReference Include="IdeaStatiCa.BimApiLink"/>
-	</ItemGroup>
-
-	<ItemGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Release'">
-		<ProjectReference Include="..\..\..\..\..\src\IdeaStatiCa.BimApiLink\IdeaStatiCa.BimApiLink.csproj" />
-		<ProjectReference Include="..\..\..\..\..\src\IdeaStatiCa.Plugin\IdeaStatiCa.Plugin.csproj" />
-		<ProjectReference Include="..\FeaExampleApi\FeaExampleApi.csproj" />
-	</ItemGroup>
 </Project>

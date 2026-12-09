@@ -2,7 +2,7 @@
 
 This guide takes you from a clean machine to a first working script: install the client SDK, start the Connection REST API service, open a project, run the CBFEM calculation, read the check results, and save a report.
 
-The Connection API is a REST API (OpenAPI 3) exposed by a locally hosted service that ships with the IDEA StatiCa desktop installation. This guide was written and verified against **IDEA StatiCa 26.0** (API version 3.0). The Connection API requires **IDEA StatiCa 24.1 or later**.
+The Connection API is a REST API (OpenAPI 3) exposed by a locally hosted service that ships with the IDEA StatiCa desktop installation. This guide was written and verified against **IDEA StatiCa 26.0** and applies to **IDEA StatiCa 26.1** (API version 5.0). The Connection API requires **IDEA StatiCa 24.1 or later**.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ The Connection API is a REST API (OpenAPI 3) exposed by a locally hosted service
   <!-- TODO (SDK team): confirm the supported Python floor. setup.py declares PYTHON_REQUIRES = ">= 3.8" but does not pass it to setup(), so the published package carries no requires-python constraint, and the generated client README says 3.7+. -->
 
 > [!IMPORTANT]
-> The client SDK version must match the version of the installed IDEA StatiCa service. Always install the SDK package whose version corresponds to your IDEA StatiCa version — for IDEA StatiCa 26.0, use a 26.0.x package. Mixing versions leads to missing endpoints or deserialization errors.
+> The client SDK version must match the version of the installed IDEA StatiCa service. Always install the SDK package whose version corresponds to your IDEA StatiCa version — for IDEA StatiCa 26.1, use a 26.1.x package. Mixing versions leads to missing endpoints or deserialization errors; the service still serves the previous API versions, but marks them deprecated and removes each one release after its deprecation.
 
 ## Install the client SDK
 
@@ -28,7 +28,7 @@ Install the [IdeaStatiCa.ConnectionApi](https://www.nuget.org/packages/IdeaStati
 dotnet add package IdeaStatiCa.ConnectionApi
 ```
 
-Pick the package version that matches your installed IDEA StatiCa version (for IDEA StatiCa 26.0, a 26.0.x package).
+Pick the package version that matches your installed IDEA StatiCa version (for IDEA StatiCa 26.1, a 26.1.x package).
 
 # [Python](#tab/python)
 
@@ -41,7 +41,7 @@ pip install ideastatica_connection_api
 To pin the package to your installed IDEA StatiCa version (recommended), use for example:
 
 ```console
-pip install "ideastatica_connection_api==26.0.*"
+pip install "ideastatica_connection_api==26.1.*"
 ```
 
 ---
@@ -59,7 +59,8 @@ Both clients provide a *service runner* that starts `IdeaStatiCa.ConnectionRestA
 ```csharp
 using IdeaStatiCa.ConnectionApi;
 
-using (var serviceRunner = new ConnectionApiServiceRunner(@"C:\Program Files\IDEA StatiCa\StatiCa 26.0"))
+using (var serviceRunner = new ConnectionApiServiceRunner(@"C:\Program Files\IDEA StatiCa\StatiCa 26.0",
+    "MyApplication", "1.0"))
 using (var client = await serviceRunner.CreateApiClient())
 {
     // use the client here
@@ -77,7 +78,7 @@ from ideastatica_connection_api.connection_api_service_runner import ConnectionA
 SETUP_DIR = r"C:\Program Files\IDEA StatiCa\StatiCa 26.0"
 
 async def main():
-    async with ConnectionApiServiceRunner(SETUP_DIR) as service_runner:
+    async with ConnectionApiServiceRunner(SETUP_DIR, "MyApplication", "1.0") as service_runner:
         with service_runner.create_api_client() as api_client:
             pass  # use the client here
 
@@ -111,7 +112,7 @@ With the service running you can open its Swagger UI in a browser at the root UR
 ```csharp
 using IdeaStatiCa.ConnectionApi;
 
-var attacher = new ConnectionApiServiceAttacher("http://localhost:5000");
+var attacher = new ConnectionApiServiceAttacher("http://localhost:5000", "MyApplication", "1.0");
 using (var client = await attacher.CreateApiClient())
 {
     // use the client here
@@ -123,7 +124,7 @@ using (var client = await attacher.CreateApiClient())
 ```python
 from ideastatica_connection_api.connection_api_service_attacher import ConnectionApiServiceAttacher
 
-attacher = ConnectionApiServiceAttacher("http://localhost:5000")
+attacher = ConnectionApiServiceAttacher("http://localhost:5000", "MyApplication", "1.0")
 with attacher.create_api_client() as api_client:
     pass  # use the client here
 ```
@@ -131,6 +132,14 @@ with attacher.create_api_client() as api_client:
 ---
 
 Attaching is convenient during development: you start the service once and run your script against it repeatedly without paying the service startup time.
+
+### Name your application
+
+Both factories take an optional application name and version, as in the snippets above. The name travels in a request header on every call the client makes, and the service reports its usage under it — which is how we can tell one integration apart from another and see which of them are actually used.
+
+Give the name of the application, not of the machine, the project or the person: it is meant to be a constant of your build. Keep it to printable ASCII and around 60 characters; anything longer is cut, and a name with a diacritic in it is refused by the service's HTTP stack before the request arrives.
+
+Passing nothing is fully supported and changes nothing — the calls are still served, just not attributed.
 
 ## Your first script
 
@@ -284,7 +293,7 @@ For detailed results beyond the summary, the calculation group also provides `ge
 - [Connection API overview](connection_api_overview.md) — architecture, capability map, and API history.
 - [Concepts](connection_api_concepts.md) — projects, connections, operations, templates, parameters, load effects, results, and reports.
 - [Getting started with Parameters](../api_parameters_getting_started.md) and the [Expression Parameter Reference Guide](../api_parameter_reference_guide.md) — drive parametric connection design through the API.
-- [AI / LLM reference](connection_api_llm_reference.md) — a single-page SDK reference designed to be pasted into an AI assistant's context.
+- [AI / LLM reference](connection_api_llm_reference.md) — a single-page HTTP reference of the REST API, designed to be given to an AI assistant.
 - [OpenAPI specification](https://developer.ideastatica.com/specs/connection-api/openapi.yaml) — the machine-readable contract for all REST endpoints, for calling the API without an SDK.
-- Client reference and examples on GitHub: [C# client](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/csharp) ([examples](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/csharp/examples), including the **ConApiWpfClient** desktop app and **CodeSamples**) and [Python client](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/python) ([examples](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/python/examples)).
+- Client reference and examples on GitHub: [C# client](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/csharp) ([examples](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/csharp/examples), including **CodeSamples**) and [Python client](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/python) ([examples](https://github.com/idea-statica/ideastatica-public/tree/main/src/api-sdks/connection-api/clients/python/examples)).
 - Questions, bug reports, or missing functionality: [GitHub Discussions](https://github.com/idea-statica/ideastatica-public/discussions).

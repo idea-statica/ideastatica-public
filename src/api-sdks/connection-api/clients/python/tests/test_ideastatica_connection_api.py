@@ -1,16 +1,15 @@
-import sys
 import os
 from pprint import pprint
 from urllib.parse import urljoin
 
-# Get the parent directory
-parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-
-# Add the parent directory to sys.path
-sys.path.append(parent_dir)
+import pytest
 
 import ideastatica_connection_api
 import ideastatica_connection_api.connection_api_service_attacher as connection_api_service_attacher
+
+# Every test here drives a Connection REST API service running at baseUrl. CI runs the offline tests
+# only, see README.md.
+pytestmark = pytest.mark.requires_service
 
 
 baseUrl = "http://localhost:5000"
@@ -38,7 +37,7 @@ def test_should_open_ideacon():
 
         # Get the project data
         project_data = api_client.project.get_project_data(api_client.project.active_project_id)
-        assert project_data.project_info.design_code == "ECEN"
+        assert project_data.project_info.country_code == ideastatica_connection_api.CountryCode.ECEN
 
 def test_should_import_iom():
     # Create client attached to already running service
@@ -48,7 +47,7 @@ def test_should_import_iom():
 
         # Get the project data
         project_data = api_client.project.get_project_data(api_client.project.active_project_id)
-        assert project_data.project_info.design_code == "ECEN"
+        assert project_data.project_info.country_code == ideastatica_connection_api.CountryCode.ECEN
 
 def test_should_calculate():
     # Create client attached to already running service
@@ -60,8 +59,6 @@ def test_should_calculate():
         project_data = api_client.project.get_project_data(api_client.project.active_project_id)
         
         # run stress-strain CBFEM analysis for the connection id = 1
-        calcParams = ideastatica_connection_api.ConCalculationParameter() # ConCalculationParameter | List of connections to calculate and a type of CBFEM analysis (optional)
-        calcParams.connection_ids = [project_data.connections[0].id]
 
         requested_connections = [project_data.connections[0].id]
 
@@ -97,9 +94,9 @@ def test_should_apply_template():
         default_mapping = api_client.template.get_default_template_mapping(api_client.project.active_project_id, connection1.id, templateParam)
 
         # Apply the template to the connection with the default mapping
-        applyTemplateData =  ideastatica_connection_api.ConTemplateApplyParam() # ConTemplateApplyParam | Template to apply (optional)
-        applyTemplateData.connection_template = templateParam.template
-        applyTemplateData.mapping = default_mapping
+        applyTemplateData = ideastatica_connection_api.ConTemplateApplyParam(
+            connection_template=templateParam.template,
+            mapping=default_mapping)
 
         applyTemplateResult = api_client.template.apply_template(api_client.project.active_project_id, connection1.id, applyTemplateData)
 

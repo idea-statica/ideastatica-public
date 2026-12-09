@@ -64,7 +64,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects/{projectId}/change-code 
+> **POST** /api/5/projects/{projectId}/change-code 
 
 ### Authorization
 
@@ -148,7 +148,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects/{projectId}/get-default-mapping 
+> **GET** /api/5/projects/{projectId}/get-default-mapping 
 
 ### Authorization
 
@@ -168,6 +168,7 @@ No authorization required
 **404** | Not Found |  -  |
 **422** | Unprocessable Content |  -  |
 **500** | Internal Server Error |  -  |
+**501** | Not Implemented |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

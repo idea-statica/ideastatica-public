@@ -230,7 +230,7 @@ We provide a general **GetValue(member, property, default)** function that can b
 
 The third parameter `default` is optional. When the property is not found:
 
-* with a default provided, the default value is returned, e.g. `GetValue('B', 'Css.R2', 50)` returns `50`;
+* with a default provided, the default value is returned, e.g. `GetValue('B', 'Css.FooProperty', 50)` returns `50`;
 * without a default, the string `Property '<property>' not found` is returned.
 
 Properties whose value is an enumeration are returned as strings (e.g. `GetValue('B', 'ForcesIn')` returns `'Node'`).
@@ -410,12 +410,29 @@ Painting surface as surface of 1m long part of beam with that cross-section | `G
 
 #### Cross-section geometry components
 
-Geometric properties of the cross-section shape components (e.g. fillet radii of rolled sections) can be accessed via the `Css.` prefix. The property is searched in the geometry of the cross-section components of the member. The optional default value of `GetValue` is useful here because the available properties differ per section shape.
+Geometric properties of the cross-section shape, such as the radii of rolled sections, can be read with the `Css.` prefix: `GetValue(member, 'Css.<Property>')`. The property names depend on the section shape and are the internal names of the section geometry, not the symbols from section tables. Values are returned in m.
+
+**Section** | **Web-flange joint radius** ¹⁾ | **Flange bevel radius** | **Other radii**
+----|----|----|----
+Rolled I (e.g. IPE, HEA, IPN), also Rolled pair of I and Welded Box made of two rolled I | `Css.Arc` | `Css.R1` | –
+Rolled T (e.g. WT), also Rolled T (I-cut) | `Css.R` | `Css.R1` | `Css.R2` – web tip radius
+Rolled angle section, also rolled pairs of L | `Css.Rw` | `Css.ToeRadius` | –
+Rolled channel section (e.g. UPN), also rolled pairs of U | `Css.Rw` | `Css.Rf` | –
+Welded I section, Welded T section, Welded Box made of plates | – | – | –
+
+> [NOTE]
+> * ¹⁾ A Rolled angle section has two legs instead of a web and a flange, so for an angle this is the root radius between the legs. The cross-section editor uses the same label, *Web-flange joint radius*, for angles.
+> * `Css.R1` is the **flange bevel radius**, not the r1 of DIN/EN section tables (where r1 is the web-flange joint radius). For the web-flange joint radius of a Rolled I use `Css.Arc`.
+> * A radius which the section does not have is stored as 0.0001 m. For example, `Css.R1` of an IPE or HEA (flanges without a bevel radius) returns `0.0001`, not `0`.
+> * Welded sections have no radii, so no radius property is found on them. To use the same expression for rolled and welded members, provide a default value, e.g. `GetValue('B', 'Css.Arc', 0)`.
 
 **Description** | **Example Input** | **Example Output**
 ----|----|----
-Fillet radius of a rolled section | `GetValue('B', 'Css.R1')` | 
-Fillet radius with a fallback when the shape has no R2 | `GetValue('B', 'Css.R2', 0)` | 
+Web-flange joint radius of a Rolled I (`B` = IPE200) | `GetValue('B', 'Css.Arc')` | 0.012
+Flange bevel radius of a Rolled I (`B` = IPN200) | `GetValue('B', 'Css.R1')` | 0.0045
+Web-flange joint radius of a Rolled T (`B` = WT4X9) | `GetValue('B', 'Css.R')` | 0.00762
+Web-flange joint radius of a Rolled angle section (`B` = L100x10) | `GetValue('B', 'Css.Rw')` | 0.012
+Property which does not exist, with a default value | `GetValue('B', 'Css.FooProperty', 0)` | 0
 
 ### Member relating section material property functions
 
@@ -496,25 +513,45 @@ Creates a polar (circular) anchor layout.
 ----|----
 `AnchorPolar('M20 8.8', 0.35, 6, 'Straight', 0.2, '#', 0)` | Six straight anchors of length 350 mm on a circle of radius 200 mm
 
-### Parametric cross-section functions
+## Weld values
 
-The following functions redefine the cross-section they are assigned to from basic dimensional parameters. They only take effect when the expression is assigned to a **cross-section** property item — evaluating them in a standalone parameter has no effect. All dimensions are entered in basic SI units (m).
+A weld value is a whole weld: its type, its size and, optionally, its material. A **Weld** parameter holds one, and an **Expression** parameter can evaluate to one, or pass on a Weld parameter by its name. The value is written as JSON:
 
-| **Expression** | **Description** |
-| --- | -- |
-| **IProfile(width, height, flangeThickness, webThickness)** | Creates a welded I-section. |
-| **UProfile(width, height, flangeThickness, webThickness, webRadius, flangeRadius)** | Creates a channel (U) section. |
-| **LProfile(width, height, legThickness, legThickness2, webRadius, flangeRadius)** | Creates an angle (L) section. |
-| **PProfile(width, height, thickness, radius)** | Creates a rectangular hollow section (RHS). |
-| **OProfile(diameter, thickness)** | Creates a circular hollow section. |
-| **PDProfile(diameter, thickness)** | Creates a circular hollow (pipe) section. |
-| **CCProfile(width, height, thickness, lip)** | Creates a cold-formed C section. |
-| **PLProfile(width, height)** | Creates a rectangular plate section. |
+```json
+{ "weldType": "DoubleFillet", "size": 0.006, "name": "S 355" }
+```
+
+* **weldType** (required) - one of `None`, `LeftFillet`, `RightFillet`, `DoubleFillet`, `Bevel`, `PJP`, written by name.
+  * `LeftFillet` / `RightFillet` - a fillet weld on the front / rear side
+  * `Bevel` - a complete joint penetration (CJP) groove weld
+  * `PJP` - a partial joint penetration groove weld, available only under the design codes whose weld dialogs offer it (EN, American, AASHTO, Australian and Canadian)
+* **size** - the throat thickness in metres, not negative: the size the model stores. Where the design code's settings show weld sizes as leg sizes, the throat is the leg divided by √2.
+* **name**, **tableId** (optional) - the weld material. Without a name, the weld takes its material from the connected member. On an operation weld, the material is used only when both are given.
+
+Where a weld value applies:
+
+* **A weld of a welded cross-section** - for example *Top flange-web* and *Bottom flange-web* of a welded I section - is one property holding the whole weld, so a Weld parameter or an Expression evaluating to a weld drives it.
+* **A weld of an operation** is published as three properties, *Size*, *Weld Type* and *Material*, which take plain values (a number, a weld type name, a material name). A Weld parameter linked to any of the three writes the whole weld.
+
+A cross-section weld follows its dialog:
+
+* `None` is not accepted: the parts of a welded cross-section are always welded.
+* A size of `0` lets the application determine the size.
+* The material **name** has to be one of the connection's welding materials. A **tableId** narrows the name to that material table. A material the connection does not hold is reported, not added.
 
 **Example Input** | **Description**
 ----|----
-`IProfile(0.2, 0.4, 0.012, 0.008)` | Welded I-section 200 mm wide, 400 mm deep, with 12 mm flanges and an 8 mm web
-`PLProfile([width], [thickness])` | Plate section driven by previously defined parameters
+`'{"weldType":"Bevel","size":0}'` | An Expression evaluating to a CJP weld; note the single quotes around the JSON
+`if(t > 0.02, '{"weldType":"Bevel","size":0}', '{"weldType":"DoubleFillet","size":0.004}')` | A CJP weld for plates thicker than 20 mm, a double fillet weld with a 4 mm throat otherwise
+`if(t > 0.02, buttWeld, filletWeld)` | The same choice between two Weld parameters
+
+Over the REST API, create a Weld parameter with the JSON as its `expression`:
+
+```json
+{ "key": "flangeWeld", "parameterType": "Weld", "expression": "{\"weldType\":\"DoubleFillet\",\"size\":0.006}" }
+```
+
+A value that is not a weld is refused when the parameter is created, and reported when it is applied.
 
 ## Further information
 

@@ -68,7 +68,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects/{projectId}/close 
+> **GET** /api/5/projects/{projectId}/close 
 
 ### Authorization
 
@@ -101,7 +101,7 @@ Creates a new empty IdeaCon project with no connections.
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **con_project_data** | [**ConProjectData**](ConProjectData.md)| Optional project metadata. The DesignCode field determines              the design code (e.g. \&quot;ECEN\&quot;, \&quot;American\&quot;, \&quot;AUS\&quot;). Defaults to ECEN if not provided. | [optional] 
+ **con_project_data** | [**ConProjectData**](ConProjectData.md)| Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. | [optional] 
 
 ### Return type
 
@@ -124,7 +124,7 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def create_empty_projectExampleFunc(api_client):
     
-    con_project_data = ideastatica_connection_api.ConProjectData() # ConProjectData | Optional project metadata. The DesignCode field determines              the design code (e.g. \"ECEN\", \"American\", \"AUS\"). Defaults to ECEN if not provided. (optional)
+    con_project_data = ideastatica_connection_api.ConProjectData() # ConProjectData | Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. (optional)
 
     try:
         # Creates a new empty IdeaCon project with no connections.
@@ -148,7 +148,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects 
+> **POST** /api/5/projects 
 
 ### Authorization
 
@@ -223,7 +223,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects/{projectId}/download 
+> **GET** /api/5/projects/{projectId}/download 
 
 ### Authorization
 
@@ -298,7 +298,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects 
+> **GET** /api/5/projects 
 
 ### Authorization
 
@@ -376,7 +376,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects/{projectId} 
+> **GET** /api/5/projects/{projectId} 
 
 ### Authorization
 
@@ -457,7 +457,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects/import-iom-file 
+> **POST** /api/5/projects/import-iom-file 
 
 ### Authorization
 
@@ -536,7 +536,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects/open 
+> **POST** /api/5/projects/open 
 
 ### Authorization
 
@@ -617,7 +617,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects/{projectId}/update-iom-file 
+> **POST** /api/5/projects/{projectId}/update-iom-file 
 
 ### Authorization
 
@@ -652,7 +652,7 @@ Updates ConProjectData of project.
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **project_id** | **str**| The unique identifier of the opened project in the ConnectionRestApi service. | 
- **con_project_data** | [**ConProjectData**](ConProjectData.md)| New project data to apply. | [optional] 
+ **con_project_data** | [**ConProjectData**](ConProjectData.md)| New project data to apply. The CountryCode field may keep the project&#39;s              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. | [optional] 
 
 ### Return type
 
@@ -676,7 +676,7 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 def update_project_dataExampleFunc(api_client):
     
     project_id = 'project_id_example' # str | The unique identifier of the opened project in the ConnectionRestApi service.
-    con_project_data = ideastatica_connection_api.ConProjectData() # ConProjectData | New project data to apply. (optional)
+    con_project_data = ideastatica_connection_api.ConProjectData() # ConProjectData | New project data to apply. The CountryCode field may keep the project's              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. (optional)
 
     try:
         # Updates ConProjectData of project.
@@ -700,7 +700,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **PUT** /api/4/projects/{projectId} 
+> **PUT** /api/5/projects/{projectId} 
 
 ### Authorization
 

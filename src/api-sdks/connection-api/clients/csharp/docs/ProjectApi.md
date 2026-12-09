@@ -97,7 +97,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects/{projectId}/close 
+> **GET** /api/5/projects/{projectId}/close 
 
 #### Using the CloseProjectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -151,7 +151,7 @@ This operation has an avaliable client extension method. Refer to code samples f
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **conProjectData** | [**ConProjectData**](ConProjectData.md) | Optional project metadata. The DesignCode field determines              the design code (e.g. \&quot;ECEN\&quot;, \&quot;American\&quot;, \&quot;AUS\&quot;). Defaults to ECEN if not provided. | [optional]  |
+| **conProjectData** | [**ConProjectData**](ConProjectData.md) | Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. | [optional]  |
 
 ### Return type
 
@@ -186,7 +186,7 @@ namespace Example
 
                     
                     // (Required) Select parameters
-                    var conProjectData = new ConProjectData(); // ConProjectData | Optional project metadata. The DesignCode field determines              the design code (e.g. \"ECEN\", \"American\", \"AUS\"). Defaults to ECEN if not provided. (optional) 
+                    var conProjectData = new ConProjectData(); // ConProjectData | Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. (optional) 
 
                     try
                     {
@@ -222,7 +222,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects 
+> **POST** /api/5/projects 
 
 #### Using the CreateEmptyProjectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -352,7 +352,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects/{projectId}/download 
+> **GET** /api/5/projects/{projectId}/download 
 
 #### Using the DownloadProjectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -469,7 +469,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects 
+> **GET** /api/5/projects 
 
 #### Using the GetActiveProjectsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -596,7 +596,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/4/projects/{projectId} 
+> **GET** /api/5/projects/{projectId} 
 
 #### Using the GetProjectDataWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -726,7 +726,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects/import-iom-file 
+> **POST** /api/5/projects/import-iom-file 
 
 #### Using the ImportIOMWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -854,7 +854,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects/open 
+> **POST** /api/5/projects/open 
 
 #### Using the OpenProjectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -987,7 +987,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/4/projects/{projectId}/update-iom-file 
+> **POST** /api/5/projects/{projectId}/update-iom-file 
 
 #### Using the UpdateFromIOMWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -1043,7 +1043,7 @@ Updates ConProjectData of project.
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
 | **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
-| **conProjectData** | [**ConProjectData**](ConProjectData.md) | New project data to apply. | [optional]  |
+| **conProjectData** | [**ConProjectData**](ConProjectData.md) | New project data to apply. The CountryCode field may keep the project&#39;s              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. | [optional]  |
 
 ### Return type
 
@@ -1081,7 +1081,7 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    var conProjectData = new ConProjectData(); // ConProjectData | New project data to apply. (optional) 
+                    var conProjectData = new ConProjectData(); // ConProjectData | New project data to apply. The CountryCode field may keep the project's              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. (optional) 
 
                     try
                     {
@@ -1118,7 +1118,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **PUT** /api/4/projects/{projectId} 
+> **PUT** /api/5/projects/{projectId} 
 
 #### Using the UpdateProjectDataWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
