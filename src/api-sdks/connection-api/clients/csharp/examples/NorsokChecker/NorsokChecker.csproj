@@ -7,8 +7,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <!-- Opt this standalone example out of the repo-wide central package management -->
-    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <!-- Single-file self-contained publish -->
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
@@ -45,11 +43,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="MaterialDesignThemes" Version="5.1.0" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="MaterialDesignThemes" />
+    <PackageReference Include="Microsoft.Web.WebView2" />
     <!-- Published SDK from nuget.org instead of the in-repo client project, so this example
          builds standalone against a released API version. -->
-    <PackageReference Include="IdeaStatiCa.ConnectionApi" Version="26.1.0.5973" />
+    <PackageReference Include="IdeaStatiCa.ConnectionApi" />
   </ItemGroup>
 
   <!-- Product telemetry (Sentry / Seq / Google Analytics user events). IdeaStatiCa.Diagnostics is
