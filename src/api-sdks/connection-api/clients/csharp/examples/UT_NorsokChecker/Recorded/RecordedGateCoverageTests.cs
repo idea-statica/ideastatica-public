@@ -63,8 +63,9 @@ namespace UT_NorsokChecker.Recorded
 		}
 
 		/// <summary>
-		/// CON10 is the chord alone. Its load effects still reference the deleted braces and the service
-		/// answers them 404 (so they are not in the recording); the app logs that and goes on without.
+		/// CON10 is the chord alone. Its load effects still reference the deleted braces: a 26.1.0-26.1.2
+		/// service answers them 404 (so they are not in the recording) and the app goes on without them,
+		/// a 26.1.3 service answers them. Either way the joint is rejected.
 		/// </summary>
 		[Test]
 		public async Task AChordWithNoBraceIsRejected()
@@ -72,14 +73,17 @@ namespace UT_NorsokChecker.Recorded
 			using var model = await RecordedModel.OpenAsync(Model);
 			int id = model.Connections.Single(c => c.Name == "CON10").Id;
 			var members = await model.ReadMembersAsync(id);
-			Assert.ThrowsAsync<IdeaStatiCa.ConnectionApi.Client.ApiException>(() => model.ReadJointAsync(id),
-				"rig: the load effects of CON10 cannot be read");
-			var (topo, results) = Run(members, null);
+			List<IdeaStatiCa.Api.Connection.Model.ConLoadEffect>? loadEffects = null;
+			try { loadEffects = (await model.ReadJointAsync(id)).ActiveLoadEffects; }
+			catch (IdeaStatiCa.ConnectionApi.Client.ApiException) { }
+			var (topo, results) = Run(members, loadEffects);
 
 			Assert.Multiple(() =>
 			{
-				Assert.That(model.Server.Misses, Has.Count.EqualTo(1).And.All.Contain($"/connections/{id}/load-effects"),
-					"rig: the only call the recording does not hold is CON10's load effects");
+				Assert.That(model.Server.Misses, loadEffects == null
+						? Has.Count.EqualTo(1).And.All.Contain($"/connections/{id}/load-effects")
+						: Is.Empty,
+					"rig: the only call the recording may lack is CON10's load effects");
 				Assert.That(members.Count(m => m.IsContinuous), Is.EqualTo(1), "rig: CON10 has its chord");
 				Assert.That(topo.Verdict.Status, Is.EqualTo("ERROR"));
 				Assert.That(topo.Verdict.Errors.Select(e => e.ToString()), Has.Some.StartsWith("No brace"));

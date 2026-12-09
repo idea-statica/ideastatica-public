@@ -71,8 +71,8 @@ namespace UT_NorsokChecker.Recorded
 				"load effects must be requested with isPercentage=false");
 			Assert.That(joint.AllLoadEffects, Is.Not.Empty);
 			Assert.That(joint.AllLoadEffects.All(le => !le.IsPercentage), "recorded load effects are absolute values");
-			Assert.That(m.Server.ServiceVersion, Is.EqualTo("26.1.0.5973"));
-			Assert.That(m.Server.RecordedOn, Is.EqualTo("2026-12-03"));
+			Assert.That(NorsokChecker.Services.ServiceLocator.IsSupported(m.Server.ServiceVersion),
+				$"recorded on {m.Server.ServiceVersion}, a version the app refuses");
 		}
 
 		[TestCase(RecordedModel.K)]
