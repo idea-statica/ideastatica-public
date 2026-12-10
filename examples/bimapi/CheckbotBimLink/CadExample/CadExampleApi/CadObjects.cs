@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace CadExampleApi
 {
@@ -173,12 +173,13 @@ namespace CadExampleApi
 	/// </summary>
 	public class CadCut : CadObject
 	{
-		public CadCut(int id, ICadPart cutPart, ICadPart cuttingPart, bool isSurfaceCut)
+		public CadCut(int id, ICadPart cutPart, ICadPart cuttingPart, bool isSurfaceCut, double weldThickness = 0.0)
 			: base(id)
 		{
 			CutPart = cutPart;
 			CuttingPart = cuttingPart;
 			IsSurfaceCut = isSurfaceCut;
+			WeldThickness = weldThickness;
 		}
 
 		public ICadPart CutPart { get; }
@@ -189,5 +190,10 @@ namespace CadExampleApi
 		/// True when the cut follows the surface of the cutting part, false when it follows its bounding box.
 		/// </summary>
 		public bool IsSurfaceCut { get; }
+
+		/// <summary>
+		/// Throat thickness of the double fillet weld that joins the cut part to the cutting part, 0 when they are not welded.
+		/// </summary>
+		public double WeldThickness { get; }
 	}
 }

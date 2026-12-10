@@ -331,16 +331,15 @@ connection.BoltGrids.Add(new BoltGrid
 The positions of the bolts are in global coordinates. `ConnectedParts` are the parts the bolts join.
 
 **Stiffeners and welds.** Four stiffeners in the column, P2 to P5, are welded to it. A `WeldData` joins two parts. Its
-`Start` and `End` are the ends of the weld. Here each weld gives the same point for both, a point where the stiffener
-meets the column, and Connection imports all twelve welds:
+`Geometry` is a list of `WeldLineData` and `WeldPointData` items. Here each weld holds one `WeldPointData`, where the
+stiffener meets the column, and Connection imports all twelve welds:
 
 ```csharp
 connection.Welds.Add(new WeldData
 {
 	Id = id,
 	ConnectedParts = new List<ReferenceElement> { new ReferenceElement(plate), new ReferenceElement(member) },
-	Start = new Point3D { X = x, Y = y, Z = z },
-	End = new Point3D { X = x, Y = y, Z = z },
+	Geometry = new List<WeldGeometryData> { new WeldPointData { Position = new Point3D { X = x, Y = y, Z = z } } },
 	Thickness = 0.004,
 	WeldType = WeldType.DoubleFillet,
 });

@@ -1,4 +1,4 @@
-﻿using BimApiLinkCadExample.Importers;
+using BimApiLinkCadExample.Importers;
 using CadExampleApi;
 using IdeaStatiCa.BimApiLink;
 using IdeaStatiCa.Plugin;
@@ -41,7 +41,8 @@ namespace BimApiLinkCadExample
 					.WithIdeaStatiCa(checkbotPath)
 					.WithImporters(importers => RegisterImporters(importers, cadApi.Geometry))
 					.WithLogger(logger)
-					.Run(new Model(cadApi.Geometry));
+					.Run(new Model(cadApi.Geometry))
+					.ConfigureAwait(false);
 			}
 			catch (Exception ex)
 			{

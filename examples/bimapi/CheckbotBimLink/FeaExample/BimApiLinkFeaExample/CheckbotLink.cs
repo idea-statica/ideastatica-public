@@ -42,7 +42,8 @@ namespace BimApiLinkFeaExample
 					.WithImporters(importers => RegisterImporters(importers, feaApi))
 					.WithResultsImporters(results => results.RegisterImporter(new ResultsImporter(feaApi)))
 					.WithLogger(logger)
-					.Run(new Model(feaApi.Geometry, feaApi.Loads));
+					.Run(new Model(feaApi.Geometry, feaApi.Loads))
+					.ConfigureAwait(false);
 			}
 			catch (Exception ex)
 			{

@@ -353,8 +353,7 @@ namespace IOM.SteelFrameModel
 			{
 				Id = id,
 				ConnectedParts = new List<ReferenceElement> { new ReferenceElement(plate), new ReferenceElement(member) },
-				Start = new Point3D { X = x, Y = y, Z = z },
-				End = new Point3D { X = x, Y = y, Z = z },
+				Geometry = new List<WeldGeometryData> { new WeldPointData { Position = new Point3D { X = x, Y = y, Z = z } } },
 				Thickness = 0.004,
 				WeldType = WeldType.DoubleFillet,
 			});

@@ -1,4 +1,4 @@
-﻿using CadExampleApi;
+using CadExampleApi;
 using IdeaStatiCa.BimApi;
 using IdeaStatiCa.BimApiLink.BimApi;
 using IdeaStatiCa.BimApiLink.Importers;

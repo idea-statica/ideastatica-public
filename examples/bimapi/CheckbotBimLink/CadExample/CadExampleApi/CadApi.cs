@@ -1,4 +1,4 @@
-﻿namespace CadExampleApi
+namespace CadExampleApi
 {
 	/// <summary>
 	/// The API of the example CAD application. A real link gets this object from the application it runs in.

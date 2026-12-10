@@ -1,4 +1,4 @@
-﻿using CadExampleApi;
+using CadExampleApi;
 using IdeaRS.OpenModel.Geometry2D;
 using IdeaRS.OpenModel.Geometry3D;
 

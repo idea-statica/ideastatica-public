@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/bimapi/">
+    <Project Path="bimapi/Saf2IomExample/Saf2IomExample.csproj" />
+  </Folder>
+  <Folder Name="/bimapi/CheckbotBimLink/">
+    <Project Path="bimapi/CheckbotBimLink/BimLinkExampleConsoleApp/BimLinkExampleConsoleApp.csproj" />
+    <Project Path="bimapi/CheckbotBimLink/BimLinkExampleRunner/BimLinkExampleRunner.csproj" />
+  </Folder>
+  <Folder Name="/bimapi/CheckbotBimLink/CadExample/">
+    <Project Path="bimapi/CheckbotBimLink/CadExample/BimApiLinkCadExample/BimApiLinkCadExample.csproj" />
+    <Project Path="bimapi/CheckbotBimLink/CadExample/CadExampleApi/CadExampleApi.csproj" />
+  </Folder>
+  <Folder Name="/bimapi/CheckbotBimLink/FeaExample/">
+    <Project Path="bimapi/CheckbotBimLink/FeaExample/BimApiLinkFeaExample/BimApiLinkFeaExample.csproj" />
+    <Project Path="bimapi/CheckbotBimLink/FeaExample/FeaExampleApi/FeaExampleApi.csproj" />
+  </Folder>
+  <Folder Name="/bimapi/CheckbotBimLink/SafFeaExample/">
+    <Project Path="bimapi/CheckbotBimLink/SafFeaExample/SafFeaExampleApp/SafFeaExampleApp.csproj" />
+    <Project Path="bimapi/CheckbotBimLink/SafFeaExample/SafFeaExampleLink/SafFeaExampleLink.csproj" />
+  </Folder>
+  <Folder Name="/iom/csharp/SteelFrameExample/">
+    <Project Path="iom/csharp/SteelFrameExample/IOM.SteelFrameDesktop/IOM.SteelFrameDesktop.csproj" />
+    <Project Path="iom/csharp/SteelFrameExample/IOM.SteelFrameModel/IOM.SteelFrameModel.csproj" />
+    <Project Path="iom/csharp/SteelFrameExample/IOM.SteelFrameWeb/IOM.SteelFrameWeb.csproj" />
+  </Folder>
+</Solution>
