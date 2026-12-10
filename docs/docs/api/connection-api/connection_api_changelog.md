@@ -4,6 +4,1985 @@ Changes in the Connection REST API between releases. Each section compares the O
 
 <!-- Release sections start here; the newest is first. -->
 
+## 26.1.2
+
+Compared with 26.1.1. API version 5.0. Paths are shown without the `/api/5` prefix.
+
+### Breaking changes
+
+#### `GET /clients/connect-client`
+
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /connection-library/get-design-sets`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /connection-library/get-picture`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `image/png` for the response with the status `401`
+- removed the media type `image/png` for the response with the status `500`
+
+#### `GET /connection-library/get-template`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/import-iom-file`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/open`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `DELETE /projects/{projectId}/calculation-jobs/{jobId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/calculation-jobs/{jobId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/change-code`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/close`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/calculate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/calculate-async`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/rawresults-text`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/results`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- added the new `warnNotCalculated` enum value to the `items/messages/messages/items/number` response property for the response status `200`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/apply-template`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/calculate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/calculate-async`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/copy`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/evaluate-expression`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/export-dwg`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/export-ifc`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/export-iom`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `application/xml` for the response with the status `401`
+- removed the media type `application/xml` for the response with the status `404`
+- removed the media type `application/xml` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/export-iom-connection-data`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `application/xml` for the response with the status `401`
+- removed the media type `application/xml` for the response with the status `404`
+- removed the media type `application/xml` for the response with the status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/get-default-mapping`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/get-template`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/get-topology`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- the request property `memberLoadings/items/memberId` became required
+- the request property `memberLoadings/items/position` became required
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- the request property `memberLoadings/items/memberId` became required
+- the request property `memberLoadings/items/position` became required
+
+#### `POST /projects/{projectId}/connections/{connectionId}/load-effects/calculate-load-extremes`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/load-effects/get-load-settings`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/load-effects/set-load-settings`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/members`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/members`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/members`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/members/{memberId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/members/{memberId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/members/{memberId}/linkable-properties`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/members/{memberId}/set-bearing-member`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/operations`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/anchor-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/anchor-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/anchor-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/anchor-grid/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/bolt-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/bolt-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/bolt-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/bolt-grid/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/common-properties`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/common-properties`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/contact`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/contact`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/contact-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/contact-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact-grid/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/cut`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/cut`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/cut`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/cut/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-member`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/negative-member`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/negative-member`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-member/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-plate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/negative-plate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/negative-plate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-plate/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/pin-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/pin-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/pin-grid`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/pin-grid/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/plate-cut`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/plate-cut`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/plate-cut`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/plate-cut/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-member`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/stiffening-member`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/stiffening-member`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-member/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/weld`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/weld`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/weld`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/weld-sizing`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/weld/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/work-plane`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/work-plane`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/work-plane`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/work-plane/{operationId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/{operationId}/linkable-properties`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/parameters`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/parameters`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/parameters`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/parameters`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/parameters/linkable-properties`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/parameters/links`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/parameters/links`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/parameters/links/{linkId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/parameters/{key}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/presentations`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/presentations/text`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/production-cost`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/propose`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/publish`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/rawresults-text`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/reports/htmlZip`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/reports/pdf`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/reports/word`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/templates`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/templates`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/create-from-connection`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/explode`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `422`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `422`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/templates/{templateId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/templates/{templateId}/common-properties`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/templates/{templateId}/common-properties`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `422`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `422`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/{templateId}/explode`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `422`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `422`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/{templateId}/load-defaults`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/templates/{templateInstanceId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/download`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `application/octet-stream` for the response with the status `401`
+- removed the media type `application/octet-stream` for the response with the status `404`
+- removed the media type `application/octet-stream` for the response with the status `500`
+
+#### `GET /projects/{projectId}/get-default-mapping`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/bolt-assemblies`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/bolt-assemblies`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/bolt-grade`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/bolt-grade`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/concrete`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/concrete`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/cross-sections`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/cross-sections`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/materials/cross-sections/library/{cssId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/cross-sections/parametric`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/cross-sections/parametric/shapes`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/cross-sections/parametric/shapes/{shapeType}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/materials/cross-sections/parametric/{cssId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/cross-sections/{cssId}`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/cross-sections/{cssId}/geometry`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/headed-stud-grade`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/headed-stud-grade`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/pin`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/pin`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/reinforcement`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/reinforcement`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/steel`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/steel`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/welding`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/materials/welding`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `GET /projects/{projectId}/materials/{materialType}/library`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/reports/pdf`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `422`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `422`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `POST /projects/{projectId}/reports/word`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+- removed the media type `text/json` for the response with the status `401`
+- removed the media type `text/json` for the response with the status `404`
+- removed the media type `text/json` for the response with the status `422`
+- removed the media type `text/json` for the response with the status `500`
+- removed the media type `text/plain` for the response with the status `401`
+- removed the media type `text/plain` for the response with the status `404`
+- removed the media type `text/plain` for the response with the status `422`
+- removed the media type `text/plain` for the response with the status `500`
+
+#### `GET /projects/{projectId}/settings`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `PUT /projects/{projectId}/settings`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+#### `POST /projects/{projectId}/update-iom-file`
+
+- the endpoint no longer allows anonymous access and now only accepts `ClientId`
+
+### Other changes
+
+#### Schemas
+
+- the component security scheme `ClientId` was added
+
+#### `GET /clients/connect-client`
+
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /clients/idea-service-version`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /connection-library/get-design-sets`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /connection-library/get-picture`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /connection-library/get-template`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `404`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /projects`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/import-iom-file`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/open`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/calculation-jobs/{jobId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/calculation-jobs/{jobId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/change-code`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `501`
+
+#### `GET /projects/{projectId}/close`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/calculate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/calculate-async`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/rawresults-text`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/results`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/apply-template`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/calculate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/calculate-async`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/copy`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/evaluate-expression`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/export-ifc`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `404`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/export-iom`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `404`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/export-iom-connection-data`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/get-default-mapping`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/get-template`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `404`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/get-topology`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `404`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- the response property `items/memberLoadings/items/memberId` became required for the status `200`
+- the response property `items/memberLoadings/items/position` became required for the status `200`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- the response property `memberLoadings/items/memberId` became required for the status `200`
+- the response property `memberLoadings/items/position` became required for the status `200`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/load-effects`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- the response property `memberLoadings/items/memberId` became required for the status `200`
+- the response property `memberLoadings/items/position` became required for the status `200`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/load-effects/calculate-load-extremes`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- the response property `items/memberLoadings/items/memberId` became required for the status `200`
+- the response property `items/memberLoadings/items/position` became required for the status `200`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/load-effects/get-load-settings`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/load-effects/set-load-settings`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- the response property `memberLoadings/items/memberId` became required for the status `200`
+- the response property `memberLoadings/items/position` became required for the status `200`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/members`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/members`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/members`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/members/{memberId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/members/{memberId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/members/{memberId}/linkable-properties`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/members/{memberId}/set-bearing-member`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/operations`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/anchor-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/anchor-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/anchor-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/anchor-grid/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/bolt-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/bolt-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/bolt-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/bolt-grid/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/common-properties`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/common-properties`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/contact`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/contact`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/contact-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/contact-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact-grid/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/contact/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/cut`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/cut`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/cut`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/cut/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-member`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/negative-member`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/negative-member`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-member/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-plate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/negative-plate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/negative-plate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/negative-plate/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/pin-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/pin-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/pin-grid`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/pin-grid/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/plate-cut`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/plate-cut`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/plate-cut`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/plate-cut/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-member`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/stiffening-member`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/stiffening-member`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-member/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/stiffening-plate/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/weld`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/weld`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/weld`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/weld-sizing`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `501`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/weld/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/work-plane`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/operations/work-plane`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/operations/work-plane`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/work-plane/{operationId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/operations/{operationId}/linkable-properties`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/parameters`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/parameters`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/parameters`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/parameters`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/parameters/linkable-properties`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/parameters/links`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/parameters/links`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/parameters/links/{linkId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/parameters/{key}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/presentations`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/presentations/text`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `404`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/production-cost`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/propose`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/publish`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/rawresults`
+
+- endpoint added
+
+#### `POST /projects/{projectId}/connections/{connectionId}/rawresults-text`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/rawresults/load-effects`
+
+- endpoint added
+
+#### `GET /projects/{projectId}/connections/{connectionId}/rawresults/load-effects/{loadEffectId}`
+
+- endpoint added
+
+#### `GET /projects/{projectId}/connections/{connectionId}/reports/htmlZip`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/reports/pdf`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/reports/word`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/results`
+
+- endpoint added
+
+#### `GET /projects/{projectId}/connections/{connectionId}/results/load-effects`
+
+- endpoint added
+
+#### `GET /projects/{projectId}/connections/{connectionId}/results/load-effects/{loadEffectId}`
+
+- endpoint added
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/templates`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/templates`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/create-from-connection`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/explode`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `DELETE /projects/{projectId}/connections/{connectionId}/templates/{templateId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/templates/{templateId}/common-properties`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/connections/{connectionId}/templates/{templateId}/common-properties`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/{templateId}/explode`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/connections/{connectionId}/templates/{templateId}/load-defaults`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/connections/{connectionId}/templates/{templateInstanceId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/download`
+
+- added the media type `application/problem+json` for the response with the status `401`
+- added the media type `application/problem+json` for the response with the status `404`
+- added the media type `application/problem+json` for the response with the status `500`
+
+#### `GET /projects/{projectId}/get-default-mapping`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `501`
+
+#### `GET /projects/{projectId}/materials`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/bolt-assemblies`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/bolt-assemblies`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/bolt-grade`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/bolt-grade`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/concrete`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/concrete`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/cross-sections`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/cross-sections`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/materials/cross-sections/library/{cssId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/cross-sections/parametric`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/cross-sections/parametric/shapes`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/cross-sections/parametric/shapes/{shapeType}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/materials/cross-sections/parametric/{cssId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `409`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/cross-sections/{cssId}`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/cross-sections/{cssId}/geometry`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/headed-stud-grade`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/headed-stud-grade`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/pin`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/pin`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/reinforcement`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/reinforcement`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/steel`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/steel`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/welding`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/materials/welding`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/materials/{materialType}/library`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/reports/pdf`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/reports/word`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `GET /projects/{projectId}/settings`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `PUT /projects/{projectId}/settings`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
+#### `POST /projects/{projectId}/update-iom-file`
+
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `401`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `404`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `422`
+- media type `application/json` was changed to a more specific media type `application/problem+json` for the response status `500`
+
 ## 26.1.1
 
 Compared with 26.1.0. API version 5.0. Paths are shown without the `/api/5` prefix.
