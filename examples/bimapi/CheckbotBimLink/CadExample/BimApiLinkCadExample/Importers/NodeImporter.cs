@@ -1,4 +1,4 @@
-﻿using BimApiLinkCadExample.Conversion;
+using BimApiLinkCadExample.Conversion;
 using CadExampleApi;
 using IdeaStatiCa.BimApi;
 using IdeaStatiCa.BimApiLink.BimApi;

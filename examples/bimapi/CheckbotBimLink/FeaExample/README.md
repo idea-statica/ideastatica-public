@@ -48,16 +48,17 @@ to N and Nm. The internal forces are in each member's own axes, which `MemberImp
 
 ## Requirements
 
-- Windows with IDEA StatiCa 26.1 installed.
+- Windows with IDEA StatiCa 26.1 or later installed.
 - The .NET 10 SDK.
 
 The link targets .NET Framework 4.8 and .NET 10. All packages come from nuget.org.
 
 ## Run it
 
-The link is a library. `BimLinkExampleRunner`, in the folder next to this one, is a small window that starts it.
+The link is a library. [BimLinkExampleRunner](../BimLinkExampleRunner/README.md), in the folder next to this one, is
+a small window that starts it.
 
-1. Build `examples/IdeaStatiCa-SDK-Examples.sln`.
+1. Build `BimLinkExampleRunner`. It references this link, so the link is built with it.
 2. Start `BimLinkExampleRunner`.
 3. Select **FEA**, enter the path to Checkbot, for example
    `C:\Program Files\IDEA StatiCa\StatiCa 26.1\IdeaCheckbot.exe`, and click **Run IDEA StatiCa Checkbot**.
@@ -70,8 +71,10 @@ again. Delete the folder to start over.
 
 ## Make it your own
 
-1. Copy `BimApiLinkFeaExample` and rename it, for example to `MyFeaLink`. Its package references take their versions
-   from `Directory.Packages.props` at the root of this repository, so add `Version="26.1.1.2809"` to each of them.
+1. Copy `BimApiLinkFeaExample` into your own solution and rename it, for example to `MyFeaLink`. Its package
+   references have no versions, because here they come from `Directory.Packages.props` in the examples folder. Add
+   a `Version` to each of them: the package version on nuget.org that matches your IDEA StatiCa, 26.1 or later.
+   Give all four parts of it, as nuget.org lists it.
 2. Replace `FeaExampleApi` with the API of your application. `IFeaGeometryApi`, `IFeaLoadsApi` and `IFeaResultsApi`
    list what the link needs from it.
 3. Call `CheckbotLink.Run` from a command in your application. Give it a writable folder for the Checkbot project,

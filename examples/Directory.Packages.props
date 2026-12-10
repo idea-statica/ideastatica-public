@@ -1,0 +1,23 @@
+<Project>
+
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<!-- Overridable, so the examples can be built against packages that are not released yet. -->
+		<IdeaStatiCaPackageVersion Condition="'$(IdeaStatiCaPackageVersion)' == ''">26.1.2.3948</IdeaStatiCaPackageVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageVersion Include="IdeaStatiCa.BimApiLink" Version="$(IdeaStatiCaPackageVersion)" />
+		<PackageVersion Include="IdeaStatiCa.ConnectionApi" Version="$(IdeaStatiCaPackageVersion)" />
+		<PackageVersion Include="IdeaStatiCa.ItemsSorter" Version="$(IdeaStatiCaPackageVersion)" />
+		<PackageVersion Include="IdeaStatiCa.OpenModel" Version="$(IdeaStatiCaPackageVersion)" />
+		<PackageVersion Include="IdeaStatiCa.Plugin" Version="$(IdeaStatiCaPackageVersion)" />
+		<PackageVersion Include="IdeaStatiCa.PluginLogger" Version="$(IdeaStatiCaPackageVersion)" />
+		<PackageVersion Include="IdeaStatiCa.SAF2IOM" Version="$(IdeaStatiCaPackageVersion)" />
+	</ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -151,7 +151,7 @@ namespace CadExampleApi
 			_members.Add(column);
 			_members.Add(beam);
 
-			// The end plate stands on the column flange; the beam is cut back to it.
+			// The end plate stands on the column flange; the beam is cut back and welded to it.
 			var endPlatePlane = new CadCoordinateSystem(
 				new CadPoint3D(-1.87, 2.88, 2.7),
 				new CadVector3D(0, 1, 0),
@@ -159,7 +159,7 @@ namespace CadExampleApi
 				new CadVector3D(1, 0, 0));
 			var endPlate = new CadPlate(3, Rectangle(endPlatePlane, 0.0, 0.0, 0.24, 0.5), "S 355", 0.020, isNegative: false);
 			_plates.Add(endPlate);
-			_cuts.Add(new CadCut(4, beam, endPlate, isSurfaceCut: false));
+			_cuts.Add(new CadCut(4, beam, endPlate, isSurfaceCut: false, weldThickness: 0.005));
 
 			// A square opening in the beam web, cut by a negative plate.
 			var openingPlane = new CadCoordinateSystem(

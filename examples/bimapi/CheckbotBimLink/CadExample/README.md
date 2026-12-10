@@ -1,7 +1,7 @@
 # CAD link example
 
 This example links a CAD application to IDEA StatiCa Checkbot. It is built on the
-[IdeaStatiCa.BimApiLink](https://www.nuget.org/packages/IdeaStatica.BimApiLink) package. A small fake CAD application
+[IdeaStatiCa.BimApiLink](https://www.nuget.org/packages/IdeaStatiCa.BimApiLink) package. A small fake CAD application
 stands in for yours, so the example runs without any CAD software.
 
 The fake model is one steel connection: an HE200B beam bolted to an HE240B column through an end plate, with a square
@@ -49,32 +49,34 @@ Lengths are in metres and areas in square metres.
 
 ## Requirements
 
-- Windows with IDEA StatiCa 26.1 installed.
+- Windows with IDEA StatiCa 26.1.2 or later installed.
 - The .NET 10 SDK.
 
-The link targets .NET Framework 4.8 and `net10.0-windows10.0.22621`, the Windows version `IdeaStatiCa.ItemsSorter`
-requires. All packages come from nuget.org.
+The link targets .NET Framework 4.8 and .NET 10. All packages come from nuget.org.
 
 ## Run it
 
-The link is a library. `BimLinkExampleRunner`, in the folder next to this one, is a small window that starts it.
-[BimLinkExampleConsoleApp](../BimLinkExampleConsoleApp/README.md) starts it from a console instead.
+The link is a library. [BimLinkExampleRunner](../BimLinkExampleRunner/README.md), in the folder next to this one, is
+a small window that starts it. [BimLinkExampleConsoleApp](../BimLinkExampleConsoleApp/README.md) starts it from a
+console instead.
 
-1. Build `examples/IdeaStatiCa-SDK-Examples.sln`.
+1. Build `BimLinkExampleRunner`. It references this link, so the link is built with it.
 2. Start `BimLinkExampleRunner`.
 3. Select **CAD**, enter the path to Checkbot, for example
    `C:\Program Files\IDEA StatiCa\StatiCa 26.1\IdeaCheckbot.exe`, and click **Run IDEA StatiCa Checkbot**.
 4. Checkbot opens and asks for a new project. Keep the EN design code and create the project.
-5. Import the connection with **Bulk** or **One**. Both give the same connection of the column and the beam. Open it in IDEA StatiCa Connection to see the end plate, its four M16 bolts and the
-   opening in the beam web.
+5. Import the connection with **Bulk** or **One**. Both give the same connection of the column and the beam. Open it in IDEA StatiCa Connection to see the end plate welded to the beam, its four M16 bolts
+   and the opening in the beam web.
 
 The Checkbot project is kept in the folder `CadExampleCheckbotProject` next to the runner, and the next run opens it
 again. Delete the folder to start over.
 
 ## Make it your own
 
-1. Copy `BimApiLinkCadExample` and rename it, for example to `MyCadLink`. Its package references take their versions
-   from `Directory.Packages.props` at the root of this repository, so add `Version="26.1.1.2809"` to each of them.
+1. Copy `BimApiLinkCadExample` into your own solution and rename it, for example to `MyCadLink`. Its package
+   references have no versions, because here they come from `Directory.Packages.props` in the examples folder. Add
+   a `Version` to each of them: the package version on nuget.org that matches your IDEA StatiCa, 26.1.2 or later.
+   Give all four parts of it, as nuget.org lists it.
 2. Replace `CadExampleApi` with the API of your application. `ICadGeometryApi` lists what the link needs from it.
 3. Call `CheckbotLink.Run` from a command in your application. Give it a writable folder for the Checkbot project,
    one per model, for example next to the model file.

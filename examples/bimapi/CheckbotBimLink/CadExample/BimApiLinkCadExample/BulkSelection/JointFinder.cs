@@ -1,9 +1,8 @@
-﻿using CadExampleApi;
+using CadExampleApi;
 using CI.Geometry3D;
 using IdeaStatiCa.BIM.Common;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows;
 
 namespace BimApiLinkCadExample.BulkSelection
 {
@@ -47,7 +46,7 @@ namespace BimApiLinkCadExample.BulkSelection
 			double halfHeight = crossSection.Height / 2;
 
 			// The cross-section's extent along the member's local Y and Z.
-			var bounds = new Rect(new System.Windows.Point(-halfWidth, -halfHeight), new System.Windows.Point(halfWidth, halfHeight));
+			SectionBounds bounds = SectionBounds.FromCorners(-halfWidth, -halfHeight, halfWidth, halfHeight);
 
 			return new Member(member, ToMatrix(cad.GetMemberCoordinateSystem(member.Id)), ToPoint(member.Start), ToPoint(member.End), bounds);
 		}

@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="CppSafFeaExampleApp/CppSafFeaExampleApp.vcxproj" Id="f9eddb10-94cc-4ad8-b5a7-dfd9edb6083c" />
+  <Project Path="CppSafFeaExampleBridge/CppSafFeaExampleBridge.vcxproj" Id="bd33d00c-1610-488a-b2b9-c929274ca2df" />
+  <Project Path="SafFeaExampleLink/SafFeaExampleLink.csproj" />
+</Solution>

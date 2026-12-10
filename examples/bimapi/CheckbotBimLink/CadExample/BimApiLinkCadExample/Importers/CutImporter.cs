@@ -1,4 +1,4 @@
-﻿using CadExampleApi;
+using CadExampleApi;
 using IdeaRS.OpenModel.Connection;
 using IdeaStatiCa.BimApi;
 using IdeaStatiCa.BimApiLink.BimApi;
@@ -31,6 +31,24 @@ namespace BimApiLinkCadExample.Importers
 				CutMethod = cut.IsSurfaceCut ? CutMethod.Surface : CutMethod.BoundingBox,
 				CutOrientation = CutOrientation.Parallel,
 				DistanceComparison = DistanceComparison.Closer,
+				Weld = GetWeld(cut),
+			};
+		}
+
+		/// <summary>
+		/// A cut without a weld stays unwelded: IDEA StatiCa adds no weld of its own.
+		/// </summary>
+		private static IIdeaWeld GetWeld(CadCut cut)
+		{
+			if (cut.WeldThickness <= 0.0)
+			{
+				return null;
+			}
+
+			return new IdeaWeld(cut.Id)
+			{
+				WeldType = WeldType.DoubleFillet,
+				Thickness = cut.WeldThickness,
 			};
 		}
 

@@ -1,4 +1,4 @@
-﻿using BimApiLinkCadExample.BulkSelection;
+using BimApiLinkCadExample.BulkSelection;
 using CadExampleApi;
 using IdeaRS.OpenModel;
 using IdeaStatiCa.BimApi;

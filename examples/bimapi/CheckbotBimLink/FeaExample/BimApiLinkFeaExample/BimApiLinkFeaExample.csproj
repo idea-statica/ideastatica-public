@@ -6,7 +6,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="IdeaStatica.BimApiLink" />
+		<PackageReference Include="IdeaStatiCa.BimApiLink" />
 		<PackageReference Include="IdeaStatiCa.Plugin" />
 	</ItemGroup>
 

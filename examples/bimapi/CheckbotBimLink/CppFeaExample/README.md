@@ -31,8 +31,8 @@ Start reading at `CheckbotLink.h` and `CheckbotLink.cpp`, then `Model.h`, then t
 ## How the link works
 
 1. When the user clicks **Start Checkbot**, the application calls `StartCheckbot` with its `IFeaApi`. The function is
-   plain C++ to the application, so the application needs no .NET code of its own. It returns at once, and the
-   application keeps running while Checkbot is open.
+   plain C++ to the application, so the application needs no .NET code of its own. It returns as soon as Checkbot
+   has started, which takes a few seconds, and the application keeps running while Checkbot is open.
 2. `CheckbotLink::Run` starts Checkbot. It registers one importer for each kind of object, and `ResultsImporter` for
    the internal forces.
 3. When the user imports in Checkbot, Checkbot asks `Model` what is selected. `Model` answers with identifiers only.
@@ -101,8 +101,9 @@ opens it again. Delete the folder to start over. The link writes its log to
 ## Make it your own
 
 1. Copy `BimApiLinkCppFeaExample` and `BimApiLinkCppFeaExampleBases` into your own solution and rename them. Their
-   package references take their versions from `Directory.Packages.props` at the root of this repository, so add a
-   `Version` to each of them: the package version on nuget.org that matches your IDEA StatiCa, 26.1 or later.
+   package references have no versions, because here they come from `Directory.Packages.props` in the examples
+   folder. Add a `Version` to each of them: the package version on nuget.org that matches your IDEA StatiCa, 26.1 or
+   later. Give all four parts of it, as nuget.org lists it.
 2. Replace `CppFeaExampleApi` with the API of your application. `IFeaGeometryApi`, `IFeaLoadsApi` and `IFeaResultsApi`
    list what the link needs from it.
 3. Call `StartCheckbot` from a command in your application. Give it a writable folder for the Checkbot project, one

@@ -1,4 +1,4 @@
-﻿using IdeaStatiCa.BimApi;
+using IdeaStatiCa.BimApi;
 using IdeaStatiCa.BimApiLink.BimApi;
 
 namespace BimApiLinkCadExample.BimApi
