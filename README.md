@@ -12,7 +12,7 @@ The docs folder contains all the information which builds our API documentation 
 
 ## Examples (examples)
 
-The examples folder contains all the examples we currently have avaliable. It provides examples for creating BIM Links with Checkbot, Generating IDEA Open Model format from scratch, and also examples on using design app API's to automate your designs. 
+The examples folder contains all the examples we currently have available. It provides examples for creating BIM Links with Checkbot, Generating IDEA Open Model format from scratch, and also examples on using design app API's to automate your designs. 
 
 ## Source (src)
 
@@ -22,7 +22,7 @@ Here you will find source code for code of IDEA StatiCa Open API's, IDEA Open Mo
 
 ### Discussions & Issues
 
-We encourage people to engage in our community with through posting on our IDEA StatiCa API [discussion forum](https://github.com/idea-statica/ideastatica-public/discussions) or by notifying us of bugs you may come accross when using our API and services on the [issues](https://github.com/idea-statica/ideastatica-public/issues) tab. 
+We encourage people to engage in our community through posting on our IDEA StatiCa API [discussion forum](https://github.com/idea-statica/ideastatica-public/discussions) or by notifying us of bugs you may come across when using our API and services on the [issues](https://github.com/idea-statica/ideastatica-public/issues) tab. 
 
 ### Contributing
 
